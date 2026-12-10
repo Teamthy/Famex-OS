@@ -70,6 +70,190 @@ const EXCLUSIONS = [
     reason:
       "Same chain and reachability as GHSA-vcc3-ghjq-m6fr (quadratic-replacement variant); blocked on the same expo-router SDK-major upgrade.",
   },
+  // node-tar advisories (symlink containment, PAX parsing, resource use),
+  // reachable only through expo -> @expo/cli, the developer/CI command-line
+  // tool. It unpacks project templates and prebuild archives that come from
+  // the npm registry on a developer machine or build runner; nothing in the
+  // shipped app or on the web server imports tar or extracts a user-supplied
+  // archive. The only fix is tar 8.x, a semver-major below @expo/cli 54
+  // (which declares tar ^7) — it arrives with the Expo SDK upgrade workstream.
+  // Re-review at that upgrade and before `until`.
+  {
+    advisory: "GHSA-25mm-r35j-6hgm",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Transitive via expo -> @expo/cli (developer/CI CLI only; extracts registry templates, never user archives; not in the shipped app). Fix is tar 8.x, a semver-major under @expo/cli 54 — lands with the Expo SDK upgrade.",
+  },
+  {
+    advisory: "GHSA-343g-5v7x-x325",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-3wwj-8j6r-q339",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-4pf9-5fpx-xmr6",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-5qxq-cgm8-6j7r",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-6wwr-g865-f46r",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-72fp-85cc-g945",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-7c32-79xj-j3jp",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-9239-v992-p74f",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-98v3-7xjr-fg83",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-9hmx-4f52-v64x",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-ffhw-4r4q-5cwv",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-gvrf-jx37-rjv5",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-hqgx-p3r3-2cfg",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-jmj2-9c5q-vw73",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-mhqm-9wj8-w7r4",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-mpg7-vg3p-wc3m",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-p96f-8xj2-g85p",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-qv2w-fc3h-pm27",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-rgjp-p5j7-w36x",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-wpwg-r92p-fjjh",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
+  {
+    advisory: "GHSA-xm6h-2993-3ch9",
+    module: "tar",
+    scope: "mobile",
+    until: "2027-01-08",
+    reason:
+      "Same chain, reachability and blocker as the first tar entry above (expo -> @expo/cli, tar 7.x).",
+  },
 ];
 
 const GHSA_RE = /GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}/g;
