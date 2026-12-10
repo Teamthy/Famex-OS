@@ -15,6 +15,7 @@ import {
 import AdminSidebar from "@/components/AdminSidebar";
 import PortalTopbar from "@/components/PortalTopbar";
 import { useAuth } from "@/components/AuthProvider";
+import RecordOfflineFee from "@/components/admissions/RecordOfflineFee";
 
 type Doc = { id: string; type: string; fileName: string; sizeBytes: number };
 type AppRow = {
@@ -83,6 +84,20 @@ export default function AdminAdmissionsPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  /**
+   * Applications whose fee was recorded offline in this visit. Kept apart from
+   * `selected` so that recording a payment does not re-run the effect below and
+   * wipe an entrance score the officer has already typed into the open dialog.
+   */
+  const [paidOffline, setPaidOffline] = useState<Record<string, string>>({});
+
+  const isPaid = useCallback(
+    (app: AppRow) =>
+      app.paymentStatus === "PAID" ||
+      (app.paymentStatus == null && app.payment?.status === "PAID") ||
+      Boolean(paidOffline[app.applicationId]),
+    [paidOffline],
+  );
 
   const load = useCallback(async () => {
     const [a, s] = await Promise.all([
@@ -246,7 +261,7 @@ export default function AdminAdmissionsPage() {
           <div className="mt-6 overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   <tr>
                     <th className="p-4">Applicant</th>
                     <th className="p-4">Class</th>
@@ -268,7 +283,9 @@ export default function AdminAdmissionsPage() {
                         </span>
                       </td>
                       <td className="p-4">{app.classApplying}</td>
-                      <td className="p-4">{app.payment?.status || app.paymentStatus || "—"}</td>
+                      <td className="p-4">
+                        {isPaid(app) ? "PAID" : app.paymentStatus || app.payment?.status || "—"}
+                      </td>
                       <td className="p-4">
                         {app.entrancePassed == null
                           ? "Not scored"
@@ -279,7 +296,10 @@ export default function AdminAdmissionsPage() {
                       <td className="p-4">{app.status.replaceAll("_", " ")}</td>
                       <td className="p-4">
                         <button
-                          onClick={() => setSelected(app)}
+                          onClick={() => {
+                            setErr("");
+                            setSelected(app);
+                          }}
                           className="inline-flex items-center gap-1 font-bold text-brand-green"
                         >
                           <ClipboardCheck size={14} /> Review
@@ -331,12 +351,55 @@ export default function AdminAdmissionsPage() {
                 {selected.previousSchool}
               </p>
               <p>
-                <b>Payment:</b> {selected.payment?.status || "Pending"}
+                <b>Payment:</b>{" "}
+                {isPaid(selected)
+                  ? "PAID"
+                  : (selected.paymentStatus || selected.payment?.status || "PENDING").replaceAll(
+                      "_",
+                      " ",
+                    )}
               </p>
               <p>
                 <b>Documents:</b> {selected.documents.map((d) => d.fileName).join(", ") || "None"}
               </p>
             </div>
+
+            {paidOffline[selected.applicationId] && (
+              <p
+                role="status"
+                className="mt-6 flex items-start gap-2 rounded-2xl border border-[var(--status-success-border)] bg-[var(--status-success-bg)] p-4 text-sm text-[var(--status-success-text)]"
+              >
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{paidOffline[selected.applicationId]}</span>
+              </p>
+            )}
+
+            {!isPaid(selected) && !selected.enrolledStudent && (
+              <RecordOfflineFee
+                key={selected.applicationId}
+                applicationId={selected.applicationId}
+                applicantName={`${selected.firstName} ${selected.lastName}`}
+                onRecorded={(message) => {
+                  setErr("");
+                  setPaidOffline((current) => ({
+                    ...current,
+                    [selected.applicationId]: message,
+                  }));
+                  void load().catch(() => {
+                    /* the dialog already reflects the recorded payment */
+                  });
+                }}
+              />
+            )}
+
+            {err && (
+              <p
+                role="alert"
+                className="mt-6 rounded-2xl border border-[var(--status-error-border)] bg-[var(--status-error-bg)] p-4 text-sm text-[var(--status-error-text)]"
+              >
+                {err}
+              </p>
+            )}
 
             <label className="mt-6 block text-xs font-bold uppercase tracking-widest">
               Decision
@@ -487,8 +550,14 @@ export default function AdminAdmissionsPage() {
                 </fieldset>
               )}
 
+              {!isPaid(selected) && (
+                <p className="mt-5 text-xs font-bold text-[var(--status-warning-text)]">
+                  Enrolment is locked until the application fee is verified — record the offline
+                  payment above, or wait for the online payment to confirm.
+                </p>
+              )}
               <button
-                disabled={busy || !entrancePassed}
+                disabled={busy || !entrancePassed || !isPaid(selected)}
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-famex-lime py-3 text-xs font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
               >
                 {busy ? (

@@ -9,6 +9,7 @@
  * The offline cache/queue is inert on web (the native build keeps the real
  * expo-sqlite implementation in db.ts).
  */
+export const CACHE_OWNER_PREFIX = "u:";
 export async function setCache(): Promise<void> {}
 export async function getCache<T = unknown>(): Promise<T | null> {
   return null;
@@ -23,3 +24,4 @@ export async function removeQueue(): Promise<void> {}
 export async function queueCount(): Promise<number> {
   return 0;
 }
+export async function clearSessionData(): Promise<void> {}

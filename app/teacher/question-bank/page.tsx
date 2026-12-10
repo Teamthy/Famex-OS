@@ -81,21 +81,21 @@ export default function QuestionBankPage() {
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <FileText className="mb-2 text-[var(--text-accent)]" size={18} />
               <div className="font-display text-2xl">{exams.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Exams / tests
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <BookOpen className="mb-2 text-[var(--text-accent-warm)]" size={18} />
               <div className="font-display text-2xl">{totalQuestions}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Questions
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <ClipboardList className="mb-2 text-blue-500" size={18} />
               <div className="font-display text-2xl">{drafts}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Drafts
               </div>
             </div>
@@ -116,47 +116,49 @@ export default function QuestionBankPage() {
                 <LoaderCircle className="animate-spin" size={18} /> Loading exams…
               </div>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                  <tr>
-                    <th className="p-4">Exam / Test</th>
-                    <th className="p-4">Subject · Class</th>
-                    <th className="p-4">Questions</th>
-                    <th className="p-4">Marks</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4">Submitted</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {exams.map((e) => (
-                    <tr key={e.id} className="border-t border-[var(--border-subtle)]">
-                      <td className="p-4">
-                        <b>{e.title}</b>
-                      </td>
-                      <td className="p-4 text-xs text-[var(--text-muted)]">
-                        {e.subjectName} · {e.className}
-                      </td>
-                      <td className="p-4 font-display text-base text-brand-green">
-                        {e.questionCount}
-                      </td>
-                      <td className="p-4">{e.totalMarks}</td>
-                      <td className="p-4">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                            e.status === "PUBLISHED"
-                              ? "bg-famex-lime/15 text-brand-green"
-                              : "bg-brand-orange/15 text-brand-orange"
-                          }`}
-                        >
-                          {e.status === "PUBLISHED" && <CheckCircle2 size={11} />}
-                          {e.statusLabel || e.status}
-                        </span>
-                      </td>
-                      <td className="p-4 text-xs text-[var(--text-muted)]">{e.submittedCount}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <tr>
+                      <th className="p-4">Exam / Test</th>
+                      <th className="p-4">Subject · Class</th>
+                      <th className="p-4">Questions</th>
+                      <th className="p-4">Marks</th>
+                      <th className="p-4">Status</th>
+                      <th className="p-4">Submitted</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {exams.map((e) => (
+                      <tr key={e.id} className="border-t border-[var(--border-subtle)]">
+                        <td className="p-4">
+                          <b>{e.title}</b>
+                        </td>
+                        <td className="p-4 text-xs text-[var(--text-muted)]">
+                          {e.subjectName} · {e.className}
+                        </td>
+                        <td className="p-4 font-display text-base text-brand-green">
+                          {e.questionCount}
+                        </td>
+                        <td className="p-4">{e.totalMarks}</td>
+                        <td className="p-4">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                              e.status === "PUBLISHED"
+                                ? "bg-famex-lime/15 text-brand-green"
+                                : "bg-brand-orange/15 text-brand-orange"
+                            }`}
+                          >
+                            {e.status === "PUBLISHED" && <CheckCircle2 size={11} />}
+                            {e.statusLabel || e.status}
+                          </span>
+                        </td>
+                        <td className="p-4 text-xs text-[var(--text-muted)]">{e.submittedCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {!loading && !exams.length && (
               <div className="p-10 text-center">

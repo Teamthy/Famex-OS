@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
-import { STAFF_ROLES, PEOPLE_ADMIN_ROLES, hashValue, oneTimeSecret } from "@/lib/people";
+import {
+  STAFF_ROLES,
+  PEOPLE_ADMIN_ROLES,
+  ROLE_GRANT_REFUSED,
+  hashValue,
+  oneTimeSecret,
+} from "@/lib/people";
+import { canGrantRole } from "@/lib/roles";
 import { getClientIp } from "@/lib/requests";
 import { requireModule } from "@/lib/module-guard";
 import { sendStaffInviteEmail } from "@/lib/email";
@@ -54,6 +61,11 @@ export async function POST(request: NextRequest) {
     input = schema.parse(await request.json());
   } catch {
     return NextResponse.json({ error: "Invalid staff details." }, { status: 400 });
+  }
+  // An invitation is an account in waiting — the same rank rule as creating
+  // one directly, or the invite becomes the way round it.
+  if (!canGrantRole(user.role, input.role)) {
+    return NextResponse.json(ROLE_GRANT_REFUSED, { status: 403 });
   }
   if (await prisma.user.findFirst({ where: { email: input.email, schoolId: user.schoolId } }))
     return NextResponse.json({ error: "An account already uses this email." }, { status: 409 });

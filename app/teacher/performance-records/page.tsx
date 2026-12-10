@@ -197,7 +197,7 @@ export default function PerformanceRecordsPage() {
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                 <BarChart3 size={11} /> Scores
               </span>
               {data ? (
@@ -249,7 +249,7 @@ export default function PerformanceRecordsPage() {
                   {data.terms.length > 1 ? (
                     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                       <label>
-                        <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                        <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                           Term
                         </span>
                         <select
@@ -315,7 +315,7 @@ export default function PerformanceRecordsPage() {
                               /* A locked gradebook is read-only. Offering an
                                  edit the save endpoint will refuse is worse
                                  than showing why it cannot be edited. */
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-500">
                                 <Lock size={11} /> {subject.status}
                               </span>
                             )}
@@ -323,7 +323,7 @@ export default function PerformanceRecordsPage() {
 
                           <div className="overflow-x-auto">
                             <table className="w-full min-w-[820px] text-sm">
-                              <thead className="border-b border-[var(--border-subtle)] text-left text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                              <thead className="border-b border-[var(--border-subtle)] text-left text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
                                 <tr>
                                   <th className="p-3">Student</th>
                                   {FIELDS.map((field) => (
@@ -350,7 +350,7 @@ export default function PerformanceRecordsPage() {
                                         <b className="text-[var(--text-primary)]">
                                           {row.displayName}
                                         </b>
-                                        <span className="block text-[10px] text-[var(--text-muted)]">
+                                        <span className="block text-[11px] text-[var(--text-muted)]">
                                           {row.studentId}
                                         </span>
                                       </td>
@@ -380,7 +380,7 @@ export default function PerformanceRecordsPage() {
                                       </td>
                                       <td className="p-2 text-center">
                                         <span
-                                          className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+                                          className={`rounded-full px-2 py-1 text-[11px] font-bold ${
                                             row.total >= 50
                                               ? "bg-famex-lime/15 text-brand-green"
                                               : "bg-red-500/15 text-red-500"

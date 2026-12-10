@@ -206,7 +206,7 @@ export default function AdminNewsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <Megaphone size={11} /> Post &amp; News
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -239,7 +239,7 @@ export default function AdminNewsPage() {
               {showForm ? (
                 <div className="space-y-5 rounded-[2rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 shadow-[var(--card-shadow)]">
                   <div className="grid gap-4 md:grid-cols-[1fr_220px]">
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       Title
                       <input
                         value={form.title}
@@ -248,7 +248,7 @@ export default function AdminNewsPage() {
                         className="mt-2 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)]"
                       />
                     </label>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       Category
                       <select
                         value={form.category}
@@ -262,7 +262,7 @@ export default function AdminNewsPage() {
                     </label>
                   </div>
                   <div className="grid gap-4 md:grid-cols-2">
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       Audience
                       <select
                         value={audience}
@@ -276,7 +276,7 @@ export default function AdminNewsPage() {
                       </select>
                     </label>
                     {audience === NewsAudience.CLASS_PARENTS ? (
-                      <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                         Class
                         <select
                           value={targetClassId}
@@ -297,7 +297,7 @@ export default function AdminNewsPage() {
                   {audience === NewsAudience.SELECTED_PARENTS ? (
                     <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4">
                       <label
-                        className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
+                        className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
                         htmlFor="publication-parent-search"
                       >
                         Find parents by name
@@ -405,7 +405,7 @@ export default function AdminNewsPage() {
                     </p>
                   ) : null}
 
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                     Excerpt (shown on the news list)
                     <textarea
                       value={form.excerpt}
@@ -414,7 +414,7 @@ export default function AdminNewsPage() {
                       className="mt-2 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)]"
                     />
                   </label>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                     Full content
                     <textarea
                       value={form.content}
@@ -469,10 +469,10 @@ export default function AdminNewsPage() {
                             <h3 className="font-display text-xl text-[var(--text-primary)]">
                               {post.title}
                             </h3>
-                            <span className="rounded-full bg-famex-lime/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-green">
+                            <span className="rounded-full bg-famex-lime/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                               {post.category}
                             </span>
-                            <span className="rounded-full bg-[var(--bg-primary)] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">
+                            <span className="rounded-full bg-[var(--bg-primary)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">
                               {post.audienceLabel}
                               {post.targetClassName
                                 ? ` · ${post.targetClassName}`
@@ -481,7 +481,7 @@ export default function AdminNewsPage() {
                                   : ""}
                             </span>
                             <span
-                              className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${post.isPublished ? "bg-famex-lime/10 text-brand-green" : "bg-brand-orange/10 text-brand-orange"}`}
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest ${post.isPublished ? "bg-famex-lime/10 text-brand-green" : "bg-brand-orange/10 text-brand-orange"}`}
                             >
                               {post.isPublished ? "Published" : "Draft"}
                             </span>
@@ -489,7 +489,7 @@ export default function AdminNewsPage() {
                           <p className="mt-2 line-clamp-2 text-sm text-[var(--text-secondary)]">
                             {post.excerpt}
                           </p>
-                          <div className="mt-2 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                          <div className="mt-2 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                             By {post.authorName} · {new Date(post.createdAt).toLocaleDateString()}
                           </div>
                         </div>
@@ -498,7 +498,7 @@ export default function AdminNewsPage() {
                             <button
                               onClick={() => void act(post, "UNPUBLISH")}
                               disabled={busy}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
                             >
                               <EyeOff size={12} /> Unpublish
                             </button>
@@ -506,7 +506,7 @@ export default function AdminNewsPage() {
                             <button
                               onClick={() => void act(post, "PUBLISH")}
                               disabled={busy}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
                             >
                               <Eye size={12} /> Publish
                             </button>
@@ -514,7 +514,7 @@ export default function AdminNewsPage() {
                           <button
                             onClick={() => setDeleteTarget(post)}
                             disabled={busy}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
                           >
                             <Trash2 size={12} /> Delete
                           </button>

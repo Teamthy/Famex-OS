@@ -5,16 +5,20 @@ import { finalizeAttempt, requireStudentExamContext } from "@/lib/exams";
 import { getStudentFeeLock } from "@/lib/fee-lock";
 import {
   classifyOfflineTiming,
+  classifyServerTiming,
   isAuthenticatedPacket,
+  offlineSyncAllowanceMinutes,
   offlineTimingProblem,
   packetMatchesStoredSnapshot,
+  packetSignatureKind,
   readOfflinePacketSnapshot,
   reconcileAnswers,
   verifyPacket,
+  type PacketVerification,
 } from "@/lib/offline-packet";
 import { prisma } from "@/lib/prisma";
 import { examMinutes } from "@/lib/exams";
-import { studentSubjectIds } from "@/lib/subjects";
+import { startWindowRefusal, studentSubjectIds } from "@/lib/subjects";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +52,17 @@ export const dynamic = "force-dynamic";
  *   • A LATE SITTING IS KEPT — timing is compared against the paper's own
  *     duration, and a sitting past its window is recorded for review rather than
  *     silently accepted or silently binned.
+ *
+ *   • THE DEVICE IS NOT THE CLOCK, AND NOT THE PAPER — a sitting is marked
+ *     automatically only when it presents the signed packet this server handed
+ *     out for it AND reaches the server within the paper's duration (plus a
+ *     sync allowance) of the moment the SERVER recorded handing it out. A
+ *     device's own start and end times are evidence against it, never for it.
+ *     Anything else is kept and held for a teacher.
+ *
+ *   • IT ONLY EVER ATTACHES TO AN OFFLINE SITTING — a live online attempt is
+ *     never adopted by a replay; that was a way to hand in an online paper
+ *     hours late with a start time of the student's choosing.
  */
 const schema = z.object({
   clientAttemptId: z.string().min(4).max(120),
@@ -64,7 +79,12 @@ const schema = z.object({
     .max(1000)
     .default([]),
   finalize: z.boolean().default(false),
-  /** Manifest + signature handed out with the paper. Optional for old clients. */
+  /**
+   * Manifest + signature handed out with the paper. Still optional in the
+   * schema so a client that omits them gets a specific refusal (or a held
+   * sitting) rather than a generic "bad payload" — but a sitting without them
+   * is never created and never marked automatically.
+   */
   manifest: z
     .object({
       examId: z.string().min(1),
@@ -154,8 +174,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     durationMinutes: examMinutes(exam),
   });
 
-  // Verify the packet the device sat, against the paper as it stands now.
-  const verification = body.manifest
+  // Verify the packet the device sat, against the paper as it stands now. No
+  // packet at all is a failed verification, not a skipped one.
+  const verification: PacketVerification = body.manifest
     ? verifyPacket({
         manifest: body.manifest,
         signature: body.signature,
@@ -170,7 +191,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
           correctText: question.correctText,
         })),
       })
-    : null;
+    : {
+        ok: false,
+        reason: "NO_SIGNATURE",
+        detail: "The device did not present the signed packet it was given with this paper.",
+      };
   // ── Idempotency ────────────────────────────────────────────────────────────
   // The indexed clientAttemptId is the fast path. The metadata scan remains for
   // attempts created before that column existed, and self-heals them.
@@ -205,18 +230,59 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     }
   }
 
-  const storedPacketSnapshot = readOfflinePacketSnapshot(serverAttempt?.metadata);
+  // ── Which server attempt is this sitting? ──────────────────────────────────
+  // Not known by its client id: either the row the offline-package endpoint
+  // created when it handed the paper out (claimed below), or nothing yet.
+  const latest = serverAttempt
+    ? null
+    : await prisma.examAttempt.findFirst({
+        where: { examId, studentProfileId: studentContext.studentProfile.id },
+        orderBy: { attemptNumber: "desc" },
+      });
+  const claimable = latest?.status === ExamAttemptStatus.IN_PROGRESS ? latest : null;
+
+  if (claimable) {
+    if (claimable.clientAttemptId && claimable.clientAttemptId !== body.clientAttemptId) {
+      return NextResponse.json(
+        {
+          error: "Another sitting is already in progress for this paper.",
+          code: "ATTEMPT_IN_PROGRESS",
+        },
+        { status: 409 },
+      );
+    }
+    // Only a sitting the server itself opened as OFFLINE may be adopted. An
+    // ONLINE attempt is being sat live against the server's own deadline; a
+    // replay claiming it could hand that paper in at any later time with
+    // whatever "started at" the device chose to report.
+    if (claimable.deliveryMode !== "OFFLINE") {
+      return NextResponse.json(
+        {
+          error:
+            "This paper is being sat online. Finish it online; an offline copy cannot replace it.",
+          code: "ATTEMPT_IN_PROGRESS",
+        },
+        { status: 409 },
+      );
+    }
+  }
+
+  // The attempt this packet has to belong to — known, or about to be claimed.
+  // (The claim used to happen AFTER this check, against no attempt at all, so
+  // a claimed sitting was never compared with the paper it was issued.)
+  const anchorAttempt = serverAttempt ?? claimable;
+  const storedPacketSnapshot = readOfflinePacketSnapshot(anchorAttempt?.metadata);
   const packetBelongsToAttempt =
     !storedPacketSnapshot ||
     packetMatchesStoredSnapshot(body.manifest, body.signature, storedPacketSnapshot);
   const packetMismatch = !packetBelongsToAttempt
     ? "BAD_SIGNATURE"
-    : verification && !verification.ok
+    : !verification.ok
       ? verification.reason
       : null;
   const packetMismatchDetail = !packetBelongsToAttempt
     ? "The packet does not match the version assigned to this attempt."
-    : verification && !verification.ok
+    : !verification.ok
       ? verification.detail
       : null;
   const authenticatedPacket =
@@ -226,11 +292,37 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     body.manifest.durationMinutes === examMinutes(exam) &&
     body.manifest.durationMinutes === body.durationMinutes;
 
+  // ── The server's own clocks ────────────────────────────────────────────────
+  // When did THIS SERVER hand the paper out? Two sources a device cannot edit:
+  // the attempt row it created at download, and the `downloadedAt` inside a
+  // signature that covers it. Either may be missing; the earlier one wins.
+  const receivedMs = Date.now();
+  const trustedStarts: number[] = [];
+  if (anchorAttempt) trustedStarts.push(anchorAttempt.startedAt.getTime());
+  if (authenticatedPacket && body.manifest && body.signature) {
+    let bound = false;
+    try {
+      bound = packetSignatureKind(body.manifest, body.signature) === "BOUND";
+    } catch {
+      bound = false;
+    }
+    const downloadedMs = new Date(body.manifest.downloadedAt).getTime();
+    if (bound && Number.isFinite(downloadedMs)) trustedStarts.push(downloadedMs);
+  }
+  const serverTiming = classifyServerTiming({
+    trustedStartMs: trustedStarts.length ? Math.min(...trustedStarts) : null,
+    deadlineMs: anchorAttempt ? anchorAttempt.deadlineAt.getTime() : null,
+    receivedMs,
+    durationMinutes: examMinutes(exam),
+    allowanceMinutes: offlineSyncAllowanceMinutes(),
+  });
+  const late = timing.late || serverTiming.late;
+
   // Replays for a server-known sitting remain valid if enrolment changed after
   // the paper was downloaded. A first-time replay cannot create an attempt for
   // a subject this student is not enrolled in.
   if (
-    !serverAttempt &&
+    !anchorAttempt &&
     exam.subjectId &&
     !(await studentSubjectIds(studentContext.studentProfile.id)).includes(exam.subjectId)
   ) {
@@ -241,21 +333,44 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   }
 
   const metadata = {
-    ...((serverAttempt?.metadata as AttemptMetadata | null) ?? {}),
+    ...((anchorAttempt?.metadata as AttemptMetadata | null) ?? {}),
     clientAttemptId: body.clientAttemptId,
     offlineReplay: true,
     offlineStartedAt: body.startedAt,
     offlineSubmittedAt: body.submittedAt ?? null,
-    lateOffline: timing.late,
+    lateOffline: late,
     offlineOverrunMinutes: timing.overrunMinutes,
+    serverLateReason: serverTiming.reason,
+    serverElapsedMinutes: serverTiming.elapsedMinutes,
     packetMismatch,
     packetMismatchDetail,
     packetFingerprint: body.manifest?.fingerprint ?? null,
-    ...(packetMismatch ? { offlineReplayAnswers: body.answers } : {}),
+    ...(packetMismatch || late ? { offlineReplayAnswers: body.answers } : {}),
+    // A sitting this replay is about to create has no server copy of its
+    // paper. Keep the paper as the device received it, when it is still the
+    // paper we hold, so a held sitting can be reviewed against it.
+    ...(!anchorAttempt && verification.ok && body.manifest && body.signature
+      ? {
+          offlineQuestionSnapshot: {
+            manifest: body.manifest,
+            signature: body.signature,
+            questions: exam.questions.map((question) => ({
+              id: question.id,
+              type: question.type,
+              marks: question.marks,
+              sortOrder: question.sortOrder,
+              questionText: question.questionText,
+              options: question.options,
+              correctKey: question.correctKey,
+              correctText: question.correctText,
+            })),
+          } as unknown as Prisma.InputJsonValue,
+        }
+      : {}),
   };
 
   if (!serverAttempt) {
-    // First contact for this sitting: create the attempt.
+    // First contact for this sitting.
     //
     // A replayed paper is accepted even if the exam has since closed — it was
     // sat while open, and refusing it would destroy work. A NEW paper (not
@@ -277,40 +392,29 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       );
     }
 
-    const latest = await prisma.examAttempt.findFirst({
-      where: { examId, studentProfileId: studentContext.studentProfile.id },
-      orderBy: { attemptNumber: "desc" },
-    });
-
-    if (latest?.status === ExamAttemptStatus.IN_PROGRESS) {
+    if (claimable) {
       // The offline-package endpoint already creates and snapshots the server
       // attempt before handing the paper to the device. Reuse that active row
       // on replay rather than creating a second sitting; claim its idempotency
       // key so subsequent sync retries find it directly.
-      if (latest.clientAttemptId && latest.clientAttemptId !== body.clientAttemptId) {
-        return NextResponse.json(
-          {
-            error: "Another sitting is already in progress for this paper.",
-            code: "ATTEMPT_IN_PROGRESS",
-          },
-          { status: 409 },
-        );
-      }
-      if (latest.clientAttemptId === body.clientAttemptId) {
-        serverAttempt = latest;
+      if (claimable.clientAttemptId === body.clientAttemptId) {
+        serverAttempt = claimable;
       } else {
         const claimed = await prisma.examAttempt.updateMany({
           where: {
-            id: latest.id,
+            id: claimable.id,
             status: ExamAttemptStatus.IN_PROGRESS,
             clientAttemptId: null,
+            // Re-checked in the write: a sitting that went online between the
+            // read above and this claim is not adopted.
+            deliveryMode: "OFFLINE",
           },
           data: { clientAttemptId: body.clientAttemptId },
         });
         if (claimed.count === 1) {
-          serverAttempt = { ...latest, clientAttemptId: body.clientAttemptId };
+          serverAttempt = { ...claimable, clientAttemptId: body.clientAttemptId };
         } else {
-          const raced = await prisma.examAttempt.findUnique({ where: { id: latest.id } });
+          const raced = await prisma.examAttempt.findUnique({ where: { id: claimable.id } });
           if (!raced || raced.clientAttemptId !== body.clientAttemptId) {
             return NextResponse.json(
               {
@@ -325,23 +429,74 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       }
     }
 
-    if (!serverAttempt && latest && latest.status !== ExamAttemptStatus.IN_PROGRESS) {
-      // A finished attempt exists and this is a DIFFERENT sitting. It is only
-      // allowed if the teacher granted a retake — otherwise a device replaying
-      // twice would create a free second sitting.
-      const grant = await prisma.examRetake.findUnique({
-        where: {
-          examId_studentProfileId: {
-            examId,
-            studentProfileId: studentContext.studentProfile.id,
-          },
-        },
-      });
-      if (!grant || grant.used) {
+    // ── No server attempt at all: this replay would CREATE the sitting ──────
+    // The offline-package endpoint opens an attempt whenever it releases a
+    // paper, so this path is only reached by a paper that was handed out
+    // before that was true. It is the one place a device's word could become
+    // a sitting, so it is held to the paper's own rules.
+    let hasRetakeGrant = false;
+    if (!serverAttempt) {
+      // 1. It must be OUR paper: a signature this server issued for this exam.
+      if (!authenticatedPacket) {
         return NextResponse.json(
           {
-            error: "You have already taken this exam. Ask your teacher to enable a retake.",
-            code: "RETAKE_REQUIRED",
+            error:
+              "This sitting did not come with the signed paper it was downloaded with, so it cannot be recorded. Your answers are still on the device — ask your teacher.",
+            code: "PACKET_REQUIRED",
+          },
+          { status: 409 },
+        );
+      }
+      // 2. A paper that was never published was never handed out to sit.
+      if (exam.status === ExamStatus.DRAFT) {
+        return NextResponse.json(
+          { error: "This exam is not open for new attempts.", code: "NOT_OPEN" },
+          { status: 409 },
+        );
+      }
+
+      if (latest) {
+        // A finished attempt exists and this is a DIFFERENT sitting. It is only
+        // allowed if the teacher granted a retake — otherwise a device replaying
+        // twice would create a free second sitting.
+        const grant = await prisma.examRetake.findUnique({
+          where: {
+            examId_studentProfileId: {
+              examId,
+              studentProfileId: studentContext.studentProfile.id,
+            },
+          },
+        });
+        if (!grant || grant.used) {
+          return NextResponse.json(
+            {
+              error: "You have already taken this exam. Ask your teacher to enable a retake.",
+              code: "RETAKE_REQUIRED",
+            },
+            { status: 409 },
+          );
+        }
+        hasRetakeGrant = true;
+      }
+
+      // 3. It must have been sat inside the paper's window:
+      //    scheduledFor <= startedAt <= availableUntil — the same rule, from
+      //    the same function, as starting online. (A granted retake may start
+      //    after the close, exactly as it may online; never before the open.)
+      const windowRefusal = startWindowRefusal({
+        scheduledFor: exam.scheduledFor,
+        availableUntil: exam.availableUntil,
+        hasRetake: hasRetakeGrant,
+        now: new Date(startedMs),
+      });
+      if (windowRefusal) {
+        return NextResponse.json(
+          {
+            error:
+              windowRefusal.code === "NOT_OPEN_YET"
+                ? "This sitting claims to have started before the paper opened and cannot be accepted."
+                : "This sitting claims to have started after the paper closed and cannot be accepted.",
+            code: windowRefusal.code,
           },
           { status: 409 },
         );
@@ -518,9 +673,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       });
     }
 
-    if (timing.late) {
+    if (late) {
       // Late sittings are held for a human. Marking them would put a score in a
       // permanent result that may have been earned with the paper open overnight.
+      // "Late" is the device's own account running over the paper's time, OR
+      // the hand-in reaching the server too long after the server handed the
+      // paper out — whichever the evidence shows. The device cannot talk its
+      // way out of the second.
       await prisma.examAttempt.update({
         where: { id: serverId },
         data: {
@@ -529,6 +688,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
           metadata: {
             ...metadata,
             lateOffline: true,
+            requiresManualReview: true,
             orphanedAnswers: orphanCount,
             missingAnswers: missingCount,
           },

@@ -99,12 +99,14 @@ export default function AdminInventoryPage() {
                 <Plus size={18} /> Add asset
               </h2>
               <input
+                aria-label="Name (e.g. Dell Optiplex 3080)"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Name (e.g. Dell Optiplex 3080)"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
               <input
+                aria-label="Category (ICT, Furniture)"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Category (ICT, Furniture…)"
                 value={category}
@@ -112,12 +114,14 @@ export default function AdminInventoryPage() {
               />
               <div className="flex gap-3">
                 <input
+                  aria-label="Asset code"
                   className="w-1/2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                   placeholder="Asset code"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                 />
                 <input
+                  aria-label="Location"
                   className="w-1/2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                   placeholder="Location"
                   value={location}
@@ -125,6 +129,7 @@ export default function AdminInventoryPage() {
                 />
               </div>
               <input
+                aria-label="Value (₦)"
                 type="number"
                 min={0}
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
@@ -162,7 +167,7 @@ export default function AdminInventoryPage() {
                       </p>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                      className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-widest ${
                         a.data.condition === "GOOD"
                           ? "bg-emerald-500/15 text-emerald-500"
                           : a.data.condition === "FAIR"

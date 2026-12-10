@@ -323,6 +323,7 @@ export default function AdminStaffAttendancePage() {
             </div>
             <div className="mt-4 flex flex-col gap-3 lg:flex-row">
               <input
+                aria-label="Scan a daily staff/student QR (or type a staff badge code)"
                 autoFocus
                 disabled={!data || data.attendance.status !== "OPEN"}
                 value={scanValue}
@@ -331,6 +332,7 @@ export default function AdminStaffAttendancePage() {
                 className="flex-1 rounded-2xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 font-mono text-sm"
               />
               <select
+                aria-label="Scan mode"
                 disabled={!data || data.attendance.status !== "OPEN"}
                 value={mode}
                 onChange={(e) => setMode(e.target.value as typeof mode)}
@@ -398,35 +400,35 @@ export default function AdminStaffAttendancePage() {
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                   <UsersIcon className="mb-2 text-[var(--text-accent)]" size={18} />
                   <div className="font-display text-2xl">{data.summary.staffTotal}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                     Staff
                   </div>
                 </div>
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                   <CheckCircle2 className="mb-2 text-[var(--text-accent)]" size={18} />
                   <div className="font-display text-2xl">{data.summary.present}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                     Present
                   </div>
                 </div>
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                   <UserX className="mb-2 text-[var(--text-accent)]" size={18} />
                   <div className="font-display text-2xl">{data.summary.absent}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                     Absent
                   </div>
                 </div>
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                   <Clock3 className="mb-2 text-[var(--text-accent)]" size={18} />
                   <div className="font-display text-2xl">{data.summary.late}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                     Late
                   </div>
                 </div>
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                   <LogIn className="mb-2 text-[var(--text-accent)]" size={18} />
                   <div className="font-display text-2xl">{data.summary.stillIn}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                     Still in
                   </div>
                 </div>
@@ -439,7 +441,7 @@ export default function AdminStaffAttendancePage() {
                       key={f}
                       type="button"
                       onClick={() => setFilter(f)}
-                      className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest ${
+                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest ${
                         filter === f
                           ? "bg-famex-lime text-white"
                           : "border border-[var(--border-default)] text-[var(--text-muted)]"
@@ -452,65 +454,67 @@ export default function AdminStaffAttendancePage() {
                 <button
                   type="button"
                   onClick={() => setShowBadges((v) => !v)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
                 >
                   <QrCode size={14} /> {showBadges ? "Hide badges" : "Printable badges"}
                 </button>
               </div>
 
               <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                    <tr>
-                      <th className="p-4">Staff</th>
-                      <th className="p-4">Status</th>
-                      <th className="p-4">Check-in</th>
-                      <th className="p-4">Check-out</th>
-                      <th className="p-4">Late</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r) => (
-                      <tr
-                        key={r.teacherProfileId}
-                        className="border-t border-[var(--border-subtle)]"
-                      >
-                        <td className="p-4">
-                          <b>{r.displayName}</b>
-                          <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                            {r.email} · {r.role.replaceAll("_", " ")}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <span
-                            className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${
-                              r.status === "IN"
-                                ? "bg-famex-lime/15 text-brand-green"
-                                : r.status === "OUT"
-                                  ? "bg-blue-500/15 text-blue-500"
-                                  : "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
-                            }`}
-                          >
-                            {r.status}
-                          </span>
-                        </td>
-                        <td className="p-4 text-xs">
-                          {r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString() : "—"}
-                        </td>
-                        <td className="p-4 text-xs">
-                          {r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString() : "—"}
-                        </td>
-                        <td className="p-4">
-                          {r.isLate ? (
-                            <span className="font-bold text-brand-orange">+{r.lateMinutes}m</span>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                      <tr>
+                        <th className="p-4">Staff</th>
+                        <th className="p-4">Status</th>
+                        <th className="p-4">Check-in</th>
+                        <th className="p-4">Check-out</th>
+                        <th className="p-4">Late</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr
+                          key={r.teacherProfileId}
+                          className="border-t border-[var(--border-subtle)]"
+                        >
+                          <td className="p-4">
+                            <b>{r.displayName}</b>
+                            <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                              {r.email} · {r.role.replaceAll("_", " ")}
+                            </span>
+                          </td>
+                          <td className="p-4">
+                            <span
+                              className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-widest ${
+                                r.status === "IN"
+                                  ? "bg-famex-lime/15 text-brand-green"
+                                  : r.status === "OUT"
+                                    ? "bg-blue-500/15 text-blue-500"
+                                    : "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
+                              }`}
+                            >
+                              {r.status}
+                            </span>
+                          </td>
+                          <td className="p-4 text-xs">
+                            {r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString() : "—"}
+                          </td>
+                          <td className="p-4 text-xs">
+                            {r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString() : "—"}
+                          </td>
+                          <td className="p-4">
+                            {r.isLate ? (
+                              <span className="font-bold text-brand-orange">+{r.lateMinutes}m</span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 {!rows.length && (
                   <p className="p-10 text-center text-sm text-[var(--text-muted)]">
                     No staff match this filter.
@@ -556,7 +560,7 @@ export default function AdminStaffAttendancePage() {
                       key={b.teacherProfileId}
                       className="rounded-3xl border border-[var(--border-subtle)] bg-brand-navy p-5 text-white"
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-green">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-green">
                         FIS staff badge
                       </div>
                       <div className="mt-3 font-display text-2xl tracking-wide">

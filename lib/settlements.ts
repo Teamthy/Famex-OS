@@ -1,5 +1,6 @@
-import { FeePaymentStatus, GatewaySettlementStatus } from "@prisma/client";
+import { FeePaymentStatus, GatewaySettlementStatus, type GatewaySettlement } from "@prisma/client";
 import { postGatewaySettlement } from "@/lib/ledger-postings";
+import { koboFromDb } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -48,6 +49,27 @@ export class SettlementClaimError extends Error {
   }
 }
 
+/**
+ * A settlement row as the API returns it. The kobo columns are BIGINT in the
+ * database (a payout above ₦21.4m does not fit INT4) and Prisma returns them
+ * as `bigint`, which `JSON.stringify` refuses — so the row is converted once,
+ * here, and nothing downstream ever sees a bigint.
+ */
+export type SettlementRecord = Omit<
+  GatewaySettlement,
+  "grossKobo" | "chargesKobo" | "netKobo" | "matchedKobo"
+> & { grossKobo: number; chargesKobo: number; netKobo: number; matchedKobo: number };
+
+export function serialiseSettlement(row: GatewaySettlement): SettlementRecord {
+  return {
+    ...row,
+    grossKobo: koboFromDb(row.grossKobo, "gross"),
+    chargesKobo: koboFromDb(row.chargesKobo, "charges"),
+    netKobo: koboFromDb(row.netKobo, "net"),
+    matchedKobo: koboFromDb(row.matchedKobo, "matched"),
+  };
+}
+
 export async function recordGatewaySettlement(input: {
   schoolId: string;
   reference: string;
@@ -58,7 +80,7 @@ export async function recordGatewaySettlement(input: {
   /** The payment references this payout clears, from the gateway report. */
   paymentReferences: string[];
   actorUserId: string;
-}): Promise<{ settlement: unknown; replay: boolean }> {
+}): Promise<{ settlement: SettlementRecord; replay: boolean }> {
   const references = [...new Set(input.paymentReferences.map((r) => r.trim()))].filter(Boolean);
   if (references.length === 0) {
     throw new Error("A payout must claim at least one payment reference.");
@@ -84,7 +106,7 @@ export async function recordGatewaySettlement(input: {
     const existing = await tx.gatewaySettlement.findFirst({
       where: { schoolId: input.schoolId, reference: input.reference },
     });
-    if (existing) return { settlement: existing, replay: true };
+    if (existing) return { settlement: serialiseSettlement(existing), replay: true };
 
     // Validate every claimed reference before anything is written.
     const payments = await tx.feePayment.findMany({
@@ -181,7 +203,7 @@ export async function recordGatewaySettlement(input: {
       },
     });
 
-    return { settlement, replay: false };
+    return { settlement: serialiseSettlement(settlement), replay: false };
   });
 }
 

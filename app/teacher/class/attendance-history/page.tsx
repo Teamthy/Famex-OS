@@ -89,7 +89,7 @@ export default function AttendanceHistoryPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pb-10 pt-24">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
               <BarChart3 size={11} /> Teacher attendance history
             </div>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -109,10 +109,11 @@ export default function AttendanceHistoryPage() {
             <div className="flex-1 min-w-0 space-y-6">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_240px]">
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Assigned class
                   </label>
                   <select
+                    aria-label="Assigned class"
                     value={selectedClassId}
                     onChange={(event) => setSelectedClassId(event.target.value)}
                     className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)] outline-none focus:border-[var(--input-border-focus)]"
@@ -130,10 +131,11 @@ export default function AttendanceHistoryPage() {
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Month
                   </label>
                   <input
+                    aria-label="Month"
                     type="month"
                     value={selectedMonth}
                     onChange={(event) => setSelectedMonth(event.target.value)}
@@ -218,7 +220,7 @@ export default function AttendanceHistoryPage() {
                           <card.icon size={18} />
                         </div>
                         <div className={`font-display text-3xl ${card.color}`}>{card.value}</div>
-                        <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           {card.label}
                         </div>
                       </div>
@@ -261,7 +263,7 @@ export default function AttendanceHistoryPage() {
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm">
-                        <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           <tr>
                             <th className="px-6 py-3">Date</th>
                             <th className="px-6 py-3">Period</th>
@@ -289,7 +291,7 @@ export default function AttendanceHistoryPage() {
                               </td>
                               <td className="px-6 py-4">
                                 <span
-                                  className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                                  className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${
                                     record.isLocked
                                       ? "bg-famex-lime/15 text-brand-green"
                                       : "bg-brand-orange/15 text-brand-orange"

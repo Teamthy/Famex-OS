@@ -11,7 +11,7 @@ export default function FindUs() {
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
           {/* Find Us */}
           <div>
-            <span className="font-body text-[10px] font-bold tracking-[0.25em] uppercase text-brand-green mb-4 block">
+            <span className="font-body text-[11px] font-bold tracking-[0.25em] uppercase text-brand-green mb-4 block">
               FIND US
             </span>
             <h2 className="font-display text-[clamp(2.25rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.015em] text-[var(--text-primary)] mb-8">
@@ -26,7 +26,7 @@ export default function FindUs() {
 
           {/* Latest News */}
           <div>
-            <span className="font-body text-[10px] font-bold tracking-[0.25em] uppercase text-brand-green mb-4 block">
+            <span className="font-body text-[11px] font-bold tracking-[0.25em] uppercase text-brand-green mb-4 block">
               FEATURED NEWS
             </span>
             <h2 className="font-display text-[clamp(2.25rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.015em] text-[var(--text-primary)] mb-8">
@@ -55,7 +55,7 @@ export default function FindUs() {
               </div>
 
               <div className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] p-6 shadow-[var(--card-shadow)] group-hover:border-brand-green transition-all">
-                <div className="text-[10px] uppercase tracking-widest text-[var(--text-accent)] font-bold mb-2">
+                <div className="text-[11px] uppercase tracking-widest text-[var(--text-accent)] font-bold mb-2">
                   News, events &amp; school life
                 </div>
                 <h3 className="font-display text-[clamp(1.5rem,2.4vw,2.25rem)] leading-[0.95] tracking-[-0.01em] text-[var(--text-primary)] mb-3 group-hover:text-[var(--text-accent)] transition-colors">

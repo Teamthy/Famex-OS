@@ -4,6 +4,7 @@ import { Reveal } from "@/components/Reveal";
 import { Shield, Lock, FileText, Mail } from "lucide-react";
 
 import { AnimatedText } from "@/components/AnimatedText";
+import SchoolContactEmail from "@/components/SchoolContactEmail";
 export default function PrivacyPolicyPage() {
   return (
     <>
@@ -20,7 +21,7 @@ export default function PrivacyPolicyPage() {
                 <div className="relative z-10">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-6">
                     <Shield size={14} className="text-famex-forest-mid" />
-                    <span className="font-body text-[10px] font-bold tracking-[0.2em] uppercase text-white">
+                    <span className="font-body text-[11px] font-bold tracking-[0.2em] uppercase text-white">
                       NDPR Compliant
                     </span>
                   </div>
@@ -146,13 +147,13 @@ export default function PrivacyPolicyPage() {
                     consent to our use of cookies in accordance with this policy.
                   </p>
                   <div className="flex flex-wrap gap-3">
-                    <span className="px-3 py-1.5 rounded-full bg-famex-lime/20 border border-brand-green/40 text-famex-forest-mid text-[10px] font-bold tracking-[0.15em] uppercase">
+                    <span className="px-3 py-1.5 rounded-full bg-famex-lime/20 border border-brand-green/40 text-famex-forest-mid text-[11px] font-bold tracking-[0.15em] uppercase">
                       Essential
                     </span>
-                    <span className="px-3 py-1.5 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange-light text-[10px] font-bold tracking-[0.15em] uppercase">
+                    <span className="px-3 py-1.5 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange-light text-[11px] font-bold tracking-[0.15em] uppercase">
                       Analytics
                     </span>
-                    <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-[10px] font-bold tracking-[0.15em] uppercase">
+                    <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-[11px] font-bold tracking-[0.15em] uppercase">
                       Preferences
                     </span>
                   </div>
@@ -174,12 +175,10 @@ export default function PrivacyPolicyPage() {
                 <p className="font-body text-sm text-[var(--text-secondary)] leading-relaxed">
                   To request access to, correction of, or deletion of your personal data, please
                   contact our Data Protection Officer at{" "}
-                  <a
-                    href="mailto:dpo@ykaycollege.com"
-                    className="text-[var(--accent-primary)] font-bold hover:underline"
-                  >
-                    dpo@ykaycollege.com
-                  </a>{" "}
+                  <SchoolContactEmail
+                    className="text-[var(--text-link)] font-bold underline"
+                    fallback="the school's published contact address"
+                  />{" "}
                   or visit the school office. All requests will be processed within the timeframe
                   required by NDPR.
                 </p>

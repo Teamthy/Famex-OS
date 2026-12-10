@@ -30,7 +30,7 @@ export default async function NewsEvents() {
     >
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
             Notes from school
           </p>
           <h2
@@ -64,7 +64,7 @@ export default async function NewsEvents() {
               className={`group flex min-h-[220px] flex-col rounded-[21px] p-5 transition hover:-translate-y-1 ${i === 1 ? "bg-[var(--home-lime)]" : "bg-white shadow-[0_8px_30px_rgba(8,45,32,.06)]"}`}
             >
               <div className="flex items-center justify-between">
-                <span className="rounded-full bg-[var(--home-dark)]/[.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.12em] text-[var(--home-dark)]">
+                <span className="rounded-full bg-[var(--home-dark)]/[.07] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.12em] text-[var(--home-dark)]">
                   {event.category}
                 </span>
                 <ArrowUpRight
@@ -77,7 +77,7 @@ export default async function NewsEvents() {
               >
                 {event.title}
               </h3>
-              <p className="mt-auto pt-5 text-[10px] font-semibold uppercase tracking-wider text-[var(--home-muted)]">
+              <p className="mt-auto pt-5 text-[11px] font-semibold uppercase tracking-wider text-[var(--home-muted)]">
                 {new Date(event.publishedAt).toLocaleDateString("en-NG", {
                   day: "numeric",
                   month: "long",

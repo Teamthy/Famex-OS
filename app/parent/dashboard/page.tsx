@@ -181,7 +181,7 @@ export default function ParentDashboardPage() {
                           <div className="font-display text-base tracking-[2px] text-[var(--text-primary)]">
                             {child.displayName}
                           </div>
-                          <div className="text-[10px] text-[var(--text-muted)]">
+                          <div className="text-[11px] text-[var(--text-muted)]">
                             {child.className} · ID: {child.studentId}
                           </div>
                         </div>
@@ -220,7 +220,7 @@ export default function ParentDashboardPage() {
                             key={stat.label}
                             className="rounded-[2rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-[var(--card-shadow)]"
                           >
-                            <div className="mb-2 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                            <div className="mb-2 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                               {stat.label}
                             </div>
                             <div className="font-display text-2xl tracking-[2px] text-brand-green">
@@ -262,7 +262,7 @@ export default function ParentDashboardPage() {
                         {data.finance.latestInvoice ? (
                           <div className="mt-6 grid gap-4 md:grid-cols-3">
                             <div className="rounded-xl bg-[var(--surface-disabled)] p-4">
-                              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 Total
                               </div>
                               <div className="mt-2 font-display text-2xl text-[var(--text-primary)]">
@@ -270,7 +270,7 @@ export default function ParentDashboardPage() {
                               </div>
                             </div>
                             <div className="rounded-xl bg-[var(--surface-disabled)] p-4">
-                              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 Paid
                               </div>
                               <div className="mt-2 font-display text-2xl text-brand-green">
@@ -278,7 +278,7 @@ export default function ParentDashboardPage() {
                               </div>
                             </div>
                             <div className="rounded-xl bg-[var(--surface-disabled)] p-4">
-                              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 Outstanding
                               </div>
                               <div className="mt-2 font-display text-2xl text-brand-orange">
@@ -360,10 +360,10 @@ export default function ParentDashboardPage() {
                                 className="rounded-xl border border-white/10 bg-white/5 px-4 py-3"
                               >
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                                  <span className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                                     {alert.channel}
                                   </span>
-                                  <span className="text-[10px] text-white/85">
+                                  <span className="text-[11px] text-white/85">
                                     {new Date(alert.createdAt).toLocaleDateString()}
                                   </span>
                                 </div>

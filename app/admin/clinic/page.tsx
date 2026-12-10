@@ -105,24 +105,28 @@ export default function AdminClinicPage() {
                 <Plus size={18} /> Record visit
               </h2>
               <input
+                aria-label="Student / Staff name"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Student / Staff name"
                 value={personName}
                 onChange={(e) => setPersonName(e.target.value)}
               />
               <textarea
+                aria-label="Complaints presented"
                 className="h-20 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Complaints presented"
                 value={complaints}
                 onChange={(e) => setComplaints(e.target.value)}
               />
               <input
+                aria-label="Treatment"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Treatment"
                 value={treatment}
                 onChange={(e) => setTreatment(e.target.value)}
               />
               <input
+                aria-label="Medication given"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Medication given"
                 value={medication}
@@ -191,12 +195,12 @@ export default function AdminClinicPage() {
                       <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
                         {v.data.personName}
                         {v.data.referredOut && (
-                          <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-red-500">
+                          <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-red-500">
                             Referred
                           </span>
                         )}
                         {v.data.parentNotified && (
-                          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-emerald-500">
                             Parent notified
                           </span>
                         )}

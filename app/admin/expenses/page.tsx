@@ -184,14 +184,14 @@ export default function AdminExpensesPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-3">
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-5 py-3">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                   Total recorded
                 </div>
                 <div className="font-display text-2xl">₦{total.toLocaleString()}</div>
               </div>
               {pendingApprovals > 0 && (
                 <div className="rounded-2xl border border-yellow-400/50 bg-yellow-400/10 px-5 py-3">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-yellow-600">
+                  <div className="text-[11px] font-bold uppercase tracking-widest text-yellow-600">
                     Awaiting second approval
                   </div>
                   <div className="font-display text-2xl text-yellow-600">{pendingApprovals}</div>
@@ -212,64 +212,66 @@ export default function AdminExpensesPage() {
                 <LoaderCircle className="animate-spin" /> Loading…
               </div>
             ) : expenses.length ? (
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                  <tr>
-                    <th className="p-4">Date</th>
-                    <th className="p-4">Title</th>
-                    <th className="p-4">Category</th>
-                    <th className="p-4">Amount</th>
-                    <th className="p-4" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {expenses.map((e) => (
-                    <tr key={e.id} className="border-t border-[var(--border-subtle)]">
-                      <td className="p-4 text-xs text-[var(--text-muted)]">
-                        {new Date(e.spentAt).toLocaleDateString()}
-                      </td>
-                      <td className="p-4">
-                        <b>{e.title}</b>
-                        {e.approvalStatus === "PENDING_APPROVAL" && (
-                          <span className="ml-2 rounded-full bg-yellow-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-yellow-600">
-                            Awaiting approval — not yet in the ledger
-                          </span>
-                        )}
-                        {e.vendor && (
-                          <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                            {e.vendor}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-4">{e.category}</td>
-                      <td className="p-4 font-semibold">₦{e.amount.toLocaleString()}</td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          {e.approvalStatus === "PENDING_APPROVAL" && (
-                            <button
-                              onClick={() => void approveExpense(e.id)}
-                              disabled={busy}
-                              className="text-emerald-600 hover:text-emerald-700 disabled:opacity-50"
-                              aria-label="Approve expense"
-                              title="Approve — posts to the ledger (you cannot approve your own)"
-                            >
-                              <BadgeCheck size={17} />
-                            </button>
-                          )}
-                          <button
-                            onClick={() => void voidExpense(e.id)}
-                            className="text-red-500 hover:text-red-600"
-                            aria-label="Void expense"
-                            title="Void (the record is kept)"
-                          >
-                            <Ban size={16} />
-                          </button>
-                        </div>
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <tr>
+                      <th className="p-4">Date</th>
+                      <th className="p-4">Title</th>
+                      <th className="p-4">Category</th>
+                      <th className="p-4">Amount</th>
+                      <th className="p-4" />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {expenses.map((e) => (
+                      <tr key={e.id} className="border-t border-[var(--border-subtle)]">
+                        <td className="p-4 text-xs text-[var(--text-muted)]">
+                          {new Date(e.spentAt).toLocaleDateString()}
+                        </td>
+                        <td className="p-4">
+                          <b>{e.title}</b>
+                          {e.approvalStatus === "PENDING_APPROVAL" && (
+                            <span className="ml-2 rounded-full bg-yellow-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-yellow-600">
+                              Awaiting approval — not yet in the ledger
+                            </span>
+                          )}
+                          {e.vendor && (
+                            <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                              {e.vendor}
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-4">{e.category}</td>
+                        <td className="p-4 font-semibold">₦{e.amount.toLocaleString()}</td>
+                        <td className="p-4">
+                          <div className="flex items-center gap-3">
+                            {e.approvalStatus === "PENDING_APPROVAL" && (
+                              <button
+                                onClick={() => void approveExpense(e.id)}
+                                disabled={busy}
+                                className="text-emerald-600 hover:text-emerald-700 disabled:opacity-50"
+                                aria-label="Approve expense"
+                                title="Approve — posts to the ledger (you cannot approve your own)"
+                              >
+                                <BadgeCheck size={17} />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => void voidExpense(e.id)}
+                              className="text-red-500 hover:text-red-600"
+                              aria-label="Void expense"
+                              title="Void (the record is kept)"
+                            >
+                              <Ban size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <div className="p-12 text-center text-sm text-[var(--text-muted)]">
                 <Wallet className="mx-auto mb-3 opacity-40" size={28} />

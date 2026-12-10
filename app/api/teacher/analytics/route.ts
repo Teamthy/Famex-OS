@@ -2,16 +2,29 @@ import { AttendanceStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getTeacherContext } from "@/lib/teacher-context";
+import { resolveCurrentLabels } from "@/lib/academic-session";
+import { summariseGradebook } from "@/lib/teacher-analytics";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * GET — the signed-in teacher's own analytics.
+ *
+ * Read-only and scoped by `teacherProfileId`: a teacher sees figures for the
+ * gradebooks, exams and attendance sessions they own, never a colleague's.
+ *
+ * The original fields (`attendance`, `exams`, `gradebooks[].avgScore` …) are
+ * unchanged because the mobile app reads them. `term` and
+ * `gradebooks[].summary` were added for /teacher/analytics, which used to show
+ * hard-coded numbers instead of calling this route at all.
+ */
 export async function GET() {
   const ctx = await getTeacherContext();
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-  const [attendanceSessions, examStats, gradebooks] = await Promise.all([
+  const [attendanceSessions, examStats, gradebooks, term] = await Promise.all([
     prisma.attendanceSession.findMany({
       take: 200,
       where: {
@@ -33,12 +46,25 @@ export async function GET() {
     }),
     prisma.subjectGradebook.findMany({
       take: 200,
-      where: { teacherProfileId: ctx.profile.id },
+      where: { teacherProfileId: ctx.profile.id, schoolId: ctx.user.schoolId },
+      orderBy: [{ sessionLabel: "desc" }, { updatedAt: "desc" }],
       include: {
         classroom: { select: { displayName: true } },
-        entries: { select: { total: true } },
+        entries: {
+          select: {
+            ca1: true,
+            ca2: true,
+            midterm: true,
+            assignment: true,
+            exam: true,
+            total: true,
+            grade: true,
+            studentProfile: { select: { displayName: true } },
+          },
+        },
       },
     }),
+    resolveCurrentLabels(ctx.user.schoolId),
   ]);
 
   // Attendance analytics
@@ -74,6 +100,8 @@ export async function GET() {
       className: e.classroom.displayName,
       attempts: e.attempts.length,
       avgScore,
+      sessionLabel: e.sessionLabel,
+      status: e.status,
     };
   });
 
@@ -92,9 +120,31 @@ export async function GET() {
       })),
     },
     exams: examByClass,
+    term: {
+      sessionLabel: term.sessionLabel,
+      termLabel: term.termLabel,
+      /** True when the school has not set a term and the labels are a calendar guess. */
+      isEstimated: term.source === "CALENDAR",
+    },
     gradebooks: gradebooks.map((g) => ({
+      id: g.id,
       subject: g.subjectName,
       className: g.classroom.displayName,
+      sessionLabel: g.sessionLabel,
+      termLabel: g.termLabel,
+      status: g.status,
+      summary: summariseGradebook(
+        g.entries.map((entry) => ({
+          ca1: entry.ca1,
+          ca2: entry.ca2,
+          midterm: entry.midterm,
+          assignment: entry.assignment,
+          exam: entry.exam,
+          total: entry.total,
+          grade: entry.grade,
+          studentName: entry.studentProfile.displayName,
+        })),
+      ),
       entryCount: g.entries.length,
       avgScore:
         g.entries.length > 0

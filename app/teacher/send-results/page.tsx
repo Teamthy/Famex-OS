@@ -191,7 +191,7 @@ export default function SendResultsPage() {
       <main className="bg-[var(--bg-primary)] min-h-screen theme-transition">
         <section className="pt-24 pb-10 bg-brand-navy px-6">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-famex-lime/20 border border-brand-green/40 text-brand-green text-[10px] font-bold uppercase tracking-widest mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-famex-lime/20 border border-brand-green/40 text-brand-green text-[11px] font-bold uppercase tracking-widest mb-3">
               <MessageSquare size={11} /> Send Results
             </span>
             <h1 className="font-display text-4xl md:text-5xl tracking-widest text-white mb-2">
@@ -229,7 +229,7 @@ export default function SendResultsPage() {
                       >
                         {step > s.num ? <Check size={16} /> : s.num}
                       </div>
-                      <div className="text-[10px] uppercase tracking-widest mt-2 text-[var(--text-muted)]">
+                      <div className="text-[11px] uppercase tracking-widest mt-2 text-[var(--text-muted)]">
                         {s.label}
                       </div>
                     </div>
@@ -260,6 +260,7 @@ export default function SendResultsPage() {
                         Subject *
                       </label>
                       <select
+                        aria-label="Subject"
                         value={subject}
                         onChange={(e) => {
                           setSubject(e.target.value);
@@ -281,6 +282,7 @@ export default function SendResultsPage() {
                         Class *
                       </label>
                       <select
+                        aria-label="Class"
                         value={className}
                         onChange={(e) => setClassName(e.target.value)}
                         disabled={!subject}
@@ -367,6 +369,7 @@ export default function SendResultsPage() {
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                       />
                       <input
+                        aria-label="Search students"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search students..."
@@ -374,6 +377,7 @@ export default function SendResultsPage() {
                       />
                     </div>
                     <select
+                      aria-label="Filter by grade"
                       value={filterGrade}
                       onChange={(e) => setFilterGrade(e.target.value)}
                       className="px-4 py-3 rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] text-[var(--input-text)]"
@@ -405,13 +409,13 @@ export default function SendResultsPage() {
                             <div className="font-bold text-[var(--text-primary)] text-sm">
                               {r.studentName}
                             </div>
-                            <div className="text-[10px] text-[var(--text-muted)]">
+                            <div className="text-[11px] text-[var(--text-muted)]">
                               {r.studentId}
                             </div>
                           </div>
                           <div className="text-xs">
                             <div className="text-[var(--text-muted)]">Parent: {r.parentName}</div>
-                            <div className="text-[var(--text-muted)] font-mono text-[10px]">
+                            <div className="text-[var(--text-muted)] font-mono text-[11px]">
                               {r.parentPhone}
                             </div>
                           </div>
@@ -510,7 +514,7 @@ export default function SendResultsPage() {
                               )}
                             </div>
                             <div className="font-bold text-[var(--text-primary)]">{c.label}</div>
-                            <div className="text-[10px] text-[var(--text-muted)] mt-1">
+                            <div className="text-[11px] text-[var(--text-muted)] mt-1">
                               {c.desc}
                             </div>
                           </button>
@@ -524,13 +528,14 @@ export default function SendResultsPage() {
                         Message Template
                       </label>
                       <textarea
+                        aria-label="Message Template"
                         value={customMessage}
                         onChange={(e) => setCustomMessage(e.target.value)}
                         rows={6}
                         className="w-full p-4 rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] text-[var(--input-text)] focus:outline-none focus:border-brand-green resize-none font-mono text-sm"
                       />
                       <div className="flex flex-wrap gap-2 mt-3">
-                        <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-widest mr-2">
+                        <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest mr-2">
                           Variables:
                         </div>
                         {[
@@ -543,7 +548,7 @@ export default function SendResultsPage() {
                           <button
                             key={v}
                             onClick={() => setCustomMessage(customMessage + " " + v)}
-                            className="text-[10px] px-2 py-0.5 rounded bg-famex-lime/10 text-brand-green font-mono hover:bg-famex-lime hover:text-brand-navy transition-all"
+                            className="text-[11px] px-2 py-0.5 rounded bg-famex-lime/10 text-brand-green font-mono hover:bg-famex-lime hover:text-brand-navy transition-all"
                           >
                             {v}
                           </button>
@@ -558,7 +563,7 @@ export default function SendResultsPage() {
                           <Eye size={12} /> Preview (for {selectedRecipients[0].studentName})
                         </label>
                         <div className="p-4 rounded-xl bg-gradient-to-br from-brand-navy to-brand-navy-light text-white">
-                          <div className="flex items-center gap-2 text-[10px] text-white/85 mb-3 uppercase tracking-widest">
+                          <div className="flex items-center gap-2 text-[11px] text-white/85 mb-3 uppercase tracking-widest">
                             <MessageCircle size={11} /> WhatsApp Preview
                           </div>
                           <p className="text-sm leading-relaxed">
@@ -632,7 +637,7 @@ export default function SendResultsPage() {
                             <div className="font-display text-2xl text-brand-green">
                               {selectedRecipients.length}
                             </div>
-                            <div className="text-[10px] uppercase tracking-widest text-brand-green">
+                            <div className="text-[11px] uppercase tracking-widest text-brand-green">
                               SMS Sent
                             </div>
                           </div>
@@ -643,7 +648,7 @@ export default function SendResultsPage() {
                             <div className="font-display text-2xl text-brand-orange">
                               {selectedRecipients.length}
                             </div>
-                            <div className="text-[10px] uppercase tracking-widest text-brand-orange">
+                            <div className="text-[11px] uppercase tracking-widest text-brand-orange">
                               WhatsApp
                             </div>
                           </div>
@@ -654,7 +659,7 @@ export default function SendResultsPage() {
                             <div className="font-display text-2xl text-blue-500">
                               {selectedRecipients.length}
                             </div>
-                            <div className="text-[10px] uppercase tracking-widest text-blue-500">
+                            <div className="text-[11px] uppercase tracking-widest text-blue-500">
                               Emails
                             </div>
                           </div>
@@ -681,12 +686,12 @@ export default function SendResultsPage() {
                               <div className="text-sm font-bold text-[var(--text-primary)]">
                                 {r.parentName}
                               </div>
-                              <div className="text-[10px] text-[var(--text-muted)]">
+                              <div className="text-[11px] text-[var(--text-muted)]">
                                 Re: {r.studentName} · {r.parentPhone}
                               </div>
                             </div>
                             <span
-                              className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest ${r.status === "delivered" ? "bg-famex-lime/20 text-brand-green" : "bg-brand-orange/20 text-brand-orange"}`}
+                              className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest ${r.status === "delivered" ? "bg-famex-lime/20 text-brand-green" : "bg-brand-orange/20 text-brand-orange"}`}
                             >
                               {r.status || "pending"}
                             </span>

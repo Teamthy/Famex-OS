@@ -116,7 +116,7 @@ export default function CompletenessPage() {
               <div className="mt-6 flex flex-wrap items-center gap-6">
                 <div>
                   <p className="font-display text-5xl leading-none">{data.schoolScore}%</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-widest text-white/85">
+                  <p className="mt-1 text-[11px] uppercase tracking-widest text-white/85">
                     School average
                   </p>
                 </div>
@@ -124,7 +124,7 @@ export default function CompletenessPage() {
                   {(["COMPLETE", "GOOD", "PARTIAL", "INCOMPLETE"] as const).map((g) => (
                     <span
                       key={g}
-                      className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest"
+                      className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest"
                     >
                       {g.toLowerCase()} · {data.counts[g] ?? 0}
                     </span>
@@ -194,7 +194,7 @@ export default function CompletenessPage() {
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
               <table className="w-full min-w-[900px] text-sm">
-                <thead className="bg-[var(--surface-card)] text-left text-[10px] uppercase tracking-widest">
+                <thead className="bg-[var(--surface-card)] text-left text-[11px] uppercase tracking-widest">
                   <tr>
                     <th className="p-3">Student</th>
                     <th className="p-3">Class</th>
@@ -237,7 +237,7 @@ export default function CompletenessPage() {
                       </td>
                       <td className="p-3">
                         <span
-                          className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${GRADE_STYLE[student.grade]}`}
+                          className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-widest ${GRADE_STYLE[student.grade]}`}
                         >
                           {student.gradeLabel}
                         </span>

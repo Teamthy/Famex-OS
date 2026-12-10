@@ -99,12 +99,12 @@ export default function StudentAnnouncementsPage() {
                             <h3 className="font-display text-lg text-[var(--text-primary)]">
                               {a.title}
                             </h3>
-                            <span className="text-[10px] text-[var(--text-muted)] shrink-0 uppercase tracking-widest">
+                            <span className="text-[11px] text-[var(--text-muted)] shrink-0 uppercase tracking-widest">
                               {a.time}
                             </span>
                           </div>
                           <p className="text-sm text-[var(--text-secondary)] mb-3">{a.desc}</p>
-                          <span className="inline-block text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-disabled)] text-[var(--text-muted)] font-bold uppercase tracking-widest">
+                          <span className="inline-block text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface-disabled)] text-[var(--text-muted)] font-bold uppercase tracking-widest">
                             {a.audience}
                           </span>
                         </div>

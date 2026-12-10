@@ -5,6 +5,9 @@ import { resolveAllowedOrigin } from "@/lib/cors";
 import { buildContentSecurityPolicy, storageUploadOrigin } from "@/lib/csp";
 import { mustCompletePasswordChange, PASSWORD_CHANGE_REQUIRED } from "@/lib/password-gate";
 import { canRoleEnterPath, homeFor } from "@/lib/rbac/entitlements";
+import { edgeInternalEventSecret } from "@/lib/internal-event-secret";
+import { clientIpFromHeaders } from "@/lib/requests";
+import { crossSiteWriteRefusal } from "@/lib/origin-check";
 
 const protectedPrefixes = [
   "/super-admin",
@@ -41,8 +44,43 @@ function destinationFor(role: string) {
 }
 
 /**
+ * Budget for denial logging.
+ *
+ * Every denied request used to cost a fetch and a database row, and anyone can
+ * cause a denial by requesting /admin without a cookie — an unauthenticated
+ * way to write to the database as fast as you can send requests. Each client
+ * IP now gets a small allowance per minute, under a ceiling for the instance
+ * as a whole. Per instance and in memory: this bounds the write rate, it is
+ * not a ledger, and dropping a log line is the correct failure.
+ */
+const DENIAL_LOG_WINDOW_MS = 60_000;
+const DENIAL_LOG_PER_IP = 5;
+const DENIAL_LOG_GLOBAL = 120;
+const DENIAL_LOG_MAX_KEYS = 5_000;
+const denialLogWindow = { resetAt: 0, total: 0, perIp: new Map<string, number>() };
+
+function denialLogAllowed(ip: string, now = Date.now()): boolean {
+  if (now > denialLogWindow.resetAt) {
+    denialLogWindow.resetAt = now + DENIAL_LOG_WINDOW_MS;
+    denialLogWindow.total = 0;
+    denialLogWindow.perIp.clear();
+  }
+  if (denialLogWindow.total >= DENIAL_LOG_GLOBAL) return false;
+  const used = denialLogWindow.perIp.get(ip) ?? 0;
+  if (used >= DENIAL_LOG_PER_IP) return false;
+  if (used === 0 && denialLogWindow.perIp.size >= DENIAL_LOG_MAX_KEYS) return false;
+  denialLogWindow.perIp.set(ip, used + 1);
+  denialLogWindow.total += 1;
+  return true;
+}
+
+/**
  * Logs an auth denial to the security forensics endpoint (fire-and-forget).
  * This gives administrators visibility into who is being denied and why.
+ *
+ * The shared secret is INTERNAL_EVENT_SECRET, or a key derived from
+ * AUTH_SECRET for this one purpose — never AUTH_SECRET itself. This request
+ * travels to the public site URL; the session-signing key must not ride on it.
  */
 function logDenial(
   eventType: string,
@@ -51,25 +89,31 @@ function logDenial(
   reason: string,
   ip: string,
 ) {
+  if (!denialLogAllowed(ip)) return;
   // Fire-and-forget POST to our forensics API.
   // We don't await because middleware must return quickly.
   const baseUrl = resolveSiteUrl() || "http://localhost:3000";
-  fetch(`${baseUrl}/api/internal/security-event`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-internal-secret": process.env.AUTH_SECRET || "",
-    },
-    body: JSON.stringify({
-      eventType,
-      targetPath: pathname,
-      userEmail: email,
-      reason,
-      ipAddress: ip,
-    }),
-  }).catch(() => {
-    /* swallow — middleware must not block on logging */
-  });
+  void edgeInternalEventSecret()
+    .then((internalSecret) => {
+      if (!internalSecret) return;
+      return fetch(`${baseUrl}/api/internal/security-event`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-internal-secret": internalSecret,
+        },
+        body: JSON.stringify({
+          eventType,
+          targetPath: pathname,
+          userEmail: email,
+          reason,
+          ipAddress: ip,
+        }),
+      });
+    })
+    .catch(() => {
+      /* swallow — middleware must not block on logging */
+    });
 }
 
 /**
@@ -81,15 +125,28 @@ function logDenial(
  * the thing that locks a legitimate user out of signing in.
  */
 async function pendingPasswordChange(request: NextRequest): Promise<boolean> {
-  const token = request.cookies.get("fis_session")?.value;
   const secret = process.env.AUTH_SECRET;
-  if (!token || !secret || secret.length < 32) return false;
-  try {
-    const { payload } = await jwtVerify(token, encoder.encode(secret));
-    return payload.mustChangePassword === true;
-  } catch {
-    return false;
+  if (!secret || secret.length < 32) return false;
+  // Both transports lib/session.ts accepts. The cookie alone left the gate
+  // open to anyone who sent the same token as `Authorization: Bearer` — which
+  // is exactly what the mobile app does. (lib/session.ts re-checks the flag
+  // against the database on every request; this is the fast, friendly 403.)
+  const authorization = request.headers.get("authorization") || "";
+  const bearer = authorization.toLowerCase().startsWith("bearer ")
+    ? authorization.slice(7).trim()
+    : "";
+  const tokens = [request.cookies.get("fis_session")?.value, bearer].filter(
+    (token): token is string => Boolean(token),
+  );
+  for (const token of tokens) {
+    try {
+      const { payload } = await jwtVerify(token, encoder.encode(secret));
+      if (payload.mustChangePassword === true) return true;
+    } catch {
+      // Not a readable session token — the auth layer's problem, not this gate's.
+    }
   }
+  return false;
 }
 
 /**
@@ -139,6 +196,26 @@ async function routeRequest(request: NextRequest) {
   // because next.config.ts no longer supplies them. `/api/auth/login` lands on
   // this line — it is not a protected prefix — so this is the branch the
   // mobile login actually returns through.
+  // ── Cross-site write guard (CSRF) ──
+  // The session cookie is SameSite=Lax, which browsers honour — but one
+  // attribute is a thin defence for an endpoint that moves money or marks.
+  // A state-changing API request that a browser says came from another site
+  // is refused here, before any handler runs.
+  if (isApi) {
+    const refusal = crossSiteWriteRefusal({
+      method,
+      pathname,
+      origin: request.headers.get("origin"),
+      host: request.headers.get("x-forwarded-host") || request.headers.get("host"),
+      secFetchSite: request.headers.get("sec-fetch-site"),
+      authorization: request.headers.get("authorization"),
+      allowedOrigin: resolveAllowedOrigin(request.headers.get("origin")),
+    });
+    if (refusal) {
+      return applyCors(NextResponse.json(refusal, { status: 403 }), request);
+    }
+  }
+
   if (publicPaths.some((path) => pathname.startsWith(path))) {
     return isApi ? applyCors(NextResponse.next(), request) : NextResponse.next();
   }
@@ -167,10 +244,7 @@ async function routeRequest(request: NextRequest) {
 
   const token = request.cookies.get("fis_session")?.value;
   const secret = process.env.AUTH_SECRET;
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = clientIpFromHeaders(request.headers);
 
   if (!token || !secret || secret.length < 32) {
     logDenial("AUTH_DENIED_SESSION_INVALID", pathname, undefined, "No valid session cookie.", ip);

@@ -119,6 +119,81 @@ export async function clearToken(): Promise<void> {
   await SecureStore.deleteItemAsync(SESSION_KEY);
 }
 
+// ── Whose session is this? ──────────────────────────────────────────────
+// The offline cache and the pending-write queue live on the DEVICE, and a
+// school phone is shared: a parent signs out, a second parent signs in, a
+// sibling borrows it. Everything stored offline is therefore keyed by the
+// signed-in user's id, which is the `sub` claim of the session token.
+
+/** Decode base64url without relying on atob (not present on every runtime). */
+function decodeBase64Url(input: string): string | null {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  let bits = 0;
+  let value = 0;
+  let bytes = "";
+  for (const char of input.replace(/=+$/, "")) {
+    const index = alphabet.indexOf(char);
+    if (index === -1) return null;
+    value = (value << 6) | index;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes += "%" + ((value >>> bits) & 0xff).toString(16).padStart(2, "0");
+    }
+  }
+  try {
+    return decodeURIComponent(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/** The `sub` of a session JWT, or null. Not verification — only an identifier. */
+export function userIdFromToken(token: string | null | undefined): string | null {
+  const payload = token?.split(".")[1];
+  if (!payload) return null;
+  const json = decodeBase64Url(payload);
+  if (!json) return null;
+  try {
+    const sub = (JSON.parse(json) as { sub?: unknown }).sub;
+    return typeof sub === "string" && sub ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The id offline data is filed under, or null when nobody is signed in (in
+ * which case nothing is cached or queued at all).
+ *
+ * On web the token is only a marker and the offline store is an inert stub
+ * (lib/offline/db.web.ts), so a constant is enough there.
+ */
+export async function sessionOwnerId(): Promise<string | null> {
+  const token = await getToken();
+  if (!token) return null;
+  if (IS_WEB) return "web";
+  return userIdFromToken(token);
+}
+
+// Things that must be wiped when a session ends (sign-out or a 401). The
+// offline store registers itself here; importing it directly would be a cycle.
+const sessionEndedHandlers = new Set<() => Promise<void> | void>();
+
+export function onSessionEnded(fn: () => Promise<void> | void): void {
+  sessionEndedHandlers.add(fn);
+}
+
+export async function runSessionEndedHandlers(): Promise<void> {
+  for (const fn of sessionEndedHandlers) {
+    try {
+      await fn();
+    } catch {
+      /* a failed wipe must not block signing out */
+    }
+  }
+}
+
 // ── Auth-expiry handling ────────────────────────────────────────────────
 // Any 401 anywhere clears the token and fires a registered handler (e.g. the
 // root layout redirects to login), so expired/revoked sessions never leave the
@@ -130,6 +205,10 @@ export function setAuthExpiredHandler(fn: () => void): void {
 }
 
 export async function notifyAuthExpired(): Promise<void> {
+  // The session is gone: so is everything this device was holding for it. The
+  // next person to sign in on this phone must not be shown the last person's
+  // cached screens, or have their queued writes sent under a new login.
+  await runSessionEndedHandlers();
   try {
     await clearToken();
   } catch {

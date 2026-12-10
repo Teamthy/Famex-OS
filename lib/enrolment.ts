@@ -461,3 +461,172 @@ export async function rolloverSubjectsForClassChange(params: {
 
   return { added, reactivated, deactivated, keptElectives, warnings };
 }
+
+/** Split a list so no single statement carries an unbounded `IN (...)`/VALUES list. */
+function chunked<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+export type BulkSubjectRolloverOutcome = {
+  added: number;
+  reactivated: number;
+  deactivated: number;
+  keptElectives: number;
+  /** One entry per affected student, in the order the moves were given. */
+  warnings: Array<{ studentProfileId: string; warning: string }>;
+};
+
+/**
+ * rolloverSubjectsForClassChange for a whole cohort, in a fixed number of
+ * statements.
+ *
+ * End-of-session promotion called the single-student version once per
+ * student — five or six round trips each — inside one interactive
+ * transaction. At 3,000 students that is ~18,000 queries behind Prisma's
+ * five-second transaction limit, so the roll-over could not complete for a
+ * real school. This applies EXACTLY the same rules (see the comment on the
+ * single-student function, which stays the reference and is still what a
+ * one-off class move uses), but reads the classes, the catalogues and every
+ * affected student's subjects once, decides in memory, and writes in bulk.
+ *
+ * MUST run inside the same transaction as the class moves.
+ */
+export async function rolloverSubjectsForClassChanges(params: {
+  tx: Tx;
+  schoolId: string;
+  moves: Array<{ studentProfileId: string; fromClassId: string | null; toClassId: string }>;
+}): Promise<BulkSubjectRolloverOutcome> {
+  const { tx, schoolId, moves } = params;
+  const outcome: BulkSubjectRolloverOutcome = {
+    added: 0,
+    reactivated: 0,
+    deactivated: 0,
+    keptElectives: 0,
+    warnings: [],
+  };
+  if (moves.length === 0) return outcome;
+
+  const classIds = [
+    ...new Set(moves.flatMap((move) => [move.toClassId, move.fromClassId]).filter(Boolean)),
+  ] as string[];
+  const classes = await tx.schoolClass.findMany({
+    where: { id: { in: classIds }, schoolId },
+    select: { id: true, level: true, displayName: true },
+  });
+  const classById = new Map((classes ?? []).map((row) => [row.id, row]));
+
+  // Nothing to do for a student whose level is unchanged: same catalogue.
+  const changing = moves.filter((move) => {
+    const to = classById.get(move.toClassId);
+    if (!to) throw new Error("CLASS_NOT_FOUND");
+    const from = move.fromClassId ? classById.get(move.fromClassId) : null;
+    return !(from && from.level === to.level);
+  });
+  if (changing.length === 0) return outcome;
+
+  const levels = [...new Set(changing.map((move) => classById.get(move.toClassId)!.level))];
+  const compulsory = await tx.subject.findMany({
+    where: {
+      schoolId,
+      level: { in: levels },
+      category: SubjectCategory.COMPULSORY,
+      isActive: true,
+    },
+    select: { id: true, name: true, level: true },
+  });
+  const compulsoryByLevel = new Map<string, string[]>();
+  for (const subject of compulsory ?? []) {
+    const list = compulsoryByLevel.get(subject.level) ?? [];
+    list.push(subject.id);
+    compulsoryByLevel.set(subject.level, list);
+  }
+
+  // Everything each student is enrolled in — active or not — so a re-run
+  // reactivates rather than duplicates.
+  type ExistingRow = {
+    id: string;
+    studentProfileId: string;
+    subjectId: string;
+    isActive: boolean;
+    subject: { level: string; category: SubjectCategory };
+  };
+  const existingByStudent = new Map<string, ExistingRow[]>();
+  for (const ids of chunked(
+    changing.map((move) => move.studentProfileId),
+    2000,
+  )) {
+    const rows = await tx.studentSubject.findMany({
+      where: { schoolId, studentProfileId: { in: ids } },
+      select: {
+        id: true,
+        studentProfileId: true,
+        subjectId: true,
+        isActive: true,
+        subject: { select: { level: true, category: true } },
+      },
+    });
+    for (const row of rows ?? []) {
+      const list = existingByStudent.get(row.studentProfileId) ?? [];
+      list.push(row);
+      existingByStudent.set(row.studentProfileId, list);
+    }
+  }
+
+  const toCreate: Array<{ schoolId: string; studentProfileId: string; subjectId: string }> = [];
+  const reactivateIds: string[] = [];
+  const deactivateIds: string[] = [];
+
+  for (const move of changing) {
+    const to = classById.get(move.toClassId)!;
+    const newCompulsory = compulsoryByLevel.get(to.level) ?? [];
+    const newCompulsoryIds = new Set(newCompulsory);
+    if (newCompulsory.length === 0) {
+      outcome.warnings.push({
+        studentProfileId: move.studentProfileId,
+        warning: `No compulsory subjects are configured for ${to.level}. ${to.displayName} will see no subjects until the catalogue is set up.`,
+      });
+    }
+
+    const existing = existingByStudent.get(move.studentProfileId) ?? [];
+    const existingBySubject = new Map(existing.map((row) => [row.subjectId, row]));
+
+    // ── Assign the new level's compulsory subjects ───────────────────────────
+    for (const subjectId of newCompulsory) {
+      const row = existingBySubject.get(subjectId);
+      if (!row) {
+        toCreate.push({ schoolId, studentProfileId: move.studentProfileId, subjectId });
+      } else if (!row.isActive) {
+        reactivateIds.push(row.id);
+      }
+    }
+
+    // ── Retire what the new level does not require ───────────────────────────
+    for (const row of existing) {
+      if (!row.isActive) continue;
+      if (newCompulsoryIds.has(row.subjectId)) continue;
+      if (row.subject.category !== SubjectCategory.COMPULSORY) {
+        outcome.keptElectives += 1;
+        continue;
+      }
+      if (row.subject.level === to.level) continue;
+      deactivateIds.push(row.id);
+    }
+  }
+
+  for (const data of chunked(toCreate, 2000)) {
+    await tx.studentSubject.createMany({ data, skipDuplicates: true });
+  }
+  for (const ids of chunked(reactivateIds, 5000)) {
+    await tx.studentSubject.updateMany({ where: { id: { in: ids } }, data: { isActive: true } });
+  }
+  for (const ids of chunked(deactivateIds, 5000)) {
+    await tx.studentSubject.updateMany({ where: { id: { in: ids } }, data: { isActive: false } });
+  }
+
+  outcome.added = toCreate.length;
+  outcome.reactivated = reactivateIds.length;
+  outcome.deactivated = deactivateIds.length;
+  return outcome;
+}

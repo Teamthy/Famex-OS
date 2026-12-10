@@ -52,6 +52,10 @@ function check(name: string, condition: boolean, detail?: string) {
 async function cleanup() {
   await prisma.auditLog.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.studentSubject.deleteMany({ where: { schoolId: SCHOOL } });
+  // Academic history Restricts the student (protect-history migration), so
+  // dependants go first.
+  await prisma.promotionRecord.deleteMany({ where: { schoolId: SCHOOL } });
+  await prisma.termResult.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.studentEnrolment.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.studentProfile.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.user.deleteMany({ where: { schoolId: SCHOOL } });

@@ -90,7 +90,7 @@ export default function AdminAttendanceCorrectionsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pb-10 pt-24">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-green/30 bg-famex-lime/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-green/30 bg-famex-lime/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <ShieldAlert size={12} /> Admin attendance workflow
             </div>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -130,7 +130,7 @@ export default function AdminAttendanceCorrectionsPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                      <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                         <tr>
                           <th className="px-6 py-3">Class</th>
                           <th className="px-6 py-3">Teacher</th>
@@ -153,7 +153,7 @@ export default function AdminAttendanceCorrectionsPage() {
                             </td>
                             <td className="px-6 py-4">
                               <span
-                                className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${request.status === "PENDING" ? "bg-brand-orange/15 text-brand-orange" : request.status === "APPROVED" ? "bg-famex-lime/15 text-brand-green" : "bg-red-500/15 text-red-500"}`}
+                                className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${request.status === "PENDING" ? "bg-brand-orange/15 text-brand-orange" : request.status === "APPROVED" ? "bg-famex-lime/15 text-brand-green" : "bg-red-500/15 text-red-500"}`}
                               >
                                 {request.status}
                               </span>
@@ -232,6 +232,7 @@ export default function AdminAttendanceCorrectionsPage() {
               Decision
             </label>
             <select
+              aria-label="Decision"
               value={decision}
               onChange={(event) => setDecision(event.target.value as "APPROVED" | "REJECTED")}
               className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm"
@@ -244,6 +245,7 @@ export default function AdminAttendanceCorrectionsPage() {
               Resolution note
             </label>
             <textarea
+              aria-label="Resolution note"
               value={resolutionNote}
               onChange={(event) => setResolutionNote(event.target.value)}
               className="mt-2 min-h-28 w-full rounded-xl border border-slate-300 p-3 text-sm"

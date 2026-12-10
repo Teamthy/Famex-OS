@@ -174,7 +174,7 @@ export default function OnboardingPage() {
           </p>
         </div>
 
-        <ol className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+        <ol className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest">
           {STEPS.map((entry, index) => {
             const done = index < stepIndex;
             const active = entry.key === step;
@@ -286,15 +286,15 @@ export default function OnboardingPage() {
                 >
                   <div className="rounded-xl bg-[var(--famex-forest-dark)] p-3 text-xs font-semibold text-white">
                     Forest
-                    <span className="mt-1 block font-mono text-[10px] text-white/75">#123A35</span>
+                    <span className="mt-1 block font-mono text-[11px] text-white/75">#123A35</span>
                   </div>
                   <div className="rounded-xl bg-[var(--famex-lime)] p-3 text-xs font-semibold text-[var(--famex-forest-dark)]">
                     Electric lime
-                    <span className="mt-1 block font-mono text-[10px]">#B6E618</span>
+                    <span className="mt-1 block font-mono text-[11px]">#B6E618</span>
                   </div>
                   <div className="rounded-xl border border-[var(--famex-border)] bg-white p-3 text-xs font-semibold text-[var(--famex-ink)]">
                     White
-                    <span className="mt-1 block font-mono text-[10px] text-[var(--famex-text-muted)]">
+                    <span className="mt-1 block font-mono text-[11px] text-[var(--famex-text-muted)]">
                       #FFFFFF
                     </span>
                   </div>
@@ -430,6 +430,7 @@ export default function OnboardingPage() {
               <div>
                 <span className={labelClass}>Arms / streams</span>
                 <input
+                  aria-label="A,B"
                   value={arms}
                   onChange={(event) => setArms(event.target.value)}
                   placeholder="A,B"

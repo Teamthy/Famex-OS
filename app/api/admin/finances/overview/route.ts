@@ -1,6 +1,7 @@
 import { FeePaymentStatus } from "@prisma/client";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { trialBalance } from "@/lib/ledger";
+import { koboFromDb } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { requireModule } from "@/lib/module-guard";
 import { jsonNoStore } from "@/lib/requests";
@@ -30,7 +31,7 @@ export async function GET() {
   if (!context) return jsonNoStore({ error: "Unauthorized" }, { status: 401 });
 
   // Rule 13: auth → role (inside getAdminFinanceContext) → module entitlement.
-  const moduleCheck = await requireModule("fees");
+  const moduleCheck = await requireModule("fees", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const schoolId = context.user.schoolId;
@@ -161,7 +162,10 @@ export async function GET() {
           where: { schoolId },
           select: { grossKobo: true, matchedKobo: true },
         })
-      ).reduce((sum, row) => sum + Math.max(row.grossKobo - row.matchedKobo, 0), 0),
+      ).reduce(
+        (sum, row) => sum + Math.max(koboFromDb(row.grossKobo) - koboFromDb(row.matchedKobo), 0),
+        0,
+      ),
       cashKobo: balanceOf("cash"),
       bankKobo: balanceOf("bank"),
       receivableKobo: balanceOf("fees_receivable"),

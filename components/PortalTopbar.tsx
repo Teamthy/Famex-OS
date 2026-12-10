@@ -38,7 +38,7 @@ export default function PortalTopbar({ title = "Workspace" }: { title?: string }
           </Link>
           <span className="hidden text-right text-xs sm:block">
             <b className="block text-[var(--text-primary)]">{user?.name || "Account"}</b>
-            <span className="uppercase tracking-wider text-[10px] text-[var(--text-muted)]">
+            <span className="uppercase tracking-wider text-[11px] text-[var(--text-muted)]">
               {user?.role?.replaceAll("_", " ")}
             </span>
           </span>

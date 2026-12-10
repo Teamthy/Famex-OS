@@ -69,7 +69,7 @@ export default function StageExplorer() {
       <div className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
               One journey · every next step
             </p>
             <h2
@@ -114,12 +114,12 @@ export default function StageExplorer() {
           >
             <div className="mb-3 flex items-center justify-between px-1">
               <span
-                className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${i === 2 ? "bg-[var(--home-dark)] text-white" : "bg-[#f0f2ed] text-[var(--home-dark)]"}`}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${i === 2 ? "bg-[var(--home-dark)] text-white" : "bg-[#f0f2ed] text-[var(--home-dark)]"}`}
               >
                 {stage.tags}
               </span>
               <span
-                className={`grid h-7 w-7 place-items-center rounded-full text-[9px] font-bold ${i === 2 ? "bg-[var(--home-dark)] text-white" : "bg-[#f0f2ed] text-[var(--home-dark)]"}`}
+                className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold ${i === 2 ? "bg-[var(--home-dark)] text-white" : "bg-[#f0f2ed] text-[var(--home-dark)]"}`}
               >
                 {stage.number}
               </span>

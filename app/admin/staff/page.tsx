@@ -36,6 +36,8 @@ export default function StaffPage() {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [busyInvite, setBusyInvite] = useState<string | null>(null);
+  const busyAccountRef = useRef<string | null>(null);
+  const [busyAccount, setBusyAccount] = useState<string | null>(null);
   const [busyInviteAction, setBusyInviteAction] = useState<"resend" | "revoke" | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -155,6 +157,58 @@ export default function StaffPage() {
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
+    }
+  }
+
+  /**
+   * Offboarding controls: suspend / reactivate, change role, sign out
+   * everywhere, reset two-factor. The server decides whether this
+   * administrator may do it to this account (rank, never yourself) and writes
+   * the audit entry; a reason is required so the entry says why.
+   */
+  async function manageAccount(
+    account: Staff,
+    action: "SUSPEND" | "REACTIVATE" | "CHANGE_ROLE" | "FORCE_LOGOUT" | "RESET_MFA",
+    role?: string,
+  ) {
+    if (busyAccountRef.current) return;
+    const label: Record<typeof action, string> = {
+      SUSPEND: `Suspend ${account.name}? They are signed out and cannot sign in until reactivated.`,
+      REACTIVATE: `Reactivate ${account.name}?`,
+      CHANGE_ROLE: `Change ${account.name} to ${role ? ROLE_LABELS[role as keyof typeof ROLE_LABELS] : ""}? They are signed out and must sign in again.`,
+      FORCE_LOGOUT: `Sign ${account.name} out of every device?`,
+      RESET_MFA: `Remove two-factor authentication from ${account.name}'s account? They can set it up again after signing in.`,
+    };
+    const reason = window.prompt(`${label[action]}\n\nReason (recorded in the audit log):`);
+    if (reason === null) return;
+    if (reason.trim().length < 4) {
+      const message = "Give a short reason (at least 4 characters).";
+      setError(message);
+      toast(message, "error");
+      return;
+    }
+    setError("");
+    busyAccountRef.current = account.id;
+    setBusyAccount(account.id);
+    try {
+      const response = await fetch("/api/admin/staff/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: account.id, action, reason: reason.trim(), role }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "Unable to update this account.");
+      const message = `${account.name}: account updated.`;
+      setNotice(message);
+      toast(message, "success");
+      await refreshAfterMutation();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unable to update this account.";
+      setError(message);
+      toast(message, "error");
+    } finally {
+      busyAccountRef.current = null;
+      setBusyAccount(null);
     }
   }
 
@@ -343,13 +397,64 @@ export default function StaffPage() {
                 staff.map((s) => (
                   <div className="border-b border-[var(--border-subtle)] p-4" key={s.id}>
                     <b>{s.name}</b>
-                    <span className="float-right rounded-full bg-famex-lime/10 px-2 py-1 text-[9px] font-bold text-brand-green">
+                    <span className="float-right rounded-full bg-famex-lime/10 px-2 py-1 text-[11px] font-bold text-brand-green">
                       {s.role.replaceAll("_", " ")}
                     </span>
                     <small className="mt-1 block text-[var(--text-muted)]">
                       {s.email}
                       {s.isSuspended ? " · Suspended" : ""}
                     </small>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void manageAccount(s, s.isSuspended ? "REACTIVATE" : "SUSPEND")
+                        }
+                        disabled={busyAccount !== null}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1.5 text-[11px] font-bold text-red-500 disabled:opacity-50"
+                      >
+                        {busyAccount === s.id
+                          ? "Working…"
+                          : s.isSuspended
+                            ? "Reactivate"
+                            : "Suspend"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void manageAccount(s, "FORCE_LOGOUT")}
+                        disabled={busyAccount !== null}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
+                      >
+                        Sign out everywhere
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void manageAccount(s, "RESET_MFA")}
+                        disabled={busyAccount !== null}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
+                      >
+                        Reset two-factor
+                      </button>
+                      <select
+                        aria-label={`Change role for ${s.name}`}
+                        value=""
+                        disabled={busyAccount !== null}
+                        onChange={(event) => {
+                          if (event.target.value)
+                            void manageAccount(s, "CHANGE_ROLE", event.target.value);
+                        }}
+                        className="rounded-full border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-[11px] font-bold disabled:opacity-50"
+                      >
+                        <option value="">Change role…</option>
+                        {roles
+                          .filter((role) => role !== s.role)
+                          .map((role) => (
+                            <option key={role} value={role}>
+                              {ROLE_LABELS[role]}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
                   </div>
                 ))
               )}
@@ -367,7 +472,7 @@ export default function StaffPage() {
                 invites.map((i) => (
                   <div className="border-b border-[var(--border-subtle)] p-4" key={i.id}>
                     <b>{i.name}</b>
-                    <span className="float-right text-[10px] font-bold text-brand-orange">
+                    <span className="float-right text-[11px] font-bold text-brand-orange">
                       {i.role}
                     </span>
                     <small className="mt-1 block text-[var(--text-muted)]">

@@ -67,7 +67,7 @@ export default function LiveReportCardPreview({
       <div className="bg-brand-navy px-8 py-10 text-white">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-green">
+            <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-green">
               Official Report Card
             </div>
             <h2 className="mt-3 font-display text-4xl tracking-[0.12em]">
@@ -78,7 +78,7 @@ export default function LiveReportCardPreview({
             </p>
           </div>
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-[0.18em] text-white/85">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-white/85">
               Overall Performance
             </div>
             <div className="mt-2 font-display text-5xl text-brand-green">{overallAverage}%</div>
@@ -91,7 +91,7 @@ export default function LiveReportCardPreview({
 
       <div className="grid gap-6 px-8 py-8 md:grid-cols-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Student
           </div>
           <div className="mt-2 font-display text-2xl text-[var(--text-primary)]">{studentName}</div>
@@ -99,7 +99,7 @@ export default function LiveReportCardPreview({
           <div className="text-xs text-[var(--text-muted)]">{studentId}</div>
         </div>
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Academic Summary
           </div>
           <div className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -111,7 +111,7 @@ export default function LiveReportCardPreview({
           </div>
         </div>
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Attendance
           </div>
           <div className="mt-2 font-display text-3xl text-brand-green">{attendanceRate}%</div>
@@ -124,7 +124,7 @@ export default function LiveReportCardPreview({
       <div className="px-8 pb-8">
         <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
           <table className="w-full text-sm">
-            <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+            <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
               <tr>
                 <th className="px-4 py-3 text-left">Subject</th>
                 <th className="px-4 py-3 text-center">CA1</th>
@@ -165,7 +165,7 @@ export default function LiveReportCardPreview({
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${subject.total >= 70 ? "bg-famex-lime/15 text-brand-green" : subject.total >= 45 ? "bg-brand-orange/15 text-brand-orange" : "bg-red-500/15 text-red-500"}`}
+                      className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${subject.total >= 70 ? "bg-famex-lime/15 text-brand-green" : subject.total >= 45 ? "bg-brand-orange/15 text-brand-orange" : "bg-red-500/15 text-red-500"}`}
                     >
                       {subject.grade}
                     </span>
@@ -179,7 +179,7 @@ export default function LiveReportCardPreview({
 
       <div className="grid gap-6 border-t border-[var(--border-subtle)] px-8 py-8 lg:grid-cols-[1fr_1fr_0.8fr]">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Class Teacher Remark
           </div>
           <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">
@@ -187,19 +187,19 @@ export default function LiveReportCardPreview({
           </p>
         </div>
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Director Remark
           </div>
           <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">{directorRemark}</p>
         </div>
         <div className="rounded-2xl bg-[var(--surface-disabled)] p-5">
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Next Term
           </div>
           <div className="mt-2 font-display text-2xl text-[var(--text-primary)]">
             {nextResumption}
           </div>
-          <div className="mt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+          <div className="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Fee Balance
           </div>
           <div
@@ -212,13 +212,13 @@ export default function LiveReportCardPreview({
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] px-8 py-6">
         <div className="flex items-center gap-4">
           <QrImage
-            value={`${typeof window !== "undefined" ? window.location.origin : "https://ykaycollege.edu.ng"}/verify/report/${encodeURIComponent(verificationCode || reportNumber)}`}
+            value={`${typeof window !== "undefined" ? window.location.origin : ""}/verify/report/${encodeURIComponent(verificationCode || reportNumber)}`}
             size={96}
             alt="Report verification QR code"
             className="h-[72px] w-[72px] rounded-lg border border-[var(--border-subtle)] bg-white p-1"
           />
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
               Verify this document
             </div>
             <div className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -229,7 +229,7 @@ export default function LiveReportCardPreview({
             </div>
           </div>
         </div>
-        <div className="text-right text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+        <div className="text-right text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
           Official document of
           <br />
           <span className="font-bold text-[var(--text-primary)]">Famex International Schools</span>

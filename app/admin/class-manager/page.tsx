@@ -300,7 +300,7 @@ export default function AdminClassManagerPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <School size={11} /> Class Management
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -323,7 +323,7 @@ export default function AdminClassManagerPage() {
                   would not match LEVEL_PROGRESSION and would break promotion
                   for that class. */}
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                   Add a class
                 </p>
                 <div className="flex flex-wrap items-end gap-2">
@@ -381,6 +381,7 @@ export default function AdminClassManagerPage() {
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                       />
                       <input
+                        aria-label="Search students"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search students..."
@@ -438,7 +439,7 @@ export default function AdminClassManagerPage() {
                                 <div className="text-sm font-bold text-[var(--text-primary)]">
                                   {student.displayName}
                                 </div>
-                                <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                   {student.studentId} · {student.className} · archived{" "}
                                   {new Date(student.archivedAt).toLocaleDateString()}
                                 </div>
@@ -456,7 +457,7 @@ export default function AdminClassManagerPage() {
                                   )
                                 }
                                 disabled={busy}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
                               >
                                 <ArchiveRestore size={12} /> Restore
                               </button>
@@ -492,7 +493,7 @@ export default function AdminClassManagerPage() {
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <span
-                                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${exception.severity === "blocking" ? "bg-red-500/10 text-red-600" : "bg-brand-orange/10 text-brand-orange"}`}
+                                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${exception.severity === "blocking" ? "bg-red-500/10 text-red-600" : "bg-brand-orange/10 text-brand-orange"}`}
                                 >
                                   {exception.severity}
                                 </span>
@@ -549,7 +550,7 @@ export default function AdminClassManagerPage() {
                                 <div className="font-display text-xl text-[var(--text-primary)]">
                                   {schoolClass.displayName}
                                 </div>
-                                <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                   Form teacher:{" "}
                                   {schoolClass.formTeacher?.displayName || "Not assigned"}
                                 </div>
@@ -576,6 +577,7 @@ export default function AdminClassManagerPage() {
                                 </div>
                                 <div className="flex flex-wrap gap-3">
                                   <select
+                                    aria-label={`New form teacher for ${schoolClass.displayName}`}
                                     value={teacherPick[schoolClass.id] || ""}
                                     onChange={(event) =>
                                       setTeacherPick({
@@ -624,7 +626,7 @@ export default function AdminClassManagerPage() {
                                       <div className="text-sm font-bold text-[var(--text-primary)]">
                                         {student.displayName}
                                       </div>
-                                      <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                      <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                         {student.studentId}
                                         {student.gender ? ` · ${student.gender}` : ""}
                                         {student.guardianName
@@ -634,6 +636,7 @@ export default function AdminClassManagerPage() {
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
                                       <select
+                                        aria-label={`Move ${student.displayName} to class`}
                                         value={movePick[student.id] || ""}
                                         onChange={(event) =>
                                           setMovePick({
@@ -674,7 +677,7 @@ export default function AdminClassManagerPage() {
                                           );
                                         }}
                                         disabled={busy}
-                                        className="inline-flex items-center gap-1 rounded-full bg-famex-lime px-3.5 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
+                                        className="inline-flex items-center gap-1 rounded-full bg-famex-lime px-3.5 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
                                       >
                                         <MoveRight size={11} /> Move
                                       </button>
@@ -694,7 +697,7 @@ export default function AdminClassManagerPage() {
                                           )
                                         }
                                         disabled={busy}
-                                        className="inline-flex items-center gap-1 rounded-full bg-red-500 px-3.5 py-2 text-[10px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
+                                        className="inline-flex items-center gap-1 rounded-full bg-red-500 px-3.5 py-2 text-[11px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
                                       >
                                         <Archive size={11} /> Archive
                                       </button>

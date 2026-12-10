@@ -262,7 +262,7 @@ export default function ParentFeesPage() {
                     key={String(label)}
                     className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
                   >
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {label}
                     </div>
                     <div className="mt-1 font-display text-2xl">
@@ -274,6 +274,7 @@ export default function ParentFeesPage() {
 
               <div className="flex flex-wrap gap-3">
                 <select
+                  aria-label="Child"
                   value={studentId}
                   onChange={(e) => {
                     setStudentId(e.target.value);
@@ -288,6 +289,7 @@ export default function ParentFeesPage() {
                   ))}
                 </select>
                 <select
+                  aria-label="Invoice"
                   value={invoiceId}
                   onChange={(e) => {
                     setInvoiceId(e.target.value);
@@ -313,7 +315,7 @@ export default function ParentFeesPage() {
                           {data.selectedInvoice.invoiceNumber} · {data.selectedInvoice.termLabel}
                         </p>
                       </div>
-                      <span className="rounded-full bg-famex-lime/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                      <span className="rounded-full bg-famex-lime/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                         {data.selectedInvoice.status.replaceAll("_", " ")}
                       </span>
                     </div>
@@ -323,7 +325,7 @@ export default function ParentFeesPage() {
                           <span>
                             {item.label}
                             {!item.mandatory && (
-                              <span className="ml-2 text-[10px] uppercase text-[var(--text-muted)]">
+                              <span className="ml-2 text-[11px] uppercase text-[var(--text-muted)]">
                                 Optional
                               </span>
                             )}
@@ -416,7 +418,7 @@ export default function ParentFeesPage() {
                             >
                               <div className="flex justify-between gap-2">
                                 <b>₦{p.amount.toLocaleString()}</b>
-                                <span className="text-[10px] font-bold uppercase text-brand-green">
+                                <span className="text-[11px] font-bold uppercase text-brand-green">
                                   {formatMethod(p.method)}
                                 </span>
                               </div>

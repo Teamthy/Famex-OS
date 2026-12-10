@@ -13,7 +13,7 @@ const FAQS = [
     items: [
       {
         q: "When does admissions open?",
-        a: "Admissions for the 2026/2027 session are currently open. Applications close on 31st August 2026.",
+        a: "The current admission window, and its closing date, are published on the Admissions page. You can start an application online at any time the window is open, or visit the school office.",
       },
       {
         q: "What is the application fee?",
@@ -76,7 +76,7 @@ const FAQS = [
     items: [
       {
         q: "When does the portal launch?",
-        a: "The full EduPortal launches with the 2026/2027 academic session. Login credentials will be issued at resumption.",
+        a: "The portal is live. Students and parents receive their login details from the school when a student is enrolled; staff are invited by email. If you have not received yours, contact the school office.",
       },
       {
         q: "Can parents track attendance in real-time?",

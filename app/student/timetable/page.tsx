@@ -102,7 +102,7 @@ export default function StudentTimetablePage() {
                 >
                   <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
                     {group.day === today.toUpperCase() && (
-                      <span className="rounded-full bg-famex-lime px-2 py-0.5 text-[9px] text-brand-navy">
+                      <span className="rounded-full bg-famex-lime px-2 py-0.5 text-[11px] text-brand-navy">
                         TODAY
                       </span>
                     )}
@@ -114,7 +114,7 @@ export default function StudentTimetablePage() {
                         key={slot.id}
                         className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3"
                       >
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                           <Clock size={10} /> {fmt(slot.start)} – {fmt(slot.end)}
                         </div>
                         <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">

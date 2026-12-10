@@ -47,6 +47,8 @@ const baseSchema = z.object({
  *   - an unresolvable site URL — i.e. NOT running on Vercel AND no
  *     NEXT_PUBLIC_SITE_URL — because then password-reset/staff-activation
  *     links and CORS origins genuinely have no correct value;
+ *   - no shared rate-limit store and no explicit opt-out — sign-in would be
+ *     down anyway (the limiters fail closed), just without an explanation;
  *   - nothing else. Missing Paystack keys disable payments LOUDLY instead:
  *     lib/paystack.ts throws "not configured" on every initiation and every
  *     webhook verification, so an unkeyed deployment can never silently take
@@ -116,11 +118,30 @@ export function checkEnv(source: NodeJS.ProcessEnv = process.env): EnvValidation
         "EMAIL_FROM is not set — outbound email has no verified sender address and will fail.",
       );
     }
+    // Fatal, unlike the feature keys below — because it is not a feature. The
+    // sign-in, password-reset and admissions limiters fail CLOSED without a
+    // shared store (lib/rate-limit.ts), so a production server in this state
+    // boots, looks healthy, and answers every login with "too many attempts".
+    // Nobody can sign in, and nothing says why. Refusing to start says why.
+    //
+    // ALLOW_MEMORY_RATE_LIMITS=true is the explicit opt-out for a genuinely
+    // single-instance deployment (the OCI compose sets it).
     if (!source.UPSTASH_REDIS_REST_URL || !source.UPSTASH_REDIS_REST_TOKEN) {
-      warnings.push(
-        "Redis is not configured — rate limiting falls back to per-instance memory, " +
-          "which does not throttle across serverless invocations.",
-      );
+      if (source.ALLOW_MEMORY_RATE_LIMITS === "true") {
+        warnings.push(
+          "Redis is not configured and ALLOW_MEMORY_RATE_LIMITS=true — rate limiting is " +
+            "per-instance memory. Acceptable ONLY for a single long-lived instance; it does " +
+            "not throttle across serverless invocations or replicas.",
+        );
+      } else {
+        errors.push(
+          "UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN: required in production. Without " +
+            "a shared rate-limit store the sign-in, password-reset and admissions limiters " +
+            "fail closed and nobody can log in. Configure Redis, or set " +
+            "ALLOW_MEMORY_RATE_LIMITS=true to accept in-memory limits on a single-instance " +
+            "deployment.",
+        );
+      }
     }
     if (!source.S3_BUCKET) {
       warnings.push("S3_BUCKET is not set — admission document uploads will fail.");

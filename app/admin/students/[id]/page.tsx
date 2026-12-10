@@ -164,7 +164,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
           <div className="mx-auto max-w-7xl">
             <Link
               href="/admin/students"
-              className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/85 hover:text-brand-green"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/85 hover:text-brand-green"
             >
               <ArrowLeft size={12} /> All students
             </Link>
@@ -176,7 +176,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                 <span>{student.studentId}</span>
                 <span>{student.currentClass?.displayName || "No class"}</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest ${
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest ${
                     student.isActive
                       ? "bg-famex-lime/20 text-brand-green"
                       : "bg-white/10 text-white/85"
@@ -231,7 +231,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                         </p>
                         <div className="mt-3 space-y-2 text-sm">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                            <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                               Student login
                             </span>
                             <span className="font-mono font-medium text-[var(--text-primary)]">
@@ -239,7 +239,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                            <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                               Temporary password
                             </span>
                             <span className="font-mono font-medium text-[var(--text-primary)]">
@@ -253,7 +253,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                         </p>
                         <button
                           onClick={() => setIssuedLogin(null)}
-                          className="mt-3 rounded-lg border border-brand-orange/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-orange hover:bg-brand-orange/10"
+                          className="mt-3 rounded-lg border border-brand-orange/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange hover:bg-brand-orange/10"
                         >
                           Close
                         </button>
@@ -308,14 +308,14 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                         <CreditCard size={16} className="text-brand-green" /> FEES
                       </h2>
                       <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${FEE_STYLE[fees.status]}`}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${FEE_STYLE[fees.status]}`}
                       >
                         {FEE_LABEL[fees.status]}
                       </span>
                     </div>
                     <div className="mt-4 grid gap-4 sm:grid-cols-3">
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           Billed
                         </div>
                         <div className="font-display text-2xl text-[var(--text-primary)]">
@@ -323,7 +323,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           Paid
                         </div>
                         <div className="font-display text-2xl text-brand-green">
@@ -331,7 +331,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           Outstanding
                         </div>
                         <div
@@ -353,7 +353,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                       <div className="mt-4 overflow-x-auto">
                         <table className="w-full text-sm">
                           <thead>
-                            <tr className="border-b border-[var(--border-subtle)] text-left text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                            <tr className="border-b border-[var(--border-subtle)] text-left text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                               <th className="py-2">Term</th>
                               <th className="py-2">Billed</th>
                               <th className="py-2">Paid</th>
@@ -400,7 +400,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                             }`}
                           >
                             {subject.name}
-                            <span className="ml-1.5 text-[9px] uppercase opacity-70">
+                            <span className="ml-1.5 text-[11px] uppercase opacity-70">
                               {subject.category === "COMPULSORY" ? "core" : "elective"}
                             </span>
                           </span>
@@ -472,7 +472,7 @@ export default function AdminStudentDetailPage({ params }: { params: Promise<{ i
                         <div className="mt-2 font-display text-2xl text-[var(--text-primary)]">
                           {stat.value}
                         </div>
-                        <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           {stat.label}
                         </div>
                       </div>

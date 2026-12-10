@@ -11,7 +11,7 @@ export async function POST() {
   // logout is necessarily "sign out everywhere" for the account — the safe
   // direction for a school portal, and consistent with what suspend /
   // password-change already do via the same helper.
-  const user = await getSession();
+  const user = await getSession({ allowPendingPasswordChange: true });
   if (user) {
     try {
       await revokeAllSessions(user.id);

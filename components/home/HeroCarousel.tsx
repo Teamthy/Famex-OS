@@ -32,16 +32,16 @@ export default function HeroCarousel({
         <div className="grid lg:grid-cols-[.96fr_1.04fr]">
           <div className="flex flex-col justify-between px-6 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-10 lg:px-12 lg:py-12 xl:px-16">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[var(--home-dark)] px-3.5 py-2 text-[9px] font-bold uppercase tracking-[.15em] text-white sm:text-[10px]">
+              <span className="rounded-full bg-[var(--home-dark)] px-3.5 py-2 text-[11px] font-bold uppercase tracking-[.15em] text-white sm:text-[11px]">
                 {schoolName} · Lagos
               </span>
-              <span className="rounded-full bg-[#e9eee3] px-3.5 py-2 text-[9px] font-bold uppercase tracking-[.12em] text-[var(--home-dark)] sm:text-[10px]">
+              <span className="rounded-full bg-[#e9eee3] px-3.5 py-2 text-[11px] font-bold uppercase tracking-[.12em] text-[var(--home-dark)] sm:text-[11px]">
                 Pre-school to SS3
               </span>
             </div>
 
             <div className="mt-9 max-w-[650px] sm:mt-12 lg:my-auto lg:py-10">
-              <p className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)] sm:text-xs">
+              <p className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)] sm:text-xs">
                 <span className="h-2 w-2 rounded-full bg-[var(--home-lime)]" aria-hidden="true" />A
                 school for the whole journey
               </p>
@@ -74,7 +74,7 @@ export default function HeroCarousel({
               </div>
             </div>
 
-            <div className="mt-8 flex items-center gap-3 border-t border-[var(--home-line)] pt-5 text-[10px] font-semibold text-[var(--home-dark-soft)] sm:mt-10 sm:pt-6 sm:text-xs">
+            <div className="mt-8 flex items-center gap-3 border-t border-[var(--home-line)] pt-5 text-[11px] font-semibold text-[var(--home-dark-soft)] sm:mt-10 sm:pt-6 sm:text-xs">
               <span>Pre-school</span>
               <span className="h-1 w-1 rounded-full bg-[var(--home-lime)]" aria-hidden="true" />
               <span>Primary</span>
@@ -110,7 +110,7 @@ export default function HeroCarousel({
               aria-hidden="true"
             />
 
-            <div className="absolute left-4 top-4 rounded-full border border-white/70 bg-[var(--home-paper)]/95 px-3.5 py-2 text-[9px] font-bold uppercase tracking-[.14em] text-[var(--home-dark)] shadow-sm backdrop-blur sm:bottom-5 sm:left-5 sm:top-auto sm:px-4 sm:py-2.5 sm:text-[10px]">
+            <div className="absolute left-4 top-4 rounded-full border border-white/70 bg-[var(--home-paper)]/95 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[.14em] text-[var(--home-dark)] shadow-sm backdrop-blur sm:bottom-5 sm:left-5 sm:top-auto sm:px-4 sm:py-2.5 sm:text-[11px]">
               Learning, growing, belonging
             </div>
 

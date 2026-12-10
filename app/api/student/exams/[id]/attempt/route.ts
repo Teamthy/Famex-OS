@@ -11,6 +11,9 @@ export const dynamic = "force-dynamic";
 
 type OptionShape = { key: string; text: string };
 
+/** How long past the server deadline a final SUBMIT's answers are still taken. */
+const SUBMIT_GRACE_MS = 30_000;
+
 function shuffled<T>(items: T[], seed: string): T[] {
   // Deterministic per-attempt shuffle so refreshes keep the same order.
   let hash = 0;
@@ -282,7 +285,15 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   // The deadline is enforced before accepting answer mutations. A late client
   // must not extend the sitting by sending new answers alongside SUBMIT.
-  if (attempt.deadlineAt.getTime() <= Date.now()) {
+  //
+  // The one concession is a final SUBMIT that left the device as the clock ran
+  // out: every client auto-submits AT the deadline, so its request always lands
+  // a moment after it, and with no grace the answers typed since the last
+  // autosave were thrown away on every timed-out paper. The grace is seconds,
+  // applies to SUBMIT only (a SAVE or TAB_SWITCH past the deadline still ends
+  // the sitting), and is far shorter than the sweep in lib/exam-sweep.ts.
+  const graceMs = payload.action === "SUBMIT" ? SUBMIT_GRACE_MS : 0;
+  if (attempt.deadlineAt.getTime() + graceMs <= Date.now()) {
     const finalized = await finalizeAttempt(attempt.id);
     return NextResponse.json({
       ok: true,

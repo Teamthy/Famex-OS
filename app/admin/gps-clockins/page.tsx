@@ -106,7 +106,7 @@ export default function AdminGpsClockinsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <MapPin size={11} /> Attendance activity
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -126,7 +126,7 @@ export default function AdminGpsClockinsPage() {
             <div className="min-w-0 flex-1 space-y-6">
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-sm">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                     Date
                   </span>
                   <input
@@ -153,7 +153,7 @@ export default function AdminGpsClockinsPage() {
                   Auto-refresh (30s)
                 </label>
                 {!data?.fence.enabled && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                     <ShieldAlert size={12} /> Geofence disabled
                   </span>
                 )}
@@ -240,7 +240,7 @@ export default function AdminGpsClockinsPage() {
                                 {r.name}
                               </span>
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${
+                                className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest ${
                                   r.kind === "staff"
                                     ? "bg-blue-500/15 text-blue-500"
                                     : "bg-famex-lime/15 text-brand-green"
@@ -248,16 +248,16 @@ export default function AdminGpsClockinsPage() {
                               >
                                 {r.kind}
                               </span>
-                              <span className="rounded-full bg-[var(--surface-disabled)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                              <span className="rounded-full bg-[var(--surface-disabled)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                                 {r.source === "DAILY_QR" ? "daily QR" : r.source}
                               </span>
                               {r.isLate && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-orange">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                                   <Clock3 size={10} /> +{r.lateMinutes}m
                                 </span>
                               )}
                               {r.flagged && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-red-600">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-red-600">
                                   <AlertTriangle size={10} /> Review
                                 </span>
                               )}
@@ -320,7 +320,7 @@ function Stat({
     <div
       className={`rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5`}
     >
-      <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+      <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
         {label}
       </div>
       <div className={`mt-2 font-display text-3xl ${color} ${bg ? "" : ""}`}>

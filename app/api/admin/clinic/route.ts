@@ -3,6 +3,7 @@ import { requireModule } from "@/lib/module-guard";
 import { UserRole } from "@prisma/client";
 import { CLINIC_ROLES } from "@/lib/roles";
 import { addAlert, clinicStats, listAlerts, listVisits, recordVisit } from "@/lib/clinic";
+import { logger } from "@/lib/logger";
 import { getClientIp } from "@/lib/requests";
 import { prisma } from "@/lib/prisma";
 
@@ -18,6 +19,17 @@ async function ctx() {
     "operations",
     CLINIC_ROLES.map((role) => UserRole[role]),
   );
+}
+
+/**
+ * The record is already saved when the audit write runs, so an audit failure
+ * must not turn a successful save into an error — but it must not vanish
+ * either (it used to be `.catch(() => {})`).
+ */
+function auditFailed(error: unknown) {
+  logger.error("Clinic audit log write failed", {
+    error: error instanceof Error ? error.message : String(error),
+  });
 }
 
 export async function GET() {
@@ -58,7 +70,7 @@ export async function POST(req: NextRequest) {
             metadata: { personName: visit.data.personName, referredOut: visit.data.referredOut },
           },
         })
-        .catch(() => {});
+        .catch(auditFailed);
       return NextResponse.json({ visit }, { status: 201 });
     }
     if (body?.kind === "ALERT") {
@@ -75,7 +87,7 @@ export async function POST(req: NextRequest) {
             metadata: { personName: alert.data.personName, condition: alert.data.condition },
           },
         })
-        .catch(() => {});
+        .catch(auditFailed);
       return NextResponse.json({ alert }, { status: 201 });
     }
     return NextResponse.json({ error: "Unknown kind." }, { status: 400 });

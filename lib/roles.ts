@@ -179,6 +179,69 @@ export const PROVISIONABLE_STAFF_ROLES: readonly Role[] = ALL_ROLES.filter(
 );
 
 /**
+ * Seniority, for one question only: who may GRANT (or act on) which role.
+ *
+ * Without it, "may administer people" meant "may create anyone": a
+ * COORDINATOR — who is on PEOPLE_ADMIN_ROLE_NAMES so they can add teachers —
+ * could mint an ADMIN, a DIRECTOR or a BURSAR and sign in as it.
+ *
+ * This is NOT a permission hierarchy; what a role may do is decided by the
+ * role groups above and the entitlement matrix. Equal numbers are peers.
+ */
+export const ROLE_RANK: Record<Role, number> = {
+  SUPER_ADMIN: 100,
+  DIRECTOR: 90,
+  ADMIN: 80,
+  PROPRIETOR: 70,
+  PRINCIPAL: 70,
+  VICE_PRINCIPAL: 60,
+  BURSAR: 60,
+  COORDINATOR: 50,
+  HOD: 40,
+  TEACHER: 30,
+  LIBRARIAN: 30,
+  NURSE: 30,
+  PARENT: 10,
+  STUDENT: 0,
+};
+
+/**
+ * Roles that can approve money or administer the school. Only an ADMIN or
+ * DIRECTOR (or the platform SUPER_ADMIN) may hand one out, whatever the ranks
+ * say.
+ */
+export const PRIVILEGED_GRANT_ROLES: readonly Role[] = [...LEADERSHIP_ROLES, "BURSAR"];
+
+const PRIVILEGED_GRANTERS: readonly Role[] = ["SUPER_ADMIN", "ADMIN", "DIRECTOR"];
+
+/**
+ * May `actorRole` create an account with — or change an account to —
+ * `targetRole`?
+ *
+ *   1. The actor must STRICTLY outrank the role being granted. Nobody can
+ *      create a peer or a superior, so an account can never be used to
+ *      manufacture one as powerful as itself.
+ *   2. Leadership and finance roles additionally need an ADMIN/DIRECTOR.
+ *
+ * Consequence worth knowing: an ADMIN cannot create another ADMIN (a DIRECTOR
+ * can), and only the SUPER_ADMIN can create a DIRECTOR.
+ */
+export function canGrantRole(actorRole: string, targetRole: string): boolean {
+  if (!isRole(actorRole) || !isRole(targetRole)) return false;
+  if (ROLE_RANK[actorRole] <= ROLE_RANK[targetRole]) return false;
+  if (PRIVILEGED_GRANT_ROLES.includes(targetRole) && !PRIVILEGED_GRANTERS.includes(actorRole)) {
+    return false;
+  }
+  return true;
+}
+
+/** True when `otherRole` is senior to `actorRole` (peers do not outrank each other). */
+export function outranks(otherRole: string, actorRole: string): boolean {
+  if (!isRole(otherRole) || !isRole(actorRole)) return true;
+  return ROLE_RANK[otherRole] > ROLE_RANK[actorRole];
+}
+
+/**
  * Roles for which MFA is required once the school enables the policy:
  * anyone who can move money or administer accounts. Enrolment itself is
  * self-service (lib/mfa.ts); login enforces the second factor whenever a

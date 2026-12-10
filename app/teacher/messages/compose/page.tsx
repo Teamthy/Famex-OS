@@ -151,7 +151,7 @@ function ComposeInner() {
                   </div>
 
                   <label className="block">
-                    <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                       Subject
                     </span>
                     <input
@@ -163,7 +163,7 @@ function ComposeInner() {
                   </label>
 
                   <label className="mt-4 block">
-                    <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                       Message
                     </span>
                     <textarea

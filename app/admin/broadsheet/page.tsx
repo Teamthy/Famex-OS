@@ -69,7 +69,7 @@ export default function AdminBroadsheetPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14 no-print">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <FileSpreadsheet size={11} /> Session Management
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -96,7 +96,7 @@ export default function AdminBroadsheetPage() {
               ) : null}
 
               <div className="flex flex-wrap items-end gap-4 no-print">
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                   Class
                   <select
                     value={classId}
@@ -148,24 +148,24 @@ export default function AdminBroadsheetPage() {
                       <table className="w-full text-xs">
                         <thead className="bg-brand-navy">
                           <tr>
-                            <th className="px-3 py-3 text-left font-display text-[9px] uppercase tracking-wider text-white/85">
+                            <th className="px-3 py-3 text-left font-display text-[11px] uppercase tracking-wider text-white/85">
                               #
                             </th>
-                            <th className="px-3 py-3 text-left font-display text-[9px] uppercase tracking-wider text-white/85">
+                            <th className="px-3 py-3 text-left font-display text-[11px] uppercase tracking-wider text-white/85">
                               Student
                             </th>
                             {sheet.subjectNames.map((subject) => (
                               <th
                                 key={subject}
-                                className="px-2 py-3 text-center font-display text-[9px] uppercase tracking-wider text-white/85"
+                                className="px-2 py-3 text-center font-display text-[11px] uppercase tracking-wider text-white/85"
                               >
                                 {subject.length > 12 ? `${subject.slice(0, 11)}…` : subject}
                               </th>
                             ))}
-                            <th className="px-3 py-3 text-center font-display text-[9px] uppercase tracking-wider text-white/85">
+                            <th className="px-3 py-3 text-center font-display text-[11px] uppercase tracking-wider text-white/85">
                               Avg
                             </th>
-                            <th className="px-3 py-3 text-center font-display text-[9px] uppercase tracking-wider text-white/85">
+                            <th className="px-3 py-3 text-center font-display text-[11px] uppercase tracking-wider text-white/85">
                               Grade
                             </th>
                           </tr>
@@ -183,7 +183,7 @@ export default function AdminBroadsheetPage() {
                                 <div className="font-bold text-[var(--text-primary)]">
                                   {student.displayName}
                                 </div>
-                                <div className="text-[9px] text-[var(--text-muted)]">
+                                <div className="text-[11px] text-[var(--text-muted)]">
                                   {student.studentId}
                                 </div>
                               </td>
@@ -217,7 +217,7 @@ export default function AdminBroadsheetPage() {
                           <tr className="bg-[var(--surface-disabled)]">
                             <td
                               colSpan={2}
-                              className="px-3 py-3 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
+                              className="px-3 py-3 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
                             >
                               <span className="inline-flex items-center gap-1">
                                 <TrendingUp size={11} /> Subject Average

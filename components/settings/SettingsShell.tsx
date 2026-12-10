@@ -33,7 +33,7 @@ export function SettingsShell({
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               {badge}
             </div>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -130,7 +130,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+      <span className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
         {label}
       </span>
       {children}

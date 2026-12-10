@@ -150,7 +150,7 @@ export default function Header() {
 
           <Link
             href="/admissions"
-            className="hidden md:inline-flex items-center justify-center rounded-full bg-[#b6e618] px-4 py-2 font-body text-[10px] font-bold tracking-[0.15em] uppercase text-[#123a35] shadow-sm transition-all hover:scale-[1.03] hover:bg-[#c8ee53] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123a35]"
+            className="hidden md:inline-flex items-center justify-center rounded-full bg-[#b6e618] px-4 py-2 font-body text-[11px] font-bold tracking-[0.15em] uppercase text-[#123a35] shadow-sm transition-all hover:scale-[1.03] hover:bg-[#c8ee53] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123a35]"
           >
             Apply Now
           </Link>

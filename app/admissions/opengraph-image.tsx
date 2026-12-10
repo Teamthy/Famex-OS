@@ -1,4 +1,4 @@
-import { brandCard, OG_SIZE, OG_CONTENT_TYPE } from "@/components/og";
+import { brandCard, siteFooter, OG_SIZE, OG_CONTENT_TYPE } from "@/components/og";
 
 export const alt = "Admissions open at Famex International Schools — apply online";
 export const size = OG_SIZE;
@@ -9,6 +9,6 @@ export default function OgImage() {
     eyebrow: "Admissions",
     title: "ADMISSIONS OPEN.",
     subtitle: "JSS1 to SS3 · Apply online and track your application",
-    footer: "ykaycollege.edu.ng/admissions",
+    footer: siteFooter("/admissions"),
   });
 }

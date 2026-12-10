@@ -77,7 +77,7 @@ export default function ClassRosterPage() {
       <main className="bg-[var(--bg-primary)] min-h-screen theme-transition">
         <section className="pt-24 pb-10 bg-brand-navy px-6">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[10px] font-bold uppercase tracking-widest mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[11px] font-bold uppercase tracking-widest mb-3">
               <School size={11} /> Form Teacher · {teacher.formClass}
             </span>
             <h1 className="font-display text-4xl md:text-5xl tracking-widest text-white mb-2">
@@ -101,26 +101,26 @@ export default function ClassRosterPage() {
                   <div className="font-display text-2xl text-[var(--text-primary)]">
                     {teacher.formClassStudentCount}
                   </div>
-                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                     Total
                   </div>
                 </div>
                 <div className="rounded-2xl bg-famex-lime/10 border border-brand-green/30 p-4">
                   <Award className="text-brand-green mb-2" size={18} />
                   <div className="font-display text-2xl text-brand-green">{excellent}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-brand-green">
+                  <div className="text-[11px] uppercase tracking-widest text-brand-green">
                     Excellent
                   </div>
                 </div>
                 <div className="rounded-2xl bg-blue-500/10 border border-blue-500/30 p-4">
                   <TrendingUp className="text-blue-500 mb-2" size={18} />
                   <div className="font-display text-2xl text-blue-500">{good}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-blue-500">Good</div>
+                  <div className="text-[11px] uppercase tracking-widest text-blue-500">Good</div>
                 </div>
                 <div className="rounded-2xl bg-red-500/10 border border-red-500/30 p-4">
                   <AlertCircle className="text-red-500 mb-2" size={18} />
                   <div className="font-display text-2xl text-red-500">{attention}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-red-500">
+                  <div className="text-[11px] uppercase tracking-widest text-red-500">
                     Attention
                   </div>
                 </div>
@@ -134,6 +134,7 @@ export default function ClassRosterPage() {
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                   <input
+                    aria-label="Search students"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search students..."
@@ -181,7 +182,7 @@ export default function ClassRosterPage() {
                             {s.name}
                           </h3>
                           <span
-                            className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest shrink-0 ${
+                            className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest shrink-0 ${
                               s.status === "Excellent"
                                 ? "bg-famex-lime/20 text-brand-green"
                                 : s.status === "Good"
@@ -198,7 +199,7 @@ export default function ClassRosterPage() {
 
                         <div className="grid grid-cols-3 gap-2 mb-3">
                           <div className="text-center p-2 rounded-lg bg-[var(--surface-disabled)]">
-                            <div className="text-[9px] uppercase text-[var(--text-muted)]">
+                            <div className="text-[11px] uppercase text-[var(--text-muted)]">
                               Grade
                             </div>
                             <div
@@ -214,7 +215,7 @@ export default function ClassRosterPage() {
                             </div>
                           </div>
                           <div className="text-center p-2 rounded-lg bg-[var(--surface-disabled)]">
-                            <div className="text-[9px] uppercase text-[var(--text-muted)]">
+                            <div className="text-[11px] uppercase text-[var(--text-muted)]">
                               Attend.
                             </div>
                             <div
@@ -224,7 +225,7 @@ export default function ClassRosterPage() {
                             </div>
                           </div>
                           <div className="text-center p-2 rounded-lg bg-[var(--surface-disabled)]">
-                            <div className="text-[9px] uppercase text-[var(--text-muted)]">
+                            <div className="text-[11px] uppercase text-[var(--text-muted)]">
                               Behavior
                             </div>
                             <div className="font-display text-sm text-[var(--text-primary)]">
@@ -242,14 +243,14 @@ export default function ClassRosterPage() {
                             <a
                               href={`tel:${s.parentContact.replace(/\s+/g, "")}`}
                               title={`Call ${s.guardianName || "parent"} on ${s.parentContact}`}
-                              className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-famex-lime/10 text-brand-green text-[10px] font-bold hover:bg-famex-lime hover:text-brand-navy transition-all"
+                              className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-famex-lime/10 text-brand-green text-[11px] font-bold hover:bg-famex-lime hover:text-brand-navy transition-all"
                             >
                               <Phone size={10} /> Call Parent
                             </a>
                           ) : (
                             <span
                               title="No guardian phone number on record"
-                              className="flex-1 inline-flex cursor-not-allowed items-center justify-center gap-1 rounded-lg bg-[var(--surface-disabled)] px-3 py-1.5 text-[10px] font-bold text-[var(--text-disabled)]"
+                              className="flex-1 inline-flex cursor-not-allowed items-center justify-center gap-1 rounded-lg bg-[var(--surface-disabled)] px-3 py-1.5 text-[11px] font-bold text-[var(--text-disabled)]"
                             >
                               <Phone size={10} /> No number
                             </span>
@@ -259,7 +260,7 @@ export default function ClassRosterPage() {
                               onClick. */}
                           <Link
                             href={`/teacher/messages/compose?studentProfileId=${encodeURIComponent(s.id)}`}
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand-orange/10 text-brand-orange text-[10px] font-bold hover:bg-brand-orange hover:text-brand-navy transition-all"
+                            className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand-orange/10 text-brand-orange text-[11px] font-bold hover:bg-brand-orange hover:text-brand-navy transition-all"
                           >
                             <MessageSquare size={10} /> Message
                           </Link>
@@ -267,7 +268,7 @@ export default function ClassRosterPage() {
                               where a form teacher records their electives. */}
                           <Link
                             href={`/teacher/students/subjects?studentProfileId=${encodeURIComponent(s.id)}`}
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand-navy/10 text-[var(--text-secondary)] text-[10px] font-bold hover:bg-brand-navy hover:text-white transition-all"
+                            className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand-navy/10 text-[var(--text-secondary)] text-[11px] font-bold hover:bg-brand-navy hover:text-white transition-all"
                           >
                             <BookOpen size={10} /> Subjects
                           </Link>

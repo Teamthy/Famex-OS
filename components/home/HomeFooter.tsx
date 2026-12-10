@@ -51,7 +51,7 @@ export default function HomeFooter() {
               className="h-11 w-11 rounded-full bg-white object-contain p-1 shadow-sm"
             />
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#28645b]">
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#28645b]">
                 Raising role models
               </p>
               <p className="mt-1 text-xs font-semibold text-[#52645f]">Welcome to</p>
@@ -84,7 +84,7 @@ export default function HomeFooter() {
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
           {LINK_GROUPS.map((group) => (
             <div key={group.title}>
-              <h3 className="mb-4 text-[10px] font-bold uppercase tracking-[.18em] text-[#28645b]">
+              <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[.18em] text-[#28645b]">
                 {group.title}
               </h3>
               <ul className="space-y-3">

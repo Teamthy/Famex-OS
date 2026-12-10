@@ -79,8 +79,13 @@ export async function markApplicationPaid(
       },
     });
 
+    // `PaymentTransaction.applicationId` holds the application's primary key
+    // (cuid), NOT the public application number this function is called with.
+    // Keying the upsert on the public number never matched the row the payment
+    // start route had already created, so it fell through to `create` and hit
+    // the unique constraint — a paid applicant could never be marked paid.
     await tx.paymentTransaction.upsert({
-      where: { applicationId },
+      where: { applicationId: application.id },
       create: {
         applicationId: application.id,
         reference,

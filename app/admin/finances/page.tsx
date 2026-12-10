@@ -100,31 +100,31 @@ export default function FinanceDashboardPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/admin/fees"
-              className="rounded-full bg-famex-lime px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy"
+              className="rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy"
             >
               Fees
             </Link>
             <Link
               href="/admin/expenses"
-              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Expenses
             </Link>
             <Link
               href="/admin/budgets"
-              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Budgets
             </Link>
             <Link
               href="/admin/fees/transfers"
-              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Transfers
             </Link>
             <Link
               href="/admin/finances/ledger"
-              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               General ledger
             </Link>
@@ -151,7 +151,7 @@ export default function FinanceDashboardPage() {
                     key={String(label)}
                     className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
                   >
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {label}
                     </div>
                     <div className={`mt-1 font-display text-2xl ${color}`}>
@@ -167,7 +167,7 @@ export default function FinanceDashboardPage() {
                     key={c.period}
                     className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 text-sm"
                   >
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {c.period}
                     </div>
                     <div className="mt-2">
@@ -216,7 +216,7 @@ export default function FinanceDashboardPage() {
                         key={String(label)}
                         className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
                       >
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           {label}
                         </div>
                         <div className={`mt-1 font-display text-2xl ${color}`}>
@@ -293,28 +293,30 @@ export default function FinanceDashboardPage() {
                 <div className="border-b border-[var(--border-subtle)] p-5 font-display text-xl tracking-widest">
                   CLASS COLLECTIONS
                 </div>
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                    <tr>
-                      <th className="p-4">Class</th>
-                      <th className="p-4">Billed</th>
-                      <th className="p-4">Paid</th>
-                      <th className="p-4">Balance</th>
-                      <th className="p-4">Rate</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.classCollections.map((c) => (
-                      <tr key={c.className} className="border-t border-[var(--border-subtle)]">
-                        <td className="p-4 font-semibold">{c.className}</td>
-                        <td className="p-4">₦{c.billed.toLocaleString()}</td>
-                        <td className="p-4">₦{c.paid.toLocaleString()}</td>
-                        <td className="p-4">₦{c.balance.toLocaleString()}</td>
-                        <td className="p-4">{c.collectionRate}%</td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                      <tr>
+                        <th className="p-4">Class</th>
+                        <th className="p-4">Billed</th>
+                        <th className="p-4">Paid</th>
+                        <th className="p-4">Balance</th>
+                        <th className="p-4">Rate</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {data.classCollections.map((c) => (
+                        <tr key={c.className} className="border-t border-[var(--border-subtle)]">
+                          <td className="p-4 font-semibold">{c.className}</td>
+                          <td className="p-4">₦{c.billed.toLocaleString()}</td>
+                          <td className="p-4">₦{c.paid.toLocaleString()}</td>
+                          <td className="p-4">₦{c.balance.toLocaleString()}</td>
+                          <td className="p-4">{c.collectionRate}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </>
           )}

@@ -50,11 +50,13 @@ const BURSAR_ID = "feereplay_bursar";
 let failures = 0;
 
 function check(name: string, actual: unknown, expected: unknown) {
-  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  const plain = (v: unknown) =>
+    JSON.stringify(v, (_key, value) => (typeof value === "bigint" ? Number(value) : value));
+  const ok = plain(actual) === plain(expected);
   if (!ok) failures += 1;
   console.log(
     `${ok ? "  PASS" : "  FAIL"}  ${name}` +
-      (ok ? "" : `  (got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)})`),
+      (ok ? "" : `  (got ${plain(actual)}, want ${plain(expected)})`),
   );
 }
 
@@ -67,8 +69,14 @@ async function cleanup() {
   // Journals FIRST: deleting a journal cascades to its lines, so the deferred
   // `LedgerLine_balanced` trigger sees the journal already gone and lets the
   // tear-down through.
-  await prisma.ledgerJournal.deleteMany({ where: { schoolId: SCHOOL } });
-  await prisma.ledgerLine.deleteMany({ where: { schoolId: SCHOOL } });
+  // The ledger is append-only (delete-blocking trigger) and lines Restrict
+  // their journal, so a scratch tear-down uses the supervised-repair switch,
+  // lines first, in one transaction: the deferred balance check sees both gone.
+  await prisma.$transaction([
+    prisma.$executeRaw`SET LOCAL app.allow_ledger_delete = 'on'`,
+    prisma.ledgerLine.deleteMany({ where: { schoolId: SCHOOL } }),
+    prisma.ledgerJournal.deleteMany({ where: { schoolId: SCHOOL } }),
+  ]);
   await prisma.ledgerAccount.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.feeRefund.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.feeCredit.deleteMany({ where: { schoolId: SCHOOL } });
@@ -495,7 +503,7 @@ async function main() {
   console.log("\nProvider reversals (refund.processed / chargeback.success)");
   let threw = false;
   try {
-    await postPaymentReversal({ reference: "FR-R1", kind: "REFUND", amountNaira: 0 });
+    await postPaymentReversal({ reference: "FR-R1", kind: "REFUND", amountKobo: 0 });
   } catch {
     threw = true;
   }
@@ -504,14 +512,14 @@ async function main() {
   const unknown = await postPaymentReversal({
     reference: "FR-NOPE",
     kind: "REFUND",
-    amountNaira: 1_000,
+    amountKobo: 100_000,
   });
   check("an unknown reference is reported, not thrown", unknown.outcome, "unknown-reference");
 
   const partial = await postPaymentReversal({
     reference: "FR-R1",
     kind: "REFUND",
-    amountNaira: 10_000,
+    amountKobo: 1_000_000,
     providerEventId: "refund.processed:9001",
   });
   check("a partial refund reverses", partial.outcome, "reversed");
@@ -541,7 +549,7 @@ async function main() {
   const partialRetry = await postPaymentReversal({
     reference: "FR-R1",
     kind: "REFUND",
-    amountNaira: 10_000,
+    amountKobo: 1_000_000,
     providerEventId: "refund.processed:9001", // the provider retries delivery
   });
   check("the retried provider event replays", partialRetry.outcome, "replay");
@@ -561,7 +569,7 @@ async function main() {
   const fullRefund = await postPaymentReversal({
     reference: "FR-OFF-1",
     kind: "REFUND",
-    amountNaira: 20_000,
+    amountKobo: 2_000_000,
     providerEventId: "refund.processed:9002",
   });
   check("a full refund reverses", fullRefund.outcome, "reversed");
@@ -573,7 +581,7 @@ async function main() {
   const fullRetry = await postPaymentReversal({
     reference: "FR-OFF-1",
     kind: "REFUND",
-    amountNaira: 20_000,
+    amountKobo: 2_000_000,
     providerEventId: "refund.processed:9003", // NEW event id, same money
   });
   check("a second event on a REFUNDED payment still replays", fullRetry.outcome, "replay");
@@ -611,7 +619,7 @@ async function main() {
   const chargeback = await postPaymentReversal({
     reference: "FR-R5",
     kind: "CHARGEBACK",
-    amountNaira: 30_000,
+    amountKobo: 3_000_000,
     providerEventId: "chargeback.success:7001",
   });
   check("the chargeback reverses", chargeback.outcome, "reversed");
@@ -625,7 +633,7 @@ async function main() {
   const reverseFailed = await postPaymentReversal({
     reference: "FR-OFF-2",
     kind: "REFUND",
-    amountNaira: 15_000,
+    amountKobo: 1_500_000,
     providerEventId: "refund.processed:9004",
   });
   check("a FAILED payment cannot be reversed", reverseFailed.outcome, "conflict");

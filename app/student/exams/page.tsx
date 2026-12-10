@@ -250,7 +250,7 @@ export default function StudentExamsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-6xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <ClipboardCheck size={11} /> Computer-Based Tests
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -316,16 +316,16 @@ export default function StudentExamsPage() {
                             <h3 className="font-display text-xl text-[var(--text-primary)]">
                               {exam.title}
                             </h3>
-                            <span className="rounded-full bg-famex-lime/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-green">
+                            <span className="rounded-full bg-famex-lime/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                               {exam.examType}
                             </span>
                             {exam.status === "CLOSED" ? (
-                              <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-red-500">
+                              <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-red-500">
                                 Closed
                               </span>
                             ) : null}
                           </div>
-                          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                             <span className="inline-flex items-center gap-1">
                               <BookOpen size={11} /> {exam.subjectName} · {exam.teacherName}
                             </span>
@@ -371,12 +371,12 @@ export default function StudentExamsPage() {
                               >
                                 {exam.attempt.percent}%
                               </div>
-                              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 {exam.attempt.totalScore}/{exam.attempt.maxMarks} marks
                               </div>
                             </div>
                           ) : exam.attempt && exam.attempt.status !== "IN_PROGRESS" ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                               <CheckCircle2 size={12} /> Submitted — awaiting results
                             </span>
                           ) : null}
@@ -386,7 +386,7 @@ export default function StudentExamsPage() {
                             that appeared broken. */}
                           {!exam.canResume && !exam.canStart ? (
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest ${
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest ${
                                 AVAILABILITY_STYLE[exam.availability]?.chip ??
                                 "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
                               }`}
@@ -396,14 +396,14 @@ export default function StudentExamsPage() {
                             </span>
                           ) : null}
                           {downloadededMarker(downloaded, exam.id) ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                               <CheckCircle size={11} /> Ready offline
                             </span>
                           ) : exam.offlineReady && (exam.canStart || exam.canResume) ? (
                             <button
                               onClick={() => void downloadPaper(exam.id)}
                               disabled={downloading === exam.id}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] hover:border-brand-green hover:text-brand-green disabled:opacity-40"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)] hover:border-brand-green hover:text-brand-green disabled:opacity-40"
                             >
                               {downloading === exam.id ? (
                                 <LoaderCircle size={11} className="animate-spin" />
@@ -446,7 +446,7 @@ export default function StudentExamsPage() {
               </p>
               <Link
                 href="/student/results"
-                className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-green hover:bg-famex-lime/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-green hover:bg-famex-lime/10"
               >
                 Term Results
               </Link>

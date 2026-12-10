@@ -171,7 +171,7 @@ export default function TestCoursesPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <ListChecks size={11} /> Assessments
             </span>
             <h1 className="mt-3 font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -258,7 +258,7 @@ export default function TestCoursesPage() {
                         <div className="border-t border-[var(--border-subtle)] p-5">
                           <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block">
-                              <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                 <Calendar size={11} /> Exam opens
                               </span>
                               <input
@@ -269,7 +269,7 @@ export default function TestCoursesPage() {
                               />
                             </label>
                             <label className="block">
-                              <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                 <Calendar size={11} /> Closes
                               </span>
                               <input
@@ -283,11 +283,12 @@ export default function TestCoursesPage() {
 
                           <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                              <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                 <Clock size={11} /> Objective duration
                               </span>
                               <div className="flex gap-2">
                                 <input
+                                  aria-label="Hours"
                                   type="number"
                                   min={0}
                                   max={4}
@@ -299,6 +300,7 @@ export default function TestCoursesPage() {
                                   placeholder="Hours"
                                 />
                                 <input
+                                  aria-label="Minutes"
                                   type="number"
                                   min={0}
                                   max={59}
@@ -313,11 +315,12 @@ export default function TestCoursesPage() {
                             </div>
 
                             <div>
-                              <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                              <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                 <Clock size={11} /> Theory duration
                               </span>
                               <div className="flex gap-2">
                                 <input
+                                  aria-label="Hours"
                                   type="number"
                                   min={0}
                                   max={4}
@@ -329,6 +332,7 @@ export default function TestCoursesPage() {
                                   placeholder="Hours"
                                 />
                                 <input
+                                  aria-label="Minutes"
                                   type="number"
                                   min={0}
                                   max={59}
@@ -345,7 +349,7 @@ export default function TestCoursesPage() {
 
                           <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <label className="block">
-                              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                              <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                 Pass mark (%)
                               </span>
                               <input
@@ -358,7 +362,7 @@ export default function TestCoursesPage() {
                               />
                             </label>
                             <div>
-                              <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                              <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                 Total marks
                               </span>
                               {/* Derived from the questions, not typed. A total

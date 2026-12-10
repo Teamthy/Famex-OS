@@ -35,7 +35,7 @@ export default function QuickStats({ stats }: { stats: StatItem[] }) {
             <s.icon size={18} />
           </div>
           <div className="font-display text-3xl text-[var(--text-primary)]">{s.value}</div>
-          <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mt-1 mb-2">
+          <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mt-1 mb-2">
             {s.label}
           </div>
           {s.change && (

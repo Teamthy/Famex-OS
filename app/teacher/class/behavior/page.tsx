@@ -200,7 +200,7 @@ export default function BehaviorRecordsPage() {
       <main className="bg-[var(--bg-primary)] min-h-screen theme-transition">
         <section className="pt-24 pb-10 bg-brand-navy px-6">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[10px] font-bold uppercase tracking-widest mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[11px] font-bold uppercase tracking-widest mb-3">
               <School size={11} /> Form Teacher{data?.className ? ` · ${data.className}` : ""}
             </span>
             <h1 className="font-display text-4xl md:text-5xl tracking-widest text-white mb-2">
@@ -267,6 +267,7 @@ export default function BehaviorRecordsPage() {
                   <div className="flex-1 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4">
                     <Search size={16} className="text-[var(--text-muted)]" />
                     <input
+                      aria-label="Search student, note or category"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search student, note or category…"
@@ -340,7 +341,7 @@ export default function BehaviorRecordsPage() {
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <span
-                                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest ${config.bg} ${config.color}`}
+                                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest ${config.bg} ${config.color}`}
                                 >
                                   {config.label}
                                 </span>
@@ -361,7 +362,7 @@ export default function BehaviorRecordsPage() {
                             <p className="text-sm text-[var(--text-secondary)] mb-3">
                               {r.description}
                             </p>
-                            <div className="flex items-center gap-3 text-[10px] text-[var(--text-muted)]">
+                            <div className="flex items-center gap-3 text-[11px] text-[var(--text-muted)]">
                               <span>By {r.recordedBy}</span>
                               {r.parentNotified && (
                                 <span className="inline-flex items-center gap-1 text-brand-green">
@@ -437,6 +438,7 @@ export default function BehaviorRecordsPage() {
                   Student
                 </label>
                 <select
+                  aria-label="Student"
                   value={form.studentProfileId}
                   onChange={(e) => setForm({ ...form, studentProfileId: e.target.value })}
                   className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-brand-orange"
@@ -494,6 +496,7 @@ export default function BehaviorRecordsPage() {
                   ))}
                 </div>
                 <input
+                  aria-label="Or type your own"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   placeholder="Or type your own…"
@@ -506,6 +509,7 @@ export default function BehaviorRecordsPage() {
                   Description
                 </label>
                 <textarea
+                  aria-label="Description"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={4}
@@ -523,7 +527,7 @@ export default function BehaviorRecordsPage() {
                 />
                 <div className="flex-1">
                   <div className="text-sm text-white font-medium">Notify guardian</div>
-                  <div className="text-[10px] text-white/85">
+                  <div className="text-[11px] text-white/85">
                     Sends this note to the linked parents in their portal
                   </div>
                 </div>

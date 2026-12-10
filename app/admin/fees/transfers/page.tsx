@@ -171,6 +171,7 @@ export default function TransferReviewPage() {
                   className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                 />
                 <input
+                  aria-label="Search student, reference, invoice"
                   className="w-64 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] py-2 pl-9 pr-4 text-sm"
                   placeholder="Search student, reference, invoice…"
                   value={search}
@@ -202,7 +203,7 @@ export default function TransferReviewPage() {
                             <span className="text-xs text-[var(--text-muted)]">
                               ({t.studentProfile.studentId})
                             </span>
-                            <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-yellow-600">
+                            <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-yellow-600">
                               Pending
                             </span>
                           </div>
@@ -250,6 +251,7 @@ export default function TransferReviewPage() {
                       {noteFor === t.id ? (
                         <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4">
                           <textarea
+                            aria-label="Review note (optional) — appended to the transfer record"
                             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-sm"
                             rows={2}
                             placeholder="Review note (optional) — appended to the transfer record"
@@ -342,7 +344,7 @@ export default function TransferReviewPage() {
                           <span className="text-xs text-[var(--text-muted)]">
                             ({o.studentProfile.studentId})
                           </span>
-                          <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-yellow-600">
+                          <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-yellow-600">
                             Queued offline
                           </span>
                         </div>
@@ -371,6 +373,7 @@ export default function TransferReviewPage() {
                     {noteFor === o.id ? (
                       <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4">
                         <textarea
+                          aria-label="Review note (optional) — appended to the audit entry"
                           className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-sm"
                           rows={2}
                           placeholder="Review note (optional) — appended to the audit entry"

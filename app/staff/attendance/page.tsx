@@ -124,7 +124,7 @@ export default function StaffSelfAttendancePage() {
                   </h2>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <span
-                      className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${
                         data.today?.status === "IN"
                           ? "bg-famex-lime/15 text-brand-green"
                           : data.today?.status === "OUT"
@@ -135,7 +135,7 @@ export default function StaffSelfAttendancePage() {
                       {data.today?.status}
                     </span>
                     {data.today?.isLate && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                         <Clock3 size={12} /> Late +{data.today.lateMinutes}m
                       </span>
                     )}

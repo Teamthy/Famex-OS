@@ -35,20 +35,20 @@ export default function PortalSidebar({ portalName, portalType, items }: PortalS
     <aside className="shrink-0 rounded-2xl bg-[var(--famex-forest-dark)] p-3 text-white lg:w-[280px]">
       <div className="sticky top-24 space-y-4">
         <div className="rounded-2xl border border-white/10 bg-[var(--famex-primary)] p-4">
-          <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
             Active workspace
           </span>
           <div className="mt-1 font-display text-sm tracking-[1px] text-white">{portalName}</div>
-          <div className="mt-1 text-[10px] uppercase tracking-widest text-white/85">
+          <div className="mt-1 text-[11px] uppercase tracking-widest text-white/85">
             {portalType}
           </div>
         </div>
 
         {user && (
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <div className="text-[10px] uppercase tracking-widest text-white/85">Signed in</div>
+            <div className="text-[11px] uppercase tracking-widest text-white/85">Signed in</div>
             <div className="truncate text-sm font-bold text-white">{user.name}</div>
-            <div className="text-[10px] uppercase tracking-wider text-white/85">
+            <div className="text-[11px] uppercase tracking-wider text-white/85">
               {user.role?.replaceAll("_", " ")}
             </div>
           </div>
@@ -70,7 +70,7 @@ export default function PortalSidebar({ portalName, portalType, items }: PortalS
                 <item.icon size={16} />
                 <span className="flex-1 tracking-wide">{item.label}</span>
                 {item.badge && (
-                  <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-brand-navy">
+                  <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[11px] font-bold text-brand-navy">
                     {item.badge}
                   </span>
                 )}

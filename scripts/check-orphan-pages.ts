@@ -51,10 +51,10 @@ const ALLOWED_ORPHANS = new Set([
   // Reached from /teacher/evaluations, which is itself reached from the
   // teacher dashboard once evaluations are enabled for the term.
   "/teacher/evaluations/create",
-  // Opened from an exam's "Add instructions" action, with the exam id.
-  "/teacher/add-instructions",
-  // Superseded by /teacher/performance-records; kept while staff transition.
+  // Pure redirect shims to /teacher/performance-records (the old pages showed
+  // sample data); kept so existing bookmarks resolve.
   "/teacher/performance",
+  "/teacher/performance/add",
   // Linked from the class roster's announcement action.
   "/teacher/class/announcements",
   // Reached from the teacher dashboard's evaluation card.

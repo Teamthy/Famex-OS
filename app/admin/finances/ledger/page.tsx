@@ -184,7 +184,7 @@ export default function GeneralLedgerPage() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                       <tr>
                         <th className="p-4">Code</th>
                         <th className="p-4">Account</th>
@@ -226,7 +226,7 @@ export default function GeneralLedgerPage() {
                               onClick={() =>
                                 setAccountId(accountId === row.accountId ? "" : row.accountId)
                               }
-                              className="rounded-full border border-[var(--border-default)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest hover:border-brand-green hover:text-brand-green"
+                              className="rounded-full border border-[var(--border-default)] px-3 py-1 text-[11px] font-bold uppercase tracking-widest hover:border-brand-green hover:text-brand-green"
                             >
                               {accountId === row.accountId ? "Hide" : "Statement"}
                             </button>
@@ -274,7 +274,7 @@ export default function GeneralLedgerPage() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[720px] text-left text-sm">
-                      <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                      <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                         <tr>
                           <th className="p-4">Date</th>
                           <th className="p-4">Journal</th>
@@ -338,7 +338,7 @@ export default function GeneralLedgerPage() {
                         <div className="text-sm font-semibold">
                           {journal.description}
                           {journal.isReversal && (
-                            <span className="ml-2 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                            <span className="ml-2 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                               reversal
                             </span>
                           )}
@@ -516,7 +516,7 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
   const btnCls =
     "rounded-full bg-brand-navy px-4 py-2 text-xs font-bold uppercase tracking-widest text-white disabled:opacity-50";
   const ghostCls =
-    "rounded-full border border-[var(--border-default)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest hover:border-brand-green hover:text-brand-green";
+    "rounded-full border border-[var(--border-default)] px-3 py-1 text-[11px] font-bold uppercase tracking-widest hover:border-brand-green hover:text-brand-green";
   const cardCls =
     "overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]";
   const headCls = "border-b border-[var(--border-subtle)] p-5 font-display text-xl tracking-widest";
@@ -564,7 +564,7 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
           </ul>
           {ok.expenseBreakdown.length > 0 && (
             <div className="border-t border-[var(--border-subtle)] p-5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                 Spend by category
               </p>
               <ul className="mt-2 space-y-1 text-xs">
@@ -591,7 +591,7 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
             <div className="mt-4 grid grid-cols-5 gap-2 text-center text-xs">
               {(["current", "d1_30", "d31_60", "d61_90", "over90"] as const).map((key, i) => (
                 <div key={key} className="rounded-xl bg-[var(--surface-disabled)] p-3">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                     {["Not due", "1–30d", "31–60d", "61–90d", "90d+"][i]}
                   </div>
                   <div className="mt-1 font-semibold">{naira(data.ageing.bucketsNaira[key])}</div>
@@ -695,14 +695,19 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
               </div>
               {proofFor === r.id && (
                 <div className="flex w-full flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
-                  <input
-                    className={inputCls + " min-w-[16rem] flex-1"}
-                    placeholder="Payout proof — bank/USSD/cheque reference (required)"
-                    value={proof}
-                    onChange={(e) => setProof(e.target.value)}
-                    maxLength={120}
-                    required
-                  />
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] min-w-[16rem] flex-1">
+                    <span className="mb-1 block">
+                      Payout proof (bank, USSD or cheque reference)
+                    </span>
+                    <input
+                      className={inputCls}
+                      placeholder="e.g. transfer reference"
+                      value={proof}
+                      onChange={(e) => setProof(e.target.value)}
+                      maxLength={120}
+                      required
+                    />
+                  </label>
                   <button
                     type="button"
                     className={btnCls}
@@ -759,34 +764,46 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
               });
             }}
           >
-            <input
-              className={inputCls}
-              placeholder="Invoice number"
-              value={dInvoice}
-              onChange={(e) => setDInvoice(e.target.value)}
-              required
-            />
-            <select className={inputCls} value={dKind} onChange={(e) => setDKind(e.target.value)}>
-              <option value="DISCOUNT">Discount</option>
-              <option value="SCHOLARSHIP">Scholarship</option>
-              <option value="BURSARY">Bursary</option>
-              <option value="WAIVER">Waiver</option>
-            </select>
-            <input
-              className={inputCls}
-              placeholder="Amount ₦"
-              inputMode="numeric"
-              value={dAmount}
-              onChange={(e) => setDAmount(e.target.value)}
-              required
-            />
-            <input
-              className={inputCls}
-              placeholder="Reason (kept permanently)"
-              value={dReason}
-              onChange={(e) => setDReason(e.target.value)}
-              required
-            />
+            <label className="block text-xs font-bold text-[var(--text-secondary)]">
+              <span className="mb-1 block">Invoice number</span>
+              <input
+                className={inputCls}
+
+                value={dInvoice}
+                onChange={(e) => setDInvoice(e.target.value)}
+                required
+              />
+            </label>
+            <label className="block text-xs font-bold text-[var(--text-secondary)]">
+              <span className="mb-1 block">Concession type</span>
+              <select className={inputCls} value={dKind} onChange={(e) => setDKind(e.target.value)}>
+                <option value="DISCOUNT">Discount</option>
+                <option value="SCHOLARSHIP">Scholarship</option>
+                <option value="BURSARY">Bursary</option>
+                <option value="WAIVER">Waiver</option>
+              </select>
+            </label>
+            <label className="block text-xs font-bold text-[var(--text-secondary)]">
+              <span className="mb-1 block">Amount (₦)</span>
+              <input
+                className={inputCls}
+
+                inputMode="numeric"
+                value={dAmount}
+                onChange={(e) => setDAmount(e.target.value)}
+                required
+              />
+            </label>
+            <label className="block text-xs font-bold text-[var(--text-secondary)]">
+              <span className="mb-1 block">Reason (kept permanently)</span>
+              <input
+                className={inputCls}
+
+                value={dReason}
+                onChange={(e) => setDReason(e.target.value)}
+                required
+              />
+            </label>
             <button type="submit" className={btnCls} disabled={busy !== ""}>
               Request discount
             </button>
@@ -833,28 +850,37 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
               }}
             >
               <div className="grid gap-2 sm:grid-cols-3">
-                <input
-                  className={inputCls}
-                  placeholder="From invoice ID"
-                  value={tFrom}
-                  onChange={(e) => setTFrom(e.target.value)}
-                  required
-                />
-                <input
-                  className={inputCls}
-                  placeholder="To invoice ID"
-                  value={tTo}
-                  onChange={(e) => setTTo(e.target.value)}
-                  required
-                />
-                <input
-                  className={inputCls}
-                  placeholder="Amount ₦"
-                  inputMode="numeric"
-                  value={tAmount}
-                  onChange={(e) => setTAmount(e.target.value)}
-                  required
-                />
+                <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                  <span className="mb-1 block">From invoice ID</span>
+                  <input
+                    className={inputCls}
+
+                    value={tFrom}
+                    onChange={(e) => setTFrom(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                  <span className="mb-1 block">To invoice ID</span>
+                  <input
+                    className={inputCls}
+
+                    value={tTo}
+                    onChange={(e) => setTTo(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                  <span className="mb-1 block">Amount (₦)</span>
+                  <input
+                    className={inputCls}
+
+                    inputMode="numeric"
+                    value={tAmount}
+                    onChange={(e) => setTAmount(e.target.value)}
+                    required
+                  />
+                </label>
               </div>
               <button type="submit" className={btnCls} disabled={busy !== ""}>
                 Transfer settled fees
@@ -895,7 +921,7 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
                     <button
                       key={up.id}
                       type="button"
-                      className="rounded-full border border-[var(--border-default)] px-2.5 py-1 text-[10px] font-semibold hover:border-brand-green hover:text-brand-green"
+                      className="rounded-full border border-[var(--border-default)] px-2.5 py-1 text-[11px] font-semibold hover:border-brand-green hover:text-brand-green"
                       onClick={() =>
                         setSRefs((v) => (v.trim() ? `${v.trim()}\n${up.reference}` : up.reference))
                       }
@@ -934,37 +960,49 @@ function StageBPanel({ data, reload }: { data: LedgerResponse; reload: () => voi
                 });
               }}
             >
-              <input
-                className={inputCls}
-                placeholder="Payout reference"
-                value={sRef}
-                onChange={(e) => setSRef(e.target.value)}
-                required
-              />
-              <input
-                className={inputCls}
-                placeholder="Gross ₦"
-                inputMode="decimal"
-                value={sGross}
-                onChange={(e) => setSGross(e.target.value)}
-                required
-              />
-              <input
-                className={inputCls}
-                placeholder="Charges ₦"
-                inputMode="decimal"
-                value={sCharges}
-                onChange={(e) => setSCharges(e.target.value)}
-                required
-              />
-              <textarea
-                className={inputCls + " sm:col-span-3"}
-                rows={2}
-                placeholder="Payment references this payout clears (one per line, from the gateway settlement report)"
-                value={sRefs}
-                onChange={(e) => setSRefs(e.target.value)}
-                required
-              />
+              <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                <span className="mb-1 block">Payout reference</span>
+                <input
+                  className={inputCls}
+
+                  value={sRef}
+                  onChange={(e) => setSRef(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                <span className="mb-1 block">Gross amount (₦)</span>
+                <input
+                  className={inputCls}
+
+                  inputMode="decimal"
+                  value={sGross}
+                  onChange={(e) => setSGross(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                <span className="mb-1 block">Gateway charges (₦)</span>
+                <input
+                  className={inputCls}
+
+                  inputMode="decimal"
+                  value={sCharges}
+                  onChange={(e) => setSCharges(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="block text-xs font-bold text-[var(--text-secondary)] sm:col-span-3">
+                <span className="mb-1 block">Payment references this payout clears</span>
+                <textarea
+                  className={inputCls}
+                  rows={2}
+                  placeholder="One per line, from the gateway settlement report"
+                  value={sRefs}
+                  onChange={(e) => setSRefs(e.target.value)}
+                  required
+                />
+              </label>
               <button type="submit" className={btnCls} disabled={busy !== ""}>
                 Record payout
               </button>

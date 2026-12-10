@@ -51,7 +51,7 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]"
               />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#082d20]/90 via-[#082d20]/45 to-transparent px-5 pb-5 pt-14 text-left">
-                <span className="block text-[10px] font-bold uppercase tracking-[.18em] text-[#d7ff72]">
+                <span className="block text-[11px] font-bold uppercase tracking-[.18em] text-[#d7ff72]">
                   {image.category}
                 </span>
                 <span className="mt-1 block font-display text-2xl uppercase leading-tight text-white">

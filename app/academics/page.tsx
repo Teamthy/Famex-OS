@@ -85,7 +85,7 @@ export default function AcademicsPage() {
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-famex-lime/10 text-brand-green">
                     <item.icon size={22} />
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                     {item.subtitle}
                   </p>
                   <h2 className="mt-2 font-display text-2xl tracking-wide text-[var(--text-primary)]">
@@ -94,7 +94,7 @@ export default function AcademicsPage() {
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {item.desc}
                   </p>
-                  <div className="mt-4 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                  <div className="mt-4 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                     {item.extra}
                   </div>
                   <Link
@@ -143,7 +143,7 @@ export default function AcademicsPage() {
                   },
                 ].map((item) => (
                   <div key={item.label} className="rounded-2xl bg-[var(--surface-disabled)] p-5">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                       {item.label}
                     </div>
                     <p className="mt-2 text-sm text-[var(--text-secondary)]">{item.text}</p>

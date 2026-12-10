@@ -28,7 +28,7 @@ export default function AdmissionsSteps() {
       <div className="overflow-hidden rounded-[28px] bg-[var(--home-lime)] px-6 py-9 sm:px-10 sm:py-12 lg:px-14">
         <div className="grid gap-10 lg:grid-cols-[.95fr_1.05fr]">
           <div className="flex flex-col items-start">
-            <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[.2em] text-[var(--home-dark)]/70">
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[.2em] text-[var(--home-dark)]/70">
               A clear first step
             </p>
             <h2

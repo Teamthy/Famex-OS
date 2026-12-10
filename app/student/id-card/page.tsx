@@ -41,8 +41,22 @@ export default function IDCardPage() {
   const { toast } = useToast();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  /** The school's current academic session, e.g. "2026/2027" (from /api/me/current-term). */
+  const [sessionLabel, setSessionLabel] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    // The session printed on the card is read from the school's current term.
+    // It was a literal "2026/2027", which would have stayed on every card
+    // forever. Independent of the profile request so one failing does not
+    // blank the other.
+    void fetch("/api/me/current-term", { cache: "no-store" })
+      .then(async (r) => {
+        const j = await r.json();
+        if (r.ok && typeof j.sessionLabel === "string") setSessionLabel(j.sessionLabel);
+      })
+      .catch(() => {
+        /* the card shows a dash rather than a guessed year */
+      });
     try {
       const r = await fetch("/api/student/profile", { cache: "no-store" });
       const j = await r.json();
@@ -111,7 +125,7 @@ export default function IDCardPage() {
                         </div>
                       </div>
                     </div>
-                    {address ? <div className="text-[9px] text-white/85">{address}</div> : null}
+                    {address ? <div className="text-[11px] text-white/85">{address}</div> : null}
                   </div>
 
                   <div className="bg-white p-6 text-center">
@@ -137,12 +151,12 @@ export default function IDCardPage() {
 
                     <div className="grid grid-cols-2 gap-3 text-xs text-left mb-4">
                       <div className="p-2 rounded-lg bg-gray-50">
-                        <div className="text-[9px] text-gray-600 uppercase">Student ID</div>
+                        <div className="text-[11px] text-gray-600 uppercase">Student ID</div>
                         <div className="font-bold text-brand-navy">{profile?.studentId || "—"}</div>
                       </div>
                       <div className="p-2 rounded-lg bg-gray-50">
-                        <div className="text-[9px] text-gray-600 uppercase">Session</div>
-                        <div className="font-bold text-brand-navy">2026/2027</div>
+                        <div className="text-[11px] text-gray-600 uppercase">Session</div>
+                        <div className="font-bold text-brand-navy">{sessionLabel || "—"}</div>
                       </div>
                     </div>
 
@@ -158,12 +172,12 @@ export default function IDCardPage() {
                         <QrCode size={48} className="text-brand-navy" />
                       )}
                     </div>
-                    <div className="text-[8px] text-gray-400">Scan QR to verify identity</div>
+                    <div className="text-[11px] text-gray-400">Scan QR to verify identity</div>
                   </div>
 
                   {schoolContact ? (
                     <div className="bg-famex-lime p-3 text-center">
-                      <div className="text-white text-[10px] font-bold">{schoolContact}</div>
+                      <div className="text-white text-[11px] font-bold">{schoolContact}</div>
                     </div>
                   ) : null}
                 </div>

@@ -159,6 +159,11 @@ describe("student exam access is assignment- and fee-lock-aware", () => {
       studentProfileId: "student_1",
       attemptNumber: 1,
       status: "IN_PROGRESS",
+      // The offline-package route opens the attempt as OFFLINE; only such an
+      // attempt may be adopted by a replay (an ONLINE one is refused).
+      deliveryMode: "OFFLINE",
+      startedAt: new Date(),
+      deadlineAt: new Date(Date.now() + 40 * 60_000),
       clientAttemptId: null,
       metadata: null,
       offlineStartedAt: new Date(),
@@ -195,9 +200,49 @@ describe("student exam access is assignment- and fee-lock-aware", () => {
         id: "attempt_started_by_package",
         status: "IN_PROGRESS",
         clientAttemptId: null,
+        deliveryMode: "OFFLINE",
       },
       data: { clientAttemptId: "client_attempt_123" },
     });
+  });
+
+  it("refuses to adopt a sitting that is being taken online", async () => {
+    const onlineAttempt = {
+      id: "attempt_online",
+      examId: "exam_1",
+      studentProfileId: "student_1",
+      attemptNumber: 1,
+      status: "IN_PROGRESS",
+      deliveryMode: "ONLINE",
+      startedAt: new Date(),
+      deadlineAt: new Date(Date.now() + 40 * 60_000),
+      clientAttemptId: null,
+      metadata: null,
+    };
+    mockPrisma.examAttempt.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(onlineAttempt);
+    mockPrisma.examAttempt.findMany.mockResolvedValue([]);
+
+    const { POST } = await import("@/app/api/student/exams/[id]/attempt/offline-replay/route");
+    const response = await POST(
+      new Request("https://example.test/api/student/exams/exam_1/attempt/offline-replay", {
+        method: "POST",
+        body: JSON.stringify({
+          clientAttemptId: "client_attempt_999",
+          startedAt: new Date().toISOString(),
+          durationMinutes: 40,
+          answers: [],
+          finalize: true,
+        }),
+        headers: { "content-type": "application/json" },
+      }) as never,
+      routeContext,
+    );
+
+    expect(response.status).toBe(409);
+    expect(mockPrisma.examAttempt.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.examAttempt.create).not.toHaveBeenCalled();
   });
 
   it("does not let an unsigned finalize flag bypass a closed-exam gate", async () => {

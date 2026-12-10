@@ -108,6 +108,25 @@ export interface OfflinePackage {
   /** Server-provisioned attempt if ?createAttempt=true; null for pre-downloads. */
   attempt: { id: string; startedAt: string; deadlineAt: string; secondsLeft: number } | null;
   questions: OfflineQuestion[];
+  /**
+   * The server's signed description of this exact paper. It must be sent back
+   * with the answers: a hand-in without it is not auto-marked — the server
+   * holds it for a teacher to review.
+   */
+  manifest?: OfflinePacketManifest | null;
+  signature?: string | null;
+}
+
+export interface OfflinePacketManifest {
+  examId: string;
+  packetId: string;
+  fingerprint: string;
+  questionCount: number;
+  totalMarks: number;
+  durationMinutes: number;
+  sessionLabel: string | null;
+  termIndex: number | null;
+  downloadedAt: string;
 }
 
 export async function saveOfflinePackage(pkg: OfflinePackage): Promise<{ alreadyStarted: boolean; attemptId: string | null }> {
@@ -116,7 +135,11 @@ export async function saveOfflinePackage(pkg: OfflinePackage): Promise<{ already
     await db.runAsync(
       `INSERT OR REPLACE INTO offline_exams (examId, payloadJson, downloadedAt) VALUES (?, ?, ?)`,
       pkg.exam.id,
-      JSON.stringify(pkg.exam),
+      // The signed manifest rides in the same row as the header it describes.
+      JSON.stringify({
+        ...pkg.exam,
+        packet: pkg.manifest && pkg.signature ? { manifest: pkg.manifest, signature: pkg.signature } : null,
+      }),
       Date.now(),
     );
     await db.runAsync(`DELETE FROM offline_questions WHERE examId = ?`, pkg.exam.id);
@@ -163,7 +186,9 @@ export async function getOfflineExam(examId: string): Promise<OfflinePackage | n
     examId,
   );
   if (!examRow) return null;
-  const exam = JSON.parse(examRow.payloadJson) as OfflineExam;
+  const { packet, ...exam } = JSON.parse(examRow.payloadJson) as OfflineExam & {
+    packet?: { manifest: OfflinePacketManifest; signature: string } | null;
+  };
   const qRows = await db.getAllAsync<{ payloadJson: string }>(
     `SELECT payloadJson FROM offline_questions WHERE examId = ? ORDER BY sortOrder ASC`,
     examId,
@@ -181,6 +206,8 @@ export async function getOfflineExam(examId: string): Promise<OfflinePackage | n
   return {
     exam,
     questions,
+    manifest: packet?.manifest ?? null,
+    signature: packet?.signature ?? null,
     attempt: attemptRow
       ? {
           id: attemptRow.attemptId,

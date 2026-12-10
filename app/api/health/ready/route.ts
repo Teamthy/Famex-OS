@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * Kubernetes/AWS-style readiness + deep health.
  *
  * Verifies DB, migration status (presence of _prisma_migrations table),
- * and writable data directory (for module-store JSON records / backups).
+ * and writable data directory (offline queue, backups).
  * Returns 200 only when everything critical is reachable.
  *
  * Release-gate requirement: monitoring.
@@ -52,7 +52,7 @@ export async function GET() {
     out.checks.migrations = { status: "down", error: e?.message };
   }
 
-  // 3. Writable data dir (for offline queue + module-store)
+  // 3. Writable data dir (offline queue, backups)
   try {
     const dir = process.env.FAMEX_DATA_DIR ?? path.join(process.cwd(), "data");
     await fs.mkdir(dir, { recursive: true });

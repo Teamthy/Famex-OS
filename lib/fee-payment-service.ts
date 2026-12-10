@@ -3,12 +3,14 @@ import {
   FeePaymentMethod,
   FeePaymentStatus,
   FeeRefundStatus,
+  PaymentProvider,
   PaymentStatus,
   Prisma,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { computeInvoiceStatus, generateUniqueReceiptNumber } from "@/lib/finance";
 import { postPaymentReceipt, postFeeRefund } from "@/lib/ledger-postings";
+import { KOBO_PER_NAIRA } from "@/lib/money";
 
 /**
  * Atomically post a completed school-fee payment — and (B-04) bind every
@@ -38,10 +40,24 @@ import { postPaymentReceipt, postFeeRefund } from "@/lib/ledger-postings";
  *
  * Offline entries (fee-guard) are untouched by this path: they stay
  * PENDING_REVIEW until `completeOfflineReviewPayment` settles them.
+ *
+ *   4. MONEY THE GATEWAY ALREADY CHARGED IS NEVER DROPPED. When a Paystack
+ *      charge cannot be posted because the invoice no longer owes that much
+ *      (two checkouts paid one invoice; a bursar took cash in between; the
+ *      invoice was cancelled), the posting transaction rolls back — and used
+ *      to leave NOTHING behind: the webhook answered 500 until Paystack gave
+ *      up, and the family's money existed only on the gateway dashboard. Now
+ *      a second, separately committed transaction records the charge as a
+ *      PENDING_REVIEW payment (`outcome: "held"`), the attempt moves to PAID
+ *      so it stops blocking new checkouts, and the bursar's review queue
+ *      settles it — applying what the invoice still owes and holding the rest
+ *      as a credit (`completeOfflineReviewPayment`).
  */
 export type FeePaymentPostResult =
   | { outcome: "posted"; payment: FeePaymentShape; creditExcessNaira: number }
   | { outcome: "replay"; payment: FeePaymentShape; creditExcessNaira: number }
+  /** Charged by the gateway but not postable — recorded PENDING_REVIEW for the bursar. */
+  | { outcome: "held"; payment: FeePaymentShape; creditExcessNaira: number }
   | {
       outcome: "conflict";
       code:
@@ -75,6 +91,21 @@ type FeePaymentShape = {
   receiptNumber: string;
   paidAt: Date;
 };
+
+/**
+ * The invoice could not absorb this payment (balance moved, or the invoice is
+ * no longer open). For a gateway charge this is a HOLD, not a failure.
+ */
+class InvoiceNotPostableError extends Error {}
+
+/** A payment row found under this reference: completed is a replay, queued is a hold. */
+function replayOutcome(
+  payment: FeePaymentShape,
+): Extract<FeePaymentPostResult, { outcome: "replay" | "held" }> {
+  return payment.status === FeePaymentStatus.PENDING_REVIEW
+    ? { outcome: "held", payment, creditExcessNaira: 0 }
+    : { outcome: "replay", payment, creditExcessNaira: 0 };
+}
 
 function bindingsMatch(payment: Binding, input: Binding): boolean {
   return (
@@ -116,6 +147,29 @@ export async function postCompletedFeePayment(input: {
     method: input.method,
   };
 
+  try {
+    return await postInOneTransaction(input, binding);
+  } catch (error) {
+    // Only a charge the GATEWAY already took is held: cash that was refused
+    // is still in the bursar's hand, and a bank-transfer attempt stays
+    // PENDING in the review queue — both are told the truth by the throw.
+    if (
+      error instanceof InvoiceNotPostableError &&
+      input.method === FeePaymentMethod.PAYSTACK &&
+      input.attemptId
+    ) {
+      return holdGatewayPaymentForReview({ ...input, attemptId: input.attemptId }, error.message);
+    }
+    throw error;
+  }
+}
+
+type PostInput = Parameters<typeof postCompletedFeePayment>[0];
+
+async function postInOneTransaction(
+  input: PostInput,
+  binding: Binding,
+): Promise<FeePaymentPostResult> {
   return prisma.$transaction(async (tx) => {
     // ── 1. Resolve and lock the server-created attempt FIRST ──
     if (input.attemptId) {
@@ -140,7 +194,7 @@ export async function postCompletedFeePayment(input: {
           where: { reference: attempt.reference },
         });
         if (paid && bindingsMatch(paid, binding) && paid.reference === input.reference) {
-          return { outcome: "replay" as const, payment: paid, creditExcessNaira: 0 };
+          return replayOutcome(paid);
         }
         return conflict(tx, input, "ATTEMPT_ALREADY_PAID", attempt.id, paid?.id);
       }
@@ -166,7 +220,7 @@ export async function postCompletedFeePayment(input: {
         });
         if (moved.count > 1) throw new Error("Attempt transition matched multiple rows.");
       }
-      return { outcome: "replay" as const, payment: existing, creditExcessNaira: 0 };
+      return replayOutcome(existing);
     }
 
     // ── 3. Post: invoice draw-down, document, ledger, attempt — one tx ──
@@ -207,7 +261,7 @@ export async function postCompletedFeePayment(input: {
     });
 
     if (reserved.count !== 1) {
-      throw new Error(
+      throw new InvoiceNotPostableError(
         "The invoice balance changed before this payment could be posted. It has been held for finance review.",
       );
     }
@@ -304,6 +358,91 @@ export async function postCompletedFeePayment(input: {
   });
 }
 
+/**
+ * Record a gateway charge that could not be posted — in its OWN transaction,
+ * after the posting transaction has rolled back.
+ *
+ * Nothing is drawn down and no journal is written: the money is real but its
+ * destination is a bursar's decision (settle what is owed, credit the rest,
+ * or refund it through the gateway). What this guarantees is that the charge
+ * is IN THE DATABASE, on the review queue, under its own reference and
+ * receipt number — and that the webhook can answer 200.
+ *
+ * Idempotent: the attempt moves PENDING → PAID under a guard and the payment
+ * reference is unique, so a re-delivered webhook (or the browser verify
+ * racing it) finds the held row and returns it.
+ */
+async function holdGatewayPaymentForReview(
+  input: PostInput & { attemptId: string },
+  reason: string,
+): Promise<FeePaymentPostResult> {
+  const binding: Binding = {
+    schoolId: input.schoolId,
+    invoiceId: input.invoiceId,
+    studentProfileId: input.studentProfileId,
+    amount: input.amount,
+    method: input.method,
+  };
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existing = await tx.feePayment.findUnique({ where: { reference: input.reference } });
+      if (existing) {
+        return bindingsMatch(existing, binding)
+          ? replayOutcome(existing)
+          : conflict(tx, input, "REFERENCE_BOUND_ELSEWHERE", input.attemptId, existing.id);
+      }
+      const moved = await tx.feePaymentAttempt.updateMany({
+        where: { id: input.attemptId, schoolId: input.schoolId, status: PaymentStatus.PENDING },
+        data: { status: PaymentStatus.PAID, providerData: input.providerData },
+      });
+      if (moved.count !== 1) {
+        // Settled or failed by another request between the two transactions.
+        return conflict(tx, input, "ATTEMPT_NOT_POSTABLE", input.attemptId);
+      }
+      const payment = await tx.feePayment.create({
+        data: {
+          schoolId: input.schoolId,
+          invoiceId: input.invoiceId,
+          studentProfileId: input.studentProfileId,
+          parentProfileId: input.parentProfileId || null,
+          amount: input.amount,
+          method: input.method,
+          status: FeePaymentStatus.PENDING_REVIEW,
+          reference: input.reference,
+          receiptNumber: await generateUniqueReceiptNumber(),
+          providerData: input.providerData,
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          schoolId: input.schoolId,
+          actorUserId: input.actorUserId || null,
+          action: "FEE_PAYMENT_HELD_FOR_REVIEW",
+          entityType: "FeePayment",
+          entityId: payment.id,
+          metadata: {
+            reference: input.reference,
+            amount: input.amount,
+            invoiceId: input.invoiceId,
+            method: input.method,
+            attemptId: input.attemptId,
+            reason,
+          },
+        },
+      });
+      return { outcome: "held" as const, payment, creditExcessNaira: 0 };
+    });
+  } catch (error) {
+    // Webhook and browser verify held the same charge at the same moment:
+    // the unique reference refused the second row. The first one is the hold.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const held = await prisma.feePayment.findUnique({ where: { reference: input.reference } });
+      if (held && bindingsMatch(held, binding)) return replayOutcome(held);
+    }
+    throw error;
+  }
+}
+
 type ConflictResult = Extract<FeePaymentPostResult, { outcome: "conflict" }>;
 
 /** Record the conflict in the audit trail and return it to the caller. */
@@ -369,33 +508,56 @@ export async function completeOfflineReviewPayment(input: {
       };
     }
 
-    const reserved = await tx.feeInvoice.updateMany({
-      where: {
-        id: payment.invoiceId,
-        schoolId: input.schoolId,
-        balanceDue: { gte: payment.amount },
-        status: {
-          in: [FeeInvoiceStatus.UNPAID, FeeInvoiceStatus.PARTIAL, FeeInvoiceStatus.OVERDUE],
-        },
-      },
-      data: {
-        amountPaid: { increment: payment.amount },
-        balanceDue: { decrement: payment.amount },
-      },
-    });
-    if (reserved.count !== 1) {
-      throw new Error(
-        "The invoice balance changed before this queued payment could be settled. It stays queued for review.",
-      );
+    // A held GATEWAY charge is money the school already has, and it is on
+    // this queue precisely because the invoice could not absorb all of it.
+    // So it settles what the invoice still owes and the rest becomes a credit
+    // balance (liability 2000) — never a second refusal. Offline cash keeps
+    // the strict rule: it must fit the balance or it stays queued.
+    const openStatuses: FeeInvoiceStatus[] = [
+      FeeInvoiceStatus.UNPAID,
+      FeeInvoiceStatus.PARTIAL,
+      FeeInvoiceStatus.OVERDUE,
+    ];
+    let applied = payment.amount;
+    if (payment.method === FeePaymentMethod.PAYSTACK) {
+      const current = await tx.feeInvoice.findFirst({
+        where: { id: payment.invoiceId, schoolId: input.schoolId },
+        select: { balanceDue: true, status: true },
+      });
+      if (!current) throw new Error("The invoice behind this queued payment could not be found.");
+      applied = openStatuses.includes(current.status)
+        ? Math.min(payment.amount, Math.max(current.balanceDue, 0))
+        : 0;
     }
-    const invoice = await tx.feeInvoice.findUniqueOrThrow({ where: { id: payment.invoiceId } });
-    const invoiceStatus = computeInvoiceStatus(
-      invoice.totalAmount,
-      invoice.amountPaid,
-      invoice.dueDate,
-      (invoice.amountDiscounted ?? 0) + (invoice.amountCredited ?? 0),
-    );
-    await tx.feeInvoice.update({ where: { id: invoice.id }, data: { status: invoiceStatus } });
+    const creditExcess = payment.amount - applied;
+
+    if (applied > 0) {
+      const reserved = await tx.feeInvoice.updateMany({
+        where: {
+          id: payment.invoiceId,
+          schoolId: input.schoolId,
+          balanceDue: { gte: applied },
+          status: { in: openStatuses },
+        },
+        data: {
+          amountPaid: { increment: applied },
+          balanceDue: { decrement: applied },
+        },
+      });
+      if (reserved.count !== 1) {
+        throw new Error(
+          "The invoice balance changed before this queued payment could be settled. It stays queued for review.",
+        );
+      }
+      const invoice = await tx.feeInvoice.findUniqueOrThrow({ where: { id: payment.invoiceId } });
+      const invoiceStatus = computeInvoiceStatus(
+        invoice.totalAmount,
+        invoice.amountPaid,
+        invoice.dueDate,
+        (invoice.amountDiscounted ?? 0) + (invoice.amountCredited ?? 0),
+      );
+      await tx.feeInvoice.update({ where: { id: invoice.id }, data: { status: invoiceStatus } });
+    }
 
     const settled = await tx.feePayment.updateMany({
       where: { id: payment.id, status: FeePaymentStatus.PENDING_REVIEW },
@@ -415,8 +577,22 @@ export async function completeOfflineReviewPayment(input: {
       studentProfileId: payment.studentProfileId,
       actorUserId: input.actorUserId,
       paidAt: new Date(),
-      creditNaira: 0,
+      creditNaira: creditExcess,
     });
+
+    if (creditExcess > 0) {
+      await tx.feeCredit.create({
+        data: {
+          schoolId: input.schoolId,
+          studentProfileId: payment.studentProfileId,
+          parentProfileId: payment.parentProfileId || null,
+          amountNaira: creditExcess,
+          amountRemainingNaira: creditExcess,
+          sourcePaymentId: payment.id,
+          createdByUserId: input.actorUserId,
+        },
+      });
+    }
 
     await tx.auditLog.create({
       data: {
@@ -428,6 +604,8 @@ export async function completeOfflineReviewPayment(input: {
         metadata: {
           reference: payment.reference,
           amount: payment.amount,
+          appliedNaira: applied,
+          creditExcessNaira: creditExcess,
           note: input.note ?? null,
         },
       },
@@ -435,7 +613,7 @@ export async function completeOfflineReviewPayment(input: {
     return {
       outcome: "posted" as const,
       payment: { ...payment, status: FeePaymentStatus.COMPLETED },
-      creditExcessNaira: 0,
+      creditExcessNaira: creditExcess,
     };
   });
 }
@@ -464,6 +642,17 @@ export async function rejectOfflineReviewPayment(input: {
       return {
         outcome: "conflict" as const,
         detail: "This queued payment was already decided and cannot be rejected.",
+      };
+    }
+    if (payment.method === FeePaymentMethod.PAYSTACK) {
+      // The gateway has already taken this money. Marking it FAILED would
+      // erase the only record that the school holds it. Complete it (the
+      // part the invoice does not owe becomes a credit) and, if the family
+      // should get it back, refund it from the refunds screen.
+      return {
+        outcome: "conflict" as const,
+        detail:
+          "This payment was charged by the gateway, so it cannot be rejected. Complete it — anything the invoice does not owe is held as a credit — and raise a refund if the money should go back.",
       };
     }
     const moved = await tx.feePayment.updateMany({
@@ -506,8 +695,12 @@ export async function rejectOfflineReviewPayment(input: {
 export async function postPaymentReversal(input: {
   reference: string;
   kind: "REFUND" | "CHARGEBACK";
-  /** Whole naira reversed, as reported by the provider (kobo / 100). */
-  amountNaira: number;
+  /**
+   * Exact kobo reversed, as the provider reported it — NOT floored to naira.
+   * A sub-₦1 reversal is a real reversal; flooring it to 0 used to throw and
+   * loop the webhook for ever.
+   */
+  amountKobo: number;
   /**
    * The provider's own event/record id (Rule 4 idempotency key). Unique on
    * FeeRefund, so a retried webhook — including a PARTIAL reversal, which
@@ -520,8 +713,8 @@ export async function postPaymentReversal(input: {
   outcome: "reversed" | "replay" | "conflict" | "unknown-reference";
   detail?: string;
 }> {
-  if (!Number.isInteger(input.amountNaira) || input.amountNaira <= 0) {
-    throw new Error("Reversal amount must be a positive whole-naira integer.");
+  if (!Number.isSafeInteger(input.amountKobo) || input.amountKobo <= 0) {
+    throw new Error("Reversal amount must be a positive integer number of kobo.");
   }
   try {
     return await prisma.$transaction(async (tx) => {
@@ -545,8 +738,35 @@ export async function postPaymentReversal(input: {
         });
         if (seen) return { outcome: "replay" as const };
       }
-      const reversed = Math.min(input.amountNaira, payment.amount);
-      const full = reversed >= payment.amount;
+
+      // Cap the CUMULATIVE reversal at the payment. Each partial refund
+      // arrives under its own event id, so the per-event dedup above cannot
+      // stop three ₦40,000 refunds against one ₦100,000 payment — and a
+      // single `Math.min(this, payment.amount)` capped each one alone. The
+      // row lock serialises concurrent deliveries so two of them cannot both
+      // read the same "already reversed" total.
+      await tx.$queryRaw`SELECT "id" FROM "FeePayment" WHERE "id" = ${payment.id} FOR UPDATE`;
+      const prior = await tx.feeRefund.findMany({
+        where: { paymentId: payment.id, status: FeeRefundStatus.APPROVED },
+        select: { amountNaira: true, koboRemainder: true },
+      });
+      const paymentKobo = payment.amount * KOBO_PER_NAIRA;
+      const alreadyKobo = (prior ?? []).reduce(
+        (sum, row) => sum + row.amountNaira * KOBO_PER_NAIRA + (row.koboRemainder ?? 0),
+        0,
+      );
+      const remainingKobo = paymentKobo - alreadyKobo;
+      if (remainingKobo <= 0) {
+        return {
+          outcome: "conflict" as const,
+          detail:
+            "Refunds already recorded against this payment add up to its full amount. This reversal was NOT posted; finance must reconcile it with the gateway.",
+        };
+      }
+      const reversedKobo = Math.min(input.amountKobo, remainingKobo);
+      const reversed = Math.floor(reversedKobo / KOBO_PER_NAIRA);
+      const koboRemainder = reversedKobo % KOBO_PER_NAIRA;
+      const full = alreadyKobo + reversedKobo >= paymentKobo;
 
       const refund = await tx.feeRefund.create({
         data: {
@@ -555,6 +775,7 @@ export async function postPaymentReversal(input: {
           invoiceId: payment.invoiceId,
           studentProfileId: payment.studentProfileId,
           amountNaira: reversed,
+          koboRemainder,
           reason:
             input.kind === "CHARGEBACK"
               ? `Provider chargeback against ${payment.reference}.`
@@ -588,6 +809,7 @@ export async function postPaymentReversal(input: {
         paymentReference: payment.reference,
         receiptNumber: payment.receiptNumber,
         amountNaira: reversed,
+        koboRemainder,
         method: payment.method,
         studentProfileId: payment.studentProfileId,
         actorUserId: null,
@@ -603,6 +825,10 @@ export async function postPaymentReversal(input: {
           metadata: {
             reference: payment.reference,
             reversedNaira: reversed,
+            reversedKobo,
+            // Set when the provider reported more than was left to reverse.
+            requestedKobo: input.amountKobo,
+            capped: reversedKobo < input.amountKobo,
             full,
             refundId: refund.id,
             kind: input.kind,
@@ -624,4 +850,74 @@ export async function postPaymentReversal(input: {
     }
     throw error;
   }
+}
+
+/**
+ * ── Payment intents already in flight on an invoice ────────────────────────
+ *
+ * The parent intent route capped a new checkout at the invoice's balance but
+ * ignored checkouts already open against it. Two tabs (or two guardians)
+ * could each start a full-balance checkout, both be charged, and the second
+ * charge then had nowhere to post. A new intent is now limited to what the
+ * invoice owes MINUS what is already in flight.
+ *
+ * "In flight" expires, so an abandoned checkout cannot lock a family out:
+ *
+ *   • a PAYSTACK attempt blocks for 15 minutes — long enough for a card or a
+ *     pay-with-transfer checkout to finish, short enough that a parent who
+ *     closed the window can simply try again after a break;
+ *   • a BANK_TRANSFER attempt (the parent says they have paid; the bursar has
+ *     not reviewed it yet) blocks for 3 days, after which the parent may pay
+ *     another way rather than wait on the bursary for ever.
+ *
+ * If an expired attempt does complete late, the charge is not lost: it is
+ * held for review (see holdGatewayPaymentForReview) or stays on the
+ * transfer queue.
+ */
+export const PAYSTACK_INTENT_HOLD_MS = 15 * 60 * 1000;
+export const BANK_TRANSFER_INTENT_HOLD_MS = 3 * 24 * 60 * 60 * 1000;
+
+export type InFlightIntents = {
+  /** Whole naira of unexpired PENDING attempts on the invoice. */
+  totalNaira: number;
+  /** When the earliest of them stops counting — the "try again after" time. */
+  freesAt: Date | null;
+};
+
+export async function inFlightPaymentIntents(
+  client: Pick<Prisma.TransactionClient, "feePaymentAttempt">,
+  input: {
+    schoolId: string;
+    invoiceId: string;
+    /** The caller's own attempt (same idempotency key) never blocks itself. */
+    excludeReference?: string | null;
+    now?: Date;
+  },
+): Promise<InFlightIntents> {
+  const now = input.now ?? new Date();
+  const pending = await client.feePaymentAttempt.findMany({
+    where: {
+      schoolId: input.schoolId,
+      invoiceId: input.invoiceId,
+      status: PaymentStatus.PENDING,
+      // The longest hold bounds the read; the per-provider window is applied below.
+      updatedAt: { gt: new Date(now.getTime() - BANK_TRANSFER_INTENT_HOLD_MS) },
+    },
+    select: { amount: true, provider: true, reference: true, updatedAt: true },
+  });
+
+  let totalNaira = 0;
+  let freesAt: Date | null = null;
+  for (const attempt of pending ?? []) {
+    if (input.excludeReference && attempt.reference === input.excludeReference) continue;
+    const holdMs =
+      attempt.provider === PaymentProvider.BANK_TRANSFER
+        ? BANK_TRANSFER_INTENT_HOLD_MS
+        : PAYSTACK_INTENT_HOLD_MS;
+    const expires = new Date(attempt.updatedAt.getTime() + holdMs);
+    if (expires <= now) continue;
+    totalNaira += attempt.amount;
+    if (!freesAt || expires < freesAt) freesAt = expires;
+  }
+  return { totalNaira, freesAt };
 }

@@ -17,6 +17,9 @@ export const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 /** Hard cap on cached response rows. Prunes oldest-first past this. */
 export const CACHE_MAX_ENTRIES = 300;
 
+/** Every cache key starts with this, followed by the owning user's id. */
+export const CACHE_OWNER_PREFIX = "u:";
+
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 function getDb() {
@@ -38,6 +41,15 @@ function getDb() {
           createdAt INTEGER NOT NULL
         );
       `);
+      // The queue is per user (see lib/offline/cache.ts). Older installs have
+      // the table without the column.
+      const queueColumns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(queue)");
+      if (!queueColumns.some((column) => column.name === "owner")) {
+        await db.execAsync("ALTER TABLE queue ADD COLUMN owner TEXT");
+      }
+      // Cache rows written before entries were namespaced by user belong to
+      // nobody in particular; they cannot be served to anyone safely.
+      await db.runAsync("DELETE FROM cache WHERE url NOT LIKE ?", `${CACHE_OWNER_PREFIX}%`);
       return db;
     })();
   }
@@ -95,23 +107,40 @@ export async function getCache<T = unknown>(
   return JSON.parse(row.body) as T;
 }
 
-export async function addQueue(method: string, path: string, body: unknown): Promise<void> {
+export async function addQueue(
+  method: string,
+  path: string,
+  body: unknown,
+  owner: string,
+): Promise<void> {
   const db = await getDb();
   await db.runAsync(
-    "INSERT INTO queue (method, path, body, createdAt) VALUES (?, ?, ?, ?)",
+    "INSERT INTO queue (method, path, body, createdAt, owner) VALUES (?, ?, ?, ?, ?)",
     method,
     path,
     body == null ? null : JSON.stringify(body),
     Date.now(),
+    owner,
   );
 }
 
-export async function getQueue(): Promise<
-  { id: number; method: string; path: string; body: string | null }[]
-> {
+/**
+ * Pending writes for ONE user. A write queued under one login is never
+ * returned to — and so never replayed under — another.
+ *
+ * Rows from before the queue had an owner are adopted by the user signed in
+ * when the upgraded app first flushes: that build never cleared the queue on
+ * sign-out, so they cannot be attributed, and the server still authorises
+ * every replayed request against the session that sends it.
+ */
+export async function getQueue(
+  owner: string,
+): Promise<{ id: number; method: string; path: string; body: string | null }[]> {
   const db = await getDb();
+  await db.runAsync("UPDATE queue SET owner = ? WHERE owner IS NULL", owner);
   return db.getAllAsync<{ id: number; method: string; path: string; body: string | null }>(
-    "SELECT * FROM queue ORDER BY createdAt ASC",
+    "SELECT id, method, path, body FROM queue WHERE owner = ? ORDER BY createdAt ASC",
+    owner,
   );
 }
 
@@ -120,10 +149,26 @@ export async function removeQueue(id: number): Promise<void> {
   await db.runAsync("DELETE FROM queue WHERE id = ?", id);
 }
 
-export async function queueCount(): Promise<number> {
+export async function queueCount(owner: string | null): Promise<number> {
+  if (!owner) return 0;
   const db = await getDb();
-  const row = await db.getFirstAsync<{ c: number }>("SELECT COUNT(*) AS c FROM queue");
+  const row = await db.getFirstAsync<{ c: number }>(
+    "SELECT COUNT(*) AS c FROM queue WHERE owner = ?",
+    owner,
+  );
   return row?.c ?? 0;
+}
+
+/**
+ * Wipe what this device holds for the session that just ended: every cached
+ * response and every pending write. Called on sign-out and on a 401.
+ */
+export async function clearSessionData(): Promise<void> {
+  const db = await getDb();
+  await db.execAsync(`
+    DELETE FROM cache;
+    DELETE FROM queue;
+  `);
 }
 
 /**

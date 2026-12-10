@@ -59,7 +59,7 @@ export default function Departments() {
     >
       <div className="mx-auto max-w-7xl px-6">
         <div className="max-w-3xl mb-12 md:mb-16">
-          <span className="font-body text-[10px] font-bold tracking-[0.25em] uppercase text-[var(--accent-primary)] mb-3 block">
+          <span className="font-body text-[11px] font-bold tracking-[0.25em] uppercase text-[var(--accent-primary)] mb-3 block">
             DEPARTMENTS &amp; PROGRAMMES
           </span>
           <h2 className="font-display text-[32px] md:text-[48px] lg:text-[56px] leading-[0.9] tracking-[2px] md:tracking-[4px] text-[var(--text-primary)] mb-4">

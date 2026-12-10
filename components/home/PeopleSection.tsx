@@ -29,7 +29,7 @@ export default function PeopleSection() {
     <section className="home-below-fold mx-auto max-w-[1320px] px-5 pb-16 sm:px-8 sm:pb-24 lg:px-12">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
             Care is part of the curriculum
           </p>
           <h2

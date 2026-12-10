@@ -218,7 +218,7 @@ export default function StudentResultsPage() {
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
                   <div className="flex flex-wrap items-center gap-4">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                         {data.cumulative.isYearFigure ? "Session cumulative" : "Running average"}
                       </p>
                       <p className="font-display text-3xl text-[var(--text-primary)]">
@@ -250,7 +250,7 @@ export default function StudentResultsPage() {
                         <p className="font-display text-xl text-[var(--text-primary)]">
                           {term.termLabel}
                         </p>
-                        <p className="text-[10px] text-[var(--text-muted)]">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                           {term.className} · {term.subjectCount} subjects
                           {term.releasedAt
                             ? ` · released ${new Date(term.releasedAt).toLocaleDateString()}`
@@ -259,7 +259,7 @@ export default function StudentResultsPage() {
                       </div>
                       <div className="text-right">
                         <p className="font-display text-2xl text-brand-green">{term.average}%</p>
-                        <p className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <p className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           {term.grade}
                           {term.position ? ` · ${term.position}` : ""}
                         </p>
@@ -284,7 +284,7 @@ export default function StudentResultsPage() {
                         <div className="overflow-x-auto">
                           <table className="w-full text-xs">
                             <thead>
-                              <tr className="border-b border-[var(--border-subtle)] text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
+                              <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                                 <th className="px-2 py-2 text-left">Subject</th>
                                 <th className="px-2 py-2 text-center">CA1</th>
                                 <th className="px-2 py-2 text-center">CA2</th>
@@ -308,7 +308,7 @@ export default function StudentResultsPage() {
                                       {subject.subjectName}
                                     </span>
                                     {subject.comment ? (
-                                      <span className="block text-[9px] text-[var(--text-muted)]">
+                                      <span className="block text-[11px] text-[var(--text-muted)]">
                                         {subject.comment}
                                       </span>
                                     ) : null}
@@ -346,7 +346,7 @@ export default function StudentResultsPage() {
 
                         {term.classTeacherRemark ? (
                           <div className="rounded-xl bg-[var(--surface-disabled)] p-3">
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                            <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                               Class teacher&apos;s remark
                             </p>
                             <p className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -356,14 +356,14 @@ export default function StudentResultsPage() {
                         ) : null}
 
                         {term.nextResumption ? (
-                          <p className="text-[10px] text-[var(--text-muted)]">
+                          <p className="text-[11px] text-[var(--text-muted)]">
                             Next term begins: {term.nextResumption}
                           </p>
                         ) : null}
 
                         <Link
                           href="/student/report-cards"
-                          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-green hover:underline"
+                          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-green hover:underline"
                         >
                           <FileText size={11} /> View printable report card
                         </Link>
@@ -383,7 +383,7 @@ export default function StudentResultsPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-disabled)] px-3 py-2">
-      <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
         {label}
       </p>
       <p className="mt-0.5 font-display text-lg text-[var(--text-primary)]">{value}</p>

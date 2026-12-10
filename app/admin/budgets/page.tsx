@@ -145,7 +145,7 @@ export default function AdminBudgetsPage() {
                       </div>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                      className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-widest ${
                         b.overBudget
                           ? "bg-red-500/15 text-red-600"
                           : "bg-famex-lime/15 text-brand-green"

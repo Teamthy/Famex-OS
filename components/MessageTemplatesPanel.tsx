@@ -186,7 +186,7 @@ export default function MessageTemplatesPanel() {
               type="button"
               disabled={seeding}
               onClick={() => void seedDefaults()}
-              className="rounded-full bg-brand-orange px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
+              className="rounded-full bg-brand-orange px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
             >
               {seeding ? "Creating…" : `Add ${missingDefaults} starter template(s)`}
             </button>
@@ -194,7 +194,7 @@ export default function MessageTemplatesPanel() {
           <button
             type="button"
             onClick={startNew}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
           >
             <Plus size={12} /> New template
           </button>
@@ -226,7 +226,7 @@ export default function MessageTemplatesPanel() {
                     {template.subject}
                   </span>
                 </button>
-                <div className="mt-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
+                <div className="mt-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-widest">
                   <span
                     className={template.isActive ? "text-brand-green" : "text-[var(--text-muted)]"}
                   >
@@ -252,6 +252,7 @@ export default function MessageTemplatesPanel() {
           <div className="rounded-2xl bg-[var(--surface-disabled)] p-4">
             <div className="grid gap-2 md:grid-cols-3">
               <input
+                aria-label="key e.g. fee_reminder"
                 className={inputClass}
                 placeholder="key e.g. fee_reminder"
                 value={key}
@@ -259,6 +260,7 @@ export default function MessageTemplatesPanel() {
                 onChange={(e) => setKey(e.target.value)}
               />
               <select
+                aria-label="Message kind"
                 className={inputClass}
                 value={kind}
                 disabled={Boolean(editingExisting)}
@@ -271,6 +273,7 @@ export default function MessageTemplatesPanel() {
                 ))}
               </select>
               <select
+                aria-label="Channel"
                 className={inputClass}
                 value={channel}
                 disabled={Boolean(editingExisting)}
@@ -284,12 +287,14 @@ export default function MessageTemplatesPanel() {
               </select>
             </div>
             <input
+              aria-label="Subject"
               className={`${inputClass} mt-2`}
               placeholder="Subject"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
             />
             <textarea
+              aria-label="Message body"
               className={`${inputClass} mt-2 min-h-36`}
               placeholder={
                 "Message body — e.g. Dear {{parentName}}, {{studentName}} has a balance of {{balance}}…"
@@ -315,7 +320,7 @@ export default function MessageTemplatesPanel() {
         </div>
       )}
 
-      <h3 className="mt-7 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+      <h3 className="mt-7 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-brand-green">
         <ShieldCheck size={14} /> Communication consent coverage
       </h3>
       <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -327,7 +332,7 @@ export default function MessageTemplatesPanel() {
           {coverage.map((row) => (
             <span
               key={`${row.channel}-${row.kind}-${row.optedIn}`}
-              className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest ${
+              className={`rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest ${
                 row.optedIn ? "bg-famex-lime/10 text-brand-green" : "bg-red-500/10 text-red-500"
               }`}
             >

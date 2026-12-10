@@ -54,8 +54,9 @@ export async function POST(request: NextRequest) {
       const reversed = await postPaymentReversal({
         reference: payload.data.reference,
         kind: payload.event === "chargeback.success" ? "CHARGEBACK" : "REFUND",
-        // Fee documents store whole naira; Paystack reports kobo.
-        amountNaira: Math.floor(reversedKobo / 100),
+        // Exact kobo, as reported. Flooring to naira here turned a sub-₦1
+        // reversal into 0, which the service refused — a 500 on every retry.
+        amountKobo: reversedKobo,
         // Rule 4: the provider's own record id makes retried deliveries
         // (including partial reversals) post exactly once.
         providerEventId: payload.data.id != null ? `${payload.event}:${payload.data.id}` : null,
@@ -107,6 +108,16 @@ export async function POST(request: NextRequest) {
         reference: feeAttempt.reference,
         providerData: toPrismaJson(payload),
       });
+      if (result.outcome === "held") {
+        // The charge is real but the invoice could not absorb it (balance
+        // moved, invoice closed). It is committed as a PENDING_REVIEW payment
+        // on the bursar's queue; ack so Paystack stops retrying.
+        logger.error("Paystack charge held for finance review", {
+          reference,
+          paymentId: result.payment.id,
+          amount: result.payment.amount,
+        });
+      }
       if (result.outcome === "conflict") {
         // B-04: the reference or attempt is bound to a different document.
         // The service refused to post and audited REFERENCE_CONFLICT; we

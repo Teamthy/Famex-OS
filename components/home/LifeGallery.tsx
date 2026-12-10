@@ -41,7 +41,7 @@ export default function LifeGallery() {
     >
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
             Beyond the classroom
           </p>
           <h2
@@ -75,7 +75,7 @@ export default function LifeGallery() {
               className={`${tile.height} w-full object-cover transition duration-700 group-hover:scale-[1.04]`}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-            <figcaption className="absolute bottom-3 left-3 rounded-full bg-white px-3.5 py-2 text-[10px] font-bold uppercase tracking-wide text-[var(--home-dark)]">
+            <figcaption className="absolute bottom-3 left-3 rounded-full bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-wide text-[var(--home-dark)]">
               {tile.caption}
             </figcaption>
           </figure>

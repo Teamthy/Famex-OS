@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { PEOPLE_ADMIN_ROLES, hashValue, oneTimeSecret } from "@/lib/people";
+import { PEOPLE_ADMIN_ROLES, ROLE_GRANT_REFUSED, hashValue, oneTimeSecret } from "@/lib/people";
+import { canGrantRole } from "@/lib/roles";
 import { getClientIp } from "@/lib/requests";
 import { requireModule } from "@/lib/module-guard";
 import { sendStaffInviteEmail } from "@/lib/email";
@@ -91,6 +92,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       { error: "This invitation was revoked. Send a new invitation instead." },
       { status: 409 },
     );
+  }
+
+  // Reissuing returns a fresh activation token to the caller. For an
+  // invitation to a role the caller could not have granted, that token is the
+  // account: a coordinator could "resend" a pending Administrator invitation
+  // and activate it themselves. Same rule as creating the invitation.
+  if (!canGrantRole(user.role, invite.role)) {
+    return NextResponse.json(ROLE_GRANT_REFUSED, { status: 403 });
   }
 
   // A new token invalidates the old one: tokenHash is overwritten, so the

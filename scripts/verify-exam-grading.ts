@@ -252,6 +252,11 @@ async function main() {
   /* ----------------------------------------------------------------
      Cleanup
      ---------------------------------------------------------------- */
+  // Exam history is protected from cascade deletes (attempts Restrict the
+  // student, exams Restrict the class), so remove the scratch exam rows
+  // explicitly before the school.
+  await prisma.examAttempt.deleteMany({ where: { exam: { schoolId: school.id } } });
+  await prisma.exam.deleteMany({ where: { schoolId: school.id } });
   await prisma.school.delete({ where: { id: school.id } });
   console.log("\nScratch data removed.");
 

@@ -119,7 +119,7 @@ export default function ExamPracticePage() {
         <section className="pt-24 pb-10 bg-brand-navy px-6 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 bg-gradient-to-l from-brand-orange to-transparent" />
           <div className="mx-auto max-w-7xl relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[10px] font-bold uppercase tracking-widest mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-brand-orange text-[11px] font-bold uppercase tracking-widest mb-3">
               <Award size={11} /> Exam Practice
             </span>
             <h1 className="font-display text-4xl md:text-5xl tracking-widest text-white mb-2">
@@ -325,7 +325,7 @@ export default function ExamPracticePage() {
                           <div className="font-display text-3xl text-brand-orange">
                             {summary.testsTaken}
                           </div>
-                          <div className="text-[10px] uppercase tracking-widest text-white/85">
+                          <div className="text-[11px] uppercase tracking-widest text-white/85">
                             Tests taken
                           </div>
                         </div>
@@ -333,7 +333,7 @@ export default function ExamPracticePage() {
                           <div className="font-display text-3xl text-brand-green">
                             {summary.averagePercent === null ? "—" : `${summary.averagePercent}%`}
                           </div>
-                          <div className="text-[10px] uppercase tracking-widest text-white/85">
+                          <div className="text-[11px] uppercase tracking-widest text-white/85">
                             Avg score
                           </div>
                         </div>
@@ -341,7 +341,7 @@ export default function ExamPracticePage() {
                           <div className="font-display text-3xl text-white">
                             {summary.questionsAnswered}
                           </div>
-                          <div className="text-[10px] uppercase tracking-widest text-white/85">
+                          <div className="text-[11px] uppercase tracking-widest text-white/85">
                             Qs answered
                           </div>
                         </div>
@@ -349,7 +349,7 @@ export default function ExamPracticePage() {
                           <div className="font-display text-3xl text-brand-green">
                             {summary.bestPercent === null ? "—" : `${summary.bestPercent}%`}
                           </div>
-                          <div className="text-[10px] uppercase tracking-widest text-white/85">
+                          <div className="text-[11px] uppercase tracking-widest text-white/85">
                             Best score
                           </div>
                         </div>

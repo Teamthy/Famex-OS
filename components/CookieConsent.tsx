@@ -49,7 +49,7 @@ export default function CookieConsent() {
               {["Essential", "Analytics", "Preferences"].map((label) => (
                 <span
                   key={label}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${label === "Essential" ? "bg-famex-lime/15 text-brand-green" : "bg-white/5 text-white/85"}`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${label === "Essential" ? "bg-famex-lime/15 text-brand-green" : "bg-white/5 text-white/85"}`}
                 >
                   {label === "Essential" ? (
                     <Check size={8} strokeWidth={3} />

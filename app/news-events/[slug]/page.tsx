@@ -28,7 +28,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
           >
             <ArrowLeft size={14} /> Back to news
           </Link>
-          <p className="mt-6 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+          <p className="mt-6 text-[11px] font-bold uppercase tracking-widest text-brand-green">
             {post.category}
           </p>
           <h1 className="mt-2 font-display text-4xl tracking-widest text-[var(--text-primary)] md:text-5xl">

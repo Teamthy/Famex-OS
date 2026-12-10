@@ -100,7 +100,7 @@ export default function AdminCbtImportPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <FileUp size={11} /> CBT bank
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -168,6 +168,7 @@ export default function AdminCbtImportPage() {
                     Or paste CSV text
                   </span>
                   <textarea
+                    aria-label="subjectSlug,subjectName,classLevel,"
                     value={csv}
                     onChange={(e) => {
                       setCsv(e.target.value);
@@ -256,7 +257,7 @@ function StatPill({
         : "text-[var(--text-muted)]";
   return (
     <div className="rounded-xl bg-white/60 p-3">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+      <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
         {label}
       </div>
       <div className={`font-display text-2xl ${color}`}>{value}</div>

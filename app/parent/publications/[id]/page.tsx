@@ -64,7 +64,7 @@ export default function ParentPublicationDetailPage() {
               </p>
             ) : (
               <>
-                <p className="mt-8 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                <p className="mt-8 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                   {publication.category}
                 </p>
                 <h1 className="mt-3 font-display text-3xl text-[var(--text-primary)] md:text-5xl">

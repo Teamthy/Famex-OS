@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { promotionVerdict } from "@/lib/results-engine";
 import { stageForLevel } from "@/lib/stages";
 import { isTerminalLevel, nextLevelFor } from "@/lib/academic-session";
-import { rolloverSubjectsForClassChange } from "@/lib/enrolment";
+import { rolloverSubjectsForClassChanges } from "@/lib/enrolment";
 
 /**
  * End-of-session promotion.
@@ -365,21 +365,26 @@ async function assertPromotionCapacity(params: {
   const finiteClasses = targetClasses.filter((classroom) => classroom.capacity != null);
   if (!finiteClasses.length) return;
 
-  const sourceIds = (activeProfiles ?? [])
-    .filter((profile) => params.decisions.some((d) => d.studentProfileId === profile.id))
-    .map((profile) => profile.currentClassId);
+  // Indexed once: these two lookups used to be a `.find`/`.some` per decision
+  // per profile, which is nine million comparisons for a 3,000-student school.
+  const profileById = new Map((activeProfiles ?? []).map((profile) => [profile.id, profile]));
+  const sourceIds = params.decisions
+    .map((decision) => profileById.get(decision.studentProfileId)?.currentClassId)
+    .filter((id): id is string => Boolean(id));
   const lockIds = [...new Set([...targetIds, ...sourceIds])].sort();
-  for (const classId of lockIds) {
-    await params.tx
-      .$queryRaw`SELECT id FROM "SchoolClass" WHERE id = ${classId} AND "schoolId" = ${params.schoolId} FOR UPDATE`;
-  }
+  // One statement, in id order, so two concurrent runs cannot deadlock.
+  await params.tx.$queryRaw`
+    SELECT id FROM "SchoolClass"
+    WHERE id IN (${Prisma.join(lockIds)}) AND "schoolId" = ${params.schoolId}
+    ORDER BY id
+    FOR UPDATE`;
 
   const occupancy = new Map<string, number>();
   for (const profile of activeProfiles ?? []) {
     occupancy.set(profile.currentClassId, (occupancy.get(profile.currentClassId) ?? 0) + 1);
   }
   for (const decision of params.decisions) {
-    const profile = (activeProfiles ?? []).find((row) => row.id === decision.studentProfileId);
+    const profile = profileById.get(decision.studentProfileId);
     if (!profile) continue;
     occupancy.set(profile.currentClassId, (occupancy.get(profile.currentClassId) ?? 0) - 1);
     if (
@@ -403,11 +408,59 @@ async function assertPromotionCapacity(params: {
 }
 
 /**
+ * How long the roll-over transaction may run, and how long it may wait for a
+ * connection. Prisma's defaults are 5 s and 2 s — the reason a whole-school
+ * promotion could never commit. The work below is set-based and takes a few
+ * seconds for 3,000 students (measured: see scripts/verify-promotion-scale.ts);
+ * the ceiling is generous because a slow disk must not turn the year-end
+ * roll-over into a half-hour of retries, and it stays under the 60-second
+ * idempotency lease the route holds (lib/idempotency.ts), past which the
+ * commit would be refused anyway.
+ */
+export const PROMOTION_TX_OPTIONS = { maxWait: 15_000, timeout: 55_000 } as const;
+
+/** Largest id list sent in one statement (Postgres caps bind parameters at 65,535). */
+const ID_BATCH = 5_000;
+
+function batches<T>(items: T[], size = ID_BATCH): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+const LEAVER_LIFECYCLE: Partial<
+  Record<EnrolmentOutcome, import("@prisma/client").StudentLifecycleStatus>
+> = {
+  GRADUATED: "GRADUATED",
+  WITHDRAWN: "WITHDRAWN",
+  TRANSFERRED: "TRANSFERRED",
+};
+
+/**
  * Apply the reviewed decisions.
  *
  * Everything happens inside one transaction: closing the old enrolments,
  * opening new ones, moving each student's cached currentClassId, and
  * deactivating leavers. Either the whole school rolls over or none of it does.
+ *
+ * ── Set-based, on purpose ──────────────────────────────────────────────────
+ * This used to loop over the decisions doing about eight queries per student
+ * inside an interactive transaction with Prisma's default 5-second timeout.
+ * Sixty students fitted; a school did not — the transaction was killed
+ * part-way ("Transaction already closed") and rolled back, every time. Each
+ * step is now one statement per group (per outcome, per destination class),
+ * so the number of round trips depends on how many classes there are, not on
+ * how many students.
+ *
+ * ── What "already run" means ───────────────────────────────────────────────
+ * It is NOT "the target session has enrolments". Creating next year's session
+ * with "enrol all active students" ticked gave every student a target-session
+ * row before anyone was promoted, and the old guard then refused the
+ * roll-over for ever. A promotion has run for a student when their enrolment
+ * in the session being closed is no longer IN_PROGRESS, or a decided
+ * PromotionRecord exists for it. A target-session row that is still
+ * IN_PROGRESS is a placeholder: it is adopted (moved to the decided class), or
+ * removed for a student who is leaving.
  */
 export async function commitPromotion(params: {
   schoolId: string;
@@ -433,12 +486,22 @@ export async function commitPromotion(params: {
 
   // Validate up front, outside the transaction, so a bad payload fails fast
   // and cheaply rather than rolling back a large write.
+  const seen = new Set<string>();
   for (const d of decisions) {
     const needsClass =
       d.outcome === EnrolmentOutcome.PROMOTED || d.outcome === EnrolmentOutcome.REPEATED;
     if (needsClass && !d.targetClassId) {
       throw new Error(`A destination class is required for ${d.outcome.toLowerCase()} students.`);
     }
+    if (d.outcome === EnrolmentOutcome.IN_PROGRESS) {
+      // Not a decision. It used to fall through to the leaver branch and
+      // archive the student.
+      throw new Error("Every student needs an outcome before the session can be closed.");
+    }
+    if (seen.has(d.studentProfileId)) {
+      throw new Error("A student may have only one lifecycle decision per run.");
+    }
+    seen.add(d.studentProfileId);
   }
 
   const result: CommitResult = {
@@ -451,40 +514,70 @@ export async function commitPromotion(params: {
     warnings: [],
   };
 
+  const studentIds = decisions.map((d) => d.studentProfileId);
+  const movers = decisions.filter(
+    (d) => d.outcome === EnrolmentOutcome.PROMOTED || d.outcome === EnrolmentOutcome.REPEATED,
+  );
+  const leavers = decisions.filter(
+    (d) => d.outcome !== EnrolmentOutcome.PROMOTED && d.outcome !== EnrolmentOutcome.REPEATED,
+  );
+
   await prisma.$transaction(async (tx) => {
-    // Guard against a double-run: if the target session already has enrolments
-    // for these students, this promotion has been committed once already.
-    const existing = await tx.studentEnrolment.count({
-      where: {
-        schoolId,
-        sessionId: toSessionId,
-        studentProfileId: { in: decisions.map((d) => d.studentProfileId) },
-      },
-    });
-    if (existing > 0) {
+    // ── 1. Read the cohort once ──────────────────────────────────────────────
+    const outgoingRows: Array<{ studentProfileId: string; classId: string; outcome: string }> = [];
+    const profileRows: Array<{ id: string; currentClassId: string; userId: string | null }> = [];
+    const placeholderRows: Array<{ id: string; studentProfileId: string; outcome: string }> = [];
+    let alreadyDecided = 0;
+    for (const ids of batches(studentIds)) {
+      const [outgoing, profiles, placeholders, decided] = await Promise.all([
+        tx.studentEnrolment.findMany({
+          where: { schoolId, sessionId: fromSessionId, studentProfileId: { in: ids } },
+          select: { studentProfileId: true, classId: true, outcome: true },
+        }),
+        tx.studentProfile.findMany({
+          where: { schoolId, isActive: true, id: { in: ids } },
+          select: { id: true, currentClassId: true, userId: true },
+        }),
+        tx.studentEnrolment.findMany({
+          where: { schoolId, sessionId: toSessionId, studentProfileId: { in: ids } },
+          select: { id: true, studentProfileId: true, outcome: true },
+        }),
+        tx.promotionRecord.count({
+          where: {
+            schoolId,
+            fromSessionId,
+            studentProfileId: { in: ids },
+            decidedAt: { not: null },
+          },
+        }),
+      ]);
+      outgoingRows.push(...(outgoing ?? []));
+      profileRows.push(...(profiles ?? []));
+      placeholderRows.push(...(placeholders ?? []));
+      alreadyDecided += decided ?? 0;
+    }
+    const outgoingByStudent = new Map(outgoingRows.map((row) => [row.studentProfileId, row]));
+    const profileByStudent = new Map(profileRows.map((row) => [row.id, row]));
+    const placeholderByStudent = new Map(placeholderRows.map((row) => [row.studentProfileId, row]));
+
+    // ── 2. Guard against a double run ────────────────────────────────────────
+    if (
+      alreadyDecided > 0 ||
+      outgoingRows.some((row) => row.outcome !== EnrolmentOutcome.IN_PROGRESS)
+    ) {
       throw new Error(
-        "These students already have enrolments in the target session. This promotion has already been run.",
+        "These students have already been promoted out of this session. This promotion has already been run.",
+      );
+    }
+    if (placeholderRows.some((row) => row.outcome !== EnrolmentOutcome.IN_PROGRESS)) {
+      throw new Error(
+        "Some of these students already have a completed enrolment in the target session. Choose the session that follows the one being closed.",
       );
     }
 
-    await assertPromotionCapacity({ tx, schoolId, decisions });
-
-    const now = new Date();
-
     for (const d of decisions) {
-      // Close the outgoing enrolment with its outcome. Read it first: its
-      // classId is where the student is coming FROM, which the subject
-      // rollover below needs.
-      const [outgoing, profile] = await Promise.all([
-        tx.studentEnrolment.findFirst({
-          where: { schoolId, sessionId: fromSessionId, studentProfileId: d.studentProfileId },
-          select: { classId: true },
-        }),
-        tx.studentProfile.findFirst({
-          where: { id: d.studentProfileId, schoolId, isActive: true },
-          select: { currentClassId: true },
-        }),
-      ]);
+      const outgoing = outgoingByStudent.get(d.studentProfileId);
+      const profile = profileByStudent.get(d.studentProfileId);
       if (!outgoing || !profile) {
         throw new Error(`Student ${d.studentProfileId} is no longer active in the source session.`);
       }
@@ -493,105 +586,200 @@ export async function commitPromotion(params: {
           `Student ${d.studentProfileId} has enrolment/profile class drift. Reconcile the class change before promotion.`,
         );
       }
-      await tx.studentEnrolment.updateMany({
-        where: { schoolId, sessionId: fromSessionId, studentProfileId: d.studentProfileId },
-        data: { outcome: d.outcome, completedAt: now },
-      });
+    }
 
-      if (d.outcome === EnrolmentOutcome.PROMOTED || d.outcome === EnrolmentOutcome.REPEATED) {
-        // Open the incoming enrolment. A repeater keeps the same class — the
-        // enrolment row is still created, so the repeated year appears in
-        // their history rather than vanishing.
-        await tx.studentEnrolment.create({
-          data: {
+    await assertPromotionCapacity({ tx, schoolId, decisions });
+
+    const now = new Date();
+
+    // ── 3. Close the outgoing enrolments, one statement per outcome ──────────
+    //
+    // Guarded on IN_PROGRESS and counted: a concurrent run that closed any of
+    // these rows first makes the count short and rolls this one back.
+    const idsByOutcome = new Map<EnrolmentOutcome, string[]>();
+    for (const d of decisions) {
+      const list = idsByOutcome.get(d.outcome) ?? [];
+      list.push(d.studentProfileId);
+      idsByOutcome.set(d.outcome, list);
+    }
+    let closed = 0;
+    for (const [outcome, ids] of idsByOutcome) {
+      for (const batch of batches(ids)) {
+        const updated = await tx.studentEnrolment.updateMany({
+          where: {
             schoolId,
-            studentProfileId: d.studentProfileId,
-            classId: d.targetClassId as string,
-            sessionId: toSessionId,
+            sessionId: fromSessionId,
+            studentProfileId: { in: batch },
             outcome: EnrolmentOutcome.IN_PROGRESS,
           },
+          data: { outcome, completedAt: now },
         });
-        await tx.studentProfile.update({
-          where: { id: d.studentProfileId },
-          data: { currentClassId: d.targetClassId as string },
-        });
+        closed += updated.count;
+      }
+    }
+    if (closed !== decisions.length) {
+      throw new Error(
+        "Some of these students were promoted by another request at the same time. Nothing was changed — reload the plan.",
+      );
+    }
 
-        // Carry the SUBJECTS across with the class.
-        //
-        // Without this a JSS3 student arrives in SS1 still enrolled in Basic
-        // Science: they see no senior exam they are entitled to, appear on no
-        // register for one they should be on, and the report card they get a
-        // term later is missing half their subjects. A repeater keeps the same
-        // level, where rolloverSubjectsForClassChange is a no-op.
-        const rollover = await rolloverSubjectsForClassChange({
-          tx,
+    // ── 4. Movers: open (or adopt) the incoming enrolment, move the class ────
+    //
+    // A repeater keeps the same class — the enrolment row is still created, so
+    // the repeated year appears in their history rather than vanishing.
+    const idsByTargetClass = new Map<string, string[]>();
+    const adoptByTargetClass = new Map<string, string[]>();
+    const toOpen: Array<{
+      schoolId: string;
+      studentProfileId: string;
+      classId: string;
+      sessionId: string;
+      outcome: EnrolmentOutcome;
+    }> = [];
+    for (const d of movers) {
+      const classId = d.targetClassId as string;
+      const list = idsByTargetClass.get(classId) ?? [];
+      list.push(d.studentProfileId);
+      idsByTargetClass.set(classId, list);
+      const placeholder = placeholderByStudent.get(d.studentProfileId);
+      if (placeholder) {
+        const adopt = adoptByTargetClass.get(classId) ?? [];
+        adopt.push(placeholder.id);
+        adoptByTargetClass.set(classId, adopt);
+      } else {
+        toOpen.push({
           schoolId,
           studentProfileId: d.studentProfileId,
-          // The enrolment being closed is the authority on where they were:
-          // it is the same source buildPlan() used to propose this move.
-          fromClassId: outgoing?.classId ?? null,
-          toClassId: d.targetClassId as string,
+          classId,
+          sessionId: toSessionId,
+          outcome: EnrolmentOutcome.IN_PROGRESS,
         });
-        result.subjectsTouched += rollover.added + rollover.reactivated + rollover.deactivated;
-        for (const warning of rollover.warnings) {
-          result.warnings.push(`${d.studentProfileId}: ${warning}`);
-        }
+      }
+    }
+    for (const data of batches(toOpen, 2_000)) {
+      await tx.studentEnrolment.createMany({ data });
+    }
+    for (const [classId, enrolmentIds] of adoptByTargetClass) {
+      for (const batch of batches(enrolmentIds)) {
+        await tx.studentEnrolment.updateMany({
+          where: { id: { in: batch }, schoolId, sessionId: toSessionId },
+          data: { classId },
+        });
+      }
+    }
+    for (const [classId, ids] of idsByTargetClass) {
+      for (const batch of batches(ids)) {
+        await tx.studentProfile.updateMany({
+          where: { id: { in: batch }, schoolId },
+          data: { currentClassId: classId },
+        });
+      }
+    }
 
-        if (d.outcome === EnrolmentOutcome.PROMOTED) result.promoted++;
-        else result.repeated++;
-      } else {
-        // Graduated, withdrawn or transferred: no new enrolment. The profile
-        // is soft-deactivated but KEPT for 10+ years, so transcripts and the
-        // alumni list still resolve. currentClassId is left pointing at their
-        // final class (this is what report cards snapshot anyway).
-        const lifecycleMap: Record<string, import("@prisma/client").StudentLifecycleStatus> = {
-          GRADUATED: "GRADUATED",
-          WITHDRAWN: "WITHDRAWN",
-          TRANSFERRED: "TRANSFERRED",
-        };
-        const lifecycle = lifecycleMap[d.outcome] ?? "ARCHIVED";
-        const tenYears = new Date();
-        tenYears.setFullYear(tenYears.getFullYear() + 10);
-        const now = new Date();
-        const leaver = await tx.studentProfile.update({
-          where: { id: d.studentProfileId },
+    // Carry the SUBJECTS across with the class.
+    //
+    // Without this a JSS3 student arrives in SS1 still enrolled in Basic
+    // Science: they see no senior exam they are entitled to, appear on no
+    // register for one they should be on, and the report card they get a
+    // term later is missing half their subjects. A repeater keeps the same
+    // level, where the rollover is a no-op.
+    const rollover = await rolloverSubjectsForClassChanges({
+      tx,
+      schoolId,
+      moves: movers.map((d) => ({
+        studentProfileId: d.studentProfileId,
+        // The enrolment being closed is the authority on where they were:
+        // it is the same source buildPlan() used to propose this move.
+        fromClassId: outgoingByStudent.get(d.studentProfileId)?.classId ?? null,
+        toClassId: d.targetClassId as string,
+      })),
+    });
+    result.subjectsTouched += rollover.added + rollover.reactivated + rollover.deactivated;
+    for (const entry of rollover.warnings) {
+      result.warnings.push(`${entry.studentProfileId}: ${entry.warning}`);
+    }
+
+    // ── 5. Leavers ───────────────────────────────────────────────────────────
+    //
+    // Graduated, withdrawn or transferred: no new enrolment. The profile is
+    // soft-deactivated but KEPT for 10+ years, so transcripts and the alumni
+    // list still resolve. currentClassId is left pointing at their final class
+    // (this is what report cards snapshot anyway).
+    const tenYears = new Date(now);
+    tenYears.setFullYear(tenYears.getFullYear() + 10);
+    const leaverIdsByOutcome = new Map<EnrolmentOutcome, string[]>();
+    for (const d of leavers) {
+      const list = leaverIdsByOutcome.get(d.outcome) ?? [];
+      list.push(d.studentProfileId);
+      leaverIdsByOutcome.set(d.outcome, list);
+    }
+    for (const [outcome, ids] of leaverIdsByOutcome) {
+      for (const batch of batches(ids)) {
+        await tx.studentProfile.updateMany({
+          where: { id: { in: batch }, schoolId },
           data: {
             isActive: false,
             deactivatedAt: now,
-            lifecycleStatus: lifecycle,
-            graduatedAt: d.outcome === EnrolmentOutcome.GRADUATED ? now : undefined,
-            alumniNumber:
-              d.outcome === EnrolmentOutcome.GRADUATED
-                ? `${now.getFullYear()}-${d.studentProfileId.slice(-6)}`
-                : undefined,
+            lifecycleStatus: LEAVER_LIFECYCLE[outcome] ?? "ARCHIVED",
+            graduatedAt: outcome === EnrolmentOutcome.GRADUATED ? now : undefined,
             dataRetentionUntil: tenYears,
           },
-          select: { userId: true },
         });
-
-        // Close the login too.
-        //
-        // Deactivating only the profile left the User row active, so a
-        // graduate could still sign in — and then hit "No live student profile
-        // is linked to this account yet", because every portal lookup filters
-        // on isActive. A dead end for every leaver, every year.
-        //
-        // Released report cards stay verifiable at /verify/report/<number>
-        // without a login, so closing the account does not cut them off from
-        // their own results.
-        if (leaver?.userId) {
-          await tx.user.update({
-            where: { id: leaver.userId },
-            // Bumping tokenVersion revokes any session already issued —
-            // otherwise a leaver stays signed in on their phone until the
-            // token happens to expire.
-            data: { isActive: false, tokenVersion: { increment: 1 } },
-          });
+        if (outcome === EnrolmentOutcome.GRADUATED) {
+          // The alumni number is derived from each row's own id, which a
+          // single updateMany cannot express: "<year>-<last six of the id>".
+          await tx.$executeRaw`
+            UPDATE "StudentProfile"
+            SET "alumniNumber" = ${String(now.getFullYear())} || '-' || RIGHT("id", 6)
+            WHERE "schoolId" = ${schoolId} AND "id" IN (${Prisma.join(batch)})`;
         }
-        if (d.outcome === EnrolmentOutcome.GRADUATED) result.graduated++;
-        else if (d.outcome === EnrolmentOutcome.WITHDRAWN) result.withdrawn++;
-        else result.transferred++;
       }
+    }
+
+    // A leaver who was pre-enrolled in the target session is not in it.
+    const strayPlaceholders = leavers
+      .map((d) => placeholderByStudent.get(d.studentProfileId)?.id)
+      .filter((id): id is string => Boolean(id));
+    for (const batch of batches(strayPlaceholders)) {
+      await tx.studentEnrolment.deleteMany({
+        where: {
+          id: { in: batch },
+          schoolId,
+          sessionId: toSessionId,
+          outcome: EnrolmentOutcome.IN_PROGRESS,
+        },
+      });
+    }
+
+    // Close the login too.
+    //
+    // Deactivating only the profile left the User row active, so a graduate
+    // could still sign in — and then hit "No live student profile is linked
+    // to this account yet", because every portal lookup filters on isActive.
+    // A dead end for every leaver, every year.
+    //
+    // Released report cards stay verifiable at /verify/report/<number>
+    // without a login, so closing the account does not cut them off from
+    // their own results.
+    const leaverUserIds = leavers
+      .map((d) => profileByStudent.get(d.studentProfileId)?.userId)
+      .filter((id): id is string => Boolean(id));
+    for (const batch of batches(leaverUserIds)) {
+      await tx.user.updateMany({
+        where: { id: { in: batch }, schoolId },
+        // Bumping tokenVersion revokes any session already issued — otherwise
+        // a leaver stays signed in on their phone until the token happens to
+        // expire.
+        data: { isActive: false, tokenVersion: { increment: 1 } },
+      });
+    }
+
+    for (const d of decisions) {
+      if (d.outcome === EnrolmentOutcome.PROMOTED) result.promoted++;
+      else if (d.outcome === EnrolmentOutcome.REPEATED) result.repeated++;
+      else if (d.outcome === EnrolmentOutcome.GRADUATED) result.graduated++;
+      else if (d.outcome === EnrolmentOutcome.WITHDRAWN) result.withdrawn++;
+      else result.transferred++;
     }
 
     await tx.auditLog.create({
@@ -601,7 +789,18 @@ export async function commitPromotion(params: {
         action: "SESSION_PROMOTION_COMMITTED",
         entityType: "AcademicSession",
         entityId: toSessionId,
-        metadata: { fromSessionId, toSessionId, ...result },
+        metadata: {
+          fromSessionId,
+          toSessionId,
+          ...result,
+          // The full list is in `result.warnings` for the caller; the audit
+          // row keeps a bounded sample so one misconfigured level cannot write
+          // a multi-megabyte JSON document.
+          warnings: result.warnings.slice(0, 50),
+          warningCount: result.warnings.length,
+          adoptedPlaceholders: movers.length - toOpen.length,
+          removedPlaceholders: strayPlaceholders.length,
+        },
       },
     });
     if (params.promotionAudit) {
@@ -614,7 +813,7 @@ export async function commitPromotion(params: {
       });
     }
     await params.onCommit?.(tx, result);
-  });
+  }, PROMOTION_TX_OPTIONS);
 
   return result;
 }
@@ -693,13 +892,20 @@ type PromotionAuditParams = {
   toSessionLabel: string | null;
 };
 
-/** Write the per-student decision records using the caller's transaction. */
+/**
+ * Write the per-student decision records using the caller's transaction.
+ *
+ * One row per student per session. A row that already exists (a repair tool
+ * re-recording a decision) is updated; the rest are inserted in bulk — the
+ * old one-upsert-per-student loop was a third of the round trips that kept a
+ * whole-school promotion from finishing.
+ */
 async function recordPromotionDecisionRows(
   tx: Prisma.TransactionClient,
   params: PromotionAuditParams,
 ): Promise<void> {
   const now = new Date();
-  for (const row of params.plan) {
+  const payloads = params.plan.map((row) => {
     const status = statusFor(row.proposedOutcome);
     // An override is only recorded when the final call differs from what the
     // results alone proposed. Silently writing "override" on every row would
@@ -707,7 +913,7 @@ async function recordPromotionDecisionRows(
     const proposedStatus =
       row.academicProposal === "UNKNOWN" ? null : statusForProposal(row.academicProposal);
     const isOverride = proposedStatus !== null && proposedStatus !== status;
-    const payload = {
+    return {
       schoolId: params.schoolId,
       studentProfileId: row.studentProfileId,
       fromSessionId: params.fromSessionId,
@@ -728,15 +934,35 @@ async function recordPromotionDecisionRows(
       decidedAt: now,
       blocker: row.blocker,
     };
-    await tx.promotionRecord.upsert({
+  });
+
+  const existing = new Set<string>();
+  for (const ids of batches(payloads.map((payload) => payload.studentProfileId))) {
+    const rows = await tx.promotionRecord.findMany({
+      where: {
+        schoolId: params.schoolId,
+        fromSessionId: params.fromSessionId,
+        studentProfileId: { in: ids },
+      },
+      select: { studentProfileId: true },
+    });
+    for (const row of rows ?? []) existing.add(row.studentProfileId);
+  }
+
+  const fresh = payloads.filter((payload) => !existing.has(payload.studentProfileId));
+  for (const data of batches(fresh, 1_000)) {
+    await tx.promotionRecord.createMany({ data });
+  }
+  for (const payload of payloads) {
+    if (!existing.has(payload.studentProfileId)) continue;
+    await tx.promotionRecord.update({
       where: {
         studentProfileId_fromSessionId: {
-          studentProfileId: row.studentProfileId,
+          studentProfileId: payload.studentProfileId,
           fromSessionId: params.fromSessionId,
         },
       },
-      update: payload,
-      create: payload,
+      data: payload,
     });
   }
 }
@@ -747,5 +973,5 @@ async function recordPromotionDecisionRows(
  * standalone entry point remains for audited repair/reconciliation tools.
  */
 export async function recordPromotionDecisions(params: PromotionAuditParams): Promise<void> {
-  await prisma.$transaction((tx) => recordPromotionDecisionRows(tx, params));
+  await prisma.$transaction((tx) => recordPromotionDecisionRows(tx, params), PROMOTION_TX_OPTIONS);
 }

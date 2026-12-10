@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/requests";
-import { requireRole } from "@/lib/session";
-import { SUBJECT_ASSIGN_ROLES } from "@/lib/subjects";
+import { roleMatches } from "@/lib/roles";
+import { requireRole, type SessionUser } from "@/lib/session";
+import { SUBJECT_ADMIN_ROLES, SUBJECT_ASSIGN_ROLES } from "@/lib/subjects";
 import { commitElectiveChange, LifecycleError, planElectiveChange } from "@/lib/student-lifecycle";
 import {
   completeReservedIdempotency,
@@ -25,6 +26,49 @@ export const dynamic = "force-dynamic";
  * record that, so every exam appeared for every student in the class.
  */
 
+/**
+ * May this caller manage THIS student's subjects?
+ *
+ * Subject administrators (ADMIN/DIRECTOR/COORDINATOR) may, for any student in
+ * the school. A teacher or HOD may only for a student currently in one of the
+ * classes they are actively assigned to. The role check alone let any teacher
+ * rewrite the electives of any student in the school — which also decides
+ * which exams that student can see.
+ *
+ * A student that does not exist returns true so the caller's own lookup
+ * answers 404; this function only ever says "not yours".
+ */
+async function mayManageStudentSubjects(
+  user: SessionUser,
+  studentProfileId: string,
+): Promise<boolean> {
+  if (roleMatches(user.role, SUBJECT_ADMIN_ROLES)) return true;
+
+  const student = await prisma.studentProfile.findFirst({
+    where: { id: studentProfileId, schoolId: user.schoolId },
+    select: { currentClassId: true },
+  });
+  if (!student) return true;
+  if (!student.currentClassId) return false;
+
+  const teacher = await prisma.teacherProfile.findFirst({
+    where: { schoolId: user.schoolId, userId: user.id, isActive: true },
+    select: {
+      classAssignments: {
+        where: { isActive: true, classId: student.currentClassId },
+        select: { id: true },
+        take: 1,
+      },
+    },
+  });
+  return Boolean(teacher?.classAssignments.length);
+}
+
+const NOT_YOUR_STUDENT = {
+  error: "This student is not in one of your classes.",
+  code: "NOT_YOUR_STUDENT",
+} as const;
+
 const saveSchema = z.object({
   mode: z.enum(["PLAN", "COMMIT"]),
   studentProfileId: z.string().trim().min(1),
@@ -39,6 +83,9 @@ export async function GET(request: NextRequest) {
   const studentProfileId = request.nextUrl.searchParams.get("studentProfileId");
   if (!studentProfileId) {
     return NextResponse.json({ error: "Missing studentProfileId." }, { status: 400 });
+  }
+  if (!(await mayManageStudentSubjects(user, studentProfileId))) {
+    return NextResponse.json(NOT_YOUR_STUDENT, { status: 403 });
   }
 
   const student = await prisma.studentProfile.findFirst({
@@ -95,6 +142,12 @@ export async function POST(request: NextRequest) {
     input = saveSchema.parse(await request.json());
   } catch {
     return NextResponse.json({ error: "Invalid subject selection." }, { status: 400 });
+  }
+
+  // Before the idempotency reservation and before PLAN: a preview of another
+  // class's student is a read the caller is not entitled to either.
+  if (!(await mayManageStudentSubjects(user, input.studentProfileId))) {
+    return NextResponse.json(NOT_YOUR_STUDENT, { status: 403 });
   }
 
   let lease: { key: string; lockedUntil: Date } | null = null;

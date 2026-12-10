@@ -204,7 +204,7 @@ export default function TeacherResultsPage() {
 
           {!loading && data ? (
             <div className="flex flex-wrap items-end gap-4">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+              <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                 Term
                 <select
                   value={termIndex ?? 1}
@@ -248,7 +248,7 @@ export default function TeacherResultsPage() {
                     <h2 className="font-display text-xl text-[var(--text-primary)]">
                       {grid.class.displayName}
                     </h2>
-                    <span className="rounded-full bg-[var(--surface-disabled)] px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <span className="rounded-full bg-[var(--surface-disabled)] px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {grid.scope.oversight
                         ? "Oversight"
                         : grid.scope.formTeacher
@@ -256,20 +256,20 @@ export default function TeacherResultsPage() {
                           : "Subject teacher"}
                     </span>
                     {grid.locked ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-famex-lime/15 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-brand-green">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-famex-lime/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                         <Lock size={10} /> Released
                       </span>
                     ) : grid.status === "COMPILED" ? (
-                      <span className="rounded-full bg-amber-500/15 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-amber-600">
+                      <span className="rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-600">
                         Compiled — editable
                       </span>
                     ) : (
-                      <span className="rounded-full bg-[var(--surface-disabled)] px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <span className="rounded-full bg-[var(--surface-disabled)] px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                         Not compiled yet
                       </span>
                     )}
                     {grid.scope.subjectNames?.length ? (
-                      <span className="text-[10px] text-[var(--text-muted)]">
+                      <span className="text-[11px] text-[var(--text-muted)]">
                         You teach: {grid.scope.subjectNames.join(", ")}
                       </span>
                     ) : null}
@@ -293,7 +293,7 @@ export default function TeacherResultsPage() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="border-b border-[var(--border-subtle)] text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
+                          <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                             <th className="px-3 py-2 text-left">Pos</th>
                             <th className="px-3 py-2 text-left">Student</th>
                             <th className="px-3 py-2 text-left">Subjects</th>
@@ -317,7 +317,7 @@ export default function TeacherResultsPage() {
                                 <div className="font-bold text-[var(--text-primary)]">
                                   {student.student.displayName}
                                 </div>
-                                <div className="text-[9px] text-[var(--text-muted)]">
+                                <div className="text-[11px] text-[var(--text-muted)]">
                                   {student.student.studentId} · {student.subjectCount} subjects
                                 </div>
                                 <div className="mt-2 space-y-1">
@@ -329,7 +329,7 @@ export default function TeacherResultsPage() {
                                     return (
                                       <div
                                         key={subject.id}
-                                        className="flex items-center gap-2 text-[10px] text-[var(--text-secondary)]"
+                                        className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]"
                                       >
                                         <span className="min-w-[92px] font-medium">
                                           {subject.subjectName}
@@ -358,7 +358,7 @@ export default function TeacherResultsPage() {
                                               });
                                               setNotice("");
                                             }}
-                                            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[9px] uppercase tracking-widest text-[var(--text-muted)] hover:border-brand-green hover:text-brand-green"
+                                            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] uppercase tracking-widest text-[var(--text-muted)] hover:border-brand-green hover:text-brand-green"
                                           >
                                             <Pencil size={9} /> Edit
                                           </button>
@@ -385,7 +385,7 @@ export default function TeacherResultsPage() {
                                                 reason: reason.trim(),
                                               });
                                             }}
-                                            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[9px] uppercase tracking-widest text-[var(--text-muted)] hover:border-brand-orange hover:text-brand-orange"
+                                            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] uppercase tracking-widest text-[var(--text-muted)] hover:border-brand-orange hover:text-brand-orange"
                                           >
                                             <RotateCcw size={9} /> Retake
                                           </button>
@@ -395,7 +395,7 @@ export default function TeacherResultsPage() {
                                   })}
                                 </div>
                               </td>
-                              <td className="px-3 py-3 text-[10px] text-[var(--text-muted)]">
+                              <td className="px-3 py-3 text-[11px] text-[var(--text-muted)]">
                                 {student.subjects.map((subject) => subject.subjectName).join(", ")}
                               </td>
                               <td className="px-3 py-3 text-center font-bold">
@@ -412,6 +412,7 @@ export default function TeacherResultsPage() {
                                 {remarkFor === student.id ? (
                                   <div className="space-y-2">
                                     <textarea
+                                      aria-label="A term remark for this student's card"
                                       value={remarkDraft}
                                       onChange={(event) => setRemarkDraft(event.target.value)}
                                       maxLength={1000}
@@ -429,13 +430,13 @@ export default function TeacherResultsPage() {
                                             classTeacherRemark: remarkDraft.trim() || null,
                                           })
                                         }
-                                        className="inline-flex items-center gap-1 rounded-full bg-famex-lime px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-40"
+                                        className="inline-flex items-center gap-1 rounded-full bg-famex-lime px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-40"
                                       >
                                         <Check size={10} /> Save
                                       </button>
                                       <button
                                         onClick={() => setRemarkFor(null)}
-                                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-3 py-1 text-[9px] uppercase tracking-widest text-[var(--text-muted)]"
+                                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-3 py-1 text-[11px] uppercase tracking-widest text-[var(--text-muted)]"
                                       >
                                         <X size={10} /> Cancel
                                       </button>
@@ -443,7 +444,7 @@ export default function TeacherResultsPage() {
                                   </div>
                                 ) : (
                                   <div className="space-y-1">
-                                    <p className="text-[10px] text-[var(--text-secondary)]">
+                                    <p className="text-[11px] text-[var(--text-secondary)]">
                                       {student.classTeacherRemark ?? (
                                         <span className="text-[var(--text-muted)]">
                                           Not written
@@ -456,7 +457,7 @@ export default function TeacherResultsPage() {
                                           setRemarkFor(student.id);
                                           setRemarkDraft(student.classTeacherRemark ?? "");
                                         }}
-                                        className="inline-flex items-center gap-1 text-[9px] uppercase tracking-widest text-brand-green hover:underline"
+                                        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest text-brand-green hover:underline"
                                       >
                                         <Pencil size={9} />{" "}
                                         {student.classTeacherRemark ? "Edit" : "Write"} remark
@@ -506,7 +507,7 @@ export default function TeacherResultsPage() {
               ).map(([field, label]) => (
                 <label
                   key={field}
-                  className="block text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
+                  className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
                 >
                   {label} /{LIMITS[field]}
                   <input
@@ -535,7 +536,7 @@ export default function TeacherResultsPage() {
               / 100
             </p>
 
-            <label className="block text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+            <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
               Subject comment (optional)
               <input
                 value={editing.comment}
@@ -545,7 +546,7 @@ export default function TeacherResultsPage() {
               />
             </label>
 
-            <label className="block text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+            <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
               Reason for the change (required)
               <textarea
                 value={editing.reason}
@@ -560,7 +561,7 @@ export default function TeacherResultsPage() {
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setEditing(null)}
-                className="rounded-full border border-[var(--border-subtle)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
+                className="rounded-full border border-[var(--border-subtle)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]"
               >
                 Cancel
               </button>
@@ -582,7 +583,7 @@ export default function TeacherResultsPage() {
                     reason: editing.reason.trim(),
                   })
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-famex-lime px-5 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-40"
+                className="inline-flex items-center gap-2 rounded-full bg-famex-lime px-5 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-40"
               >
                 {saving ? <LoaderCircle className="animate-spin" size={12} /> : <Check size={12} />}
                 Save correction

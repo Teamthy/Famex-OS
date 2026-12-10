@@ -130,7 +130,7 @@ export default function AdminDashboardPage() {
         <section className="pt-24 pb-12 bg-brand-navy px-6 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 bg-gradient-to-l from-brand-green to-transparent" />
           <div className="mx-auto max-w-7xl relative z-10">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-famex-lime/10 border border-brand-green/30 text-brand-green text-[10px] font-bold tracking-[0.2em] uppercase mb-4">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-famex-lime/10 border border-brand-green/30 text-brand-green text-[11px] font-bold tracking-[0.2em] uppercase mb-4">
               School Administration
             </span>
             <h1 className="font-display text-4xl md:text-6xl text-white tracking-widest">
@@ -249,7 +249,7 @@ export default function AdminDashboardPage() {
                       >
                         <stat.icon size={18} className={`mb-3 ${stat.color}`} />
                         <div className={`font-display text-3xl ${stat.color}`}>{stat.value}</div>
-                        <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mt-1">
+                        <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mt-1">
                           {stat.label}
                         </div>
                       </div>
@@ -291,7 +291,7 @@ export default function AdminDashboardPage() {
                       >
                         <stat.icon size={18} className={`mb-3 ${stat.color}`} />
                         <div className={`font-display text-2xl ${stat.color}`}>{stat.value}</div>
-                        <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mt-1">
+                        <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mt-1">
                           {stat.label}
                         </div>
                       </div>
@@ -364,7 +364,7 @@ export default function AdminDashboardPage() {
                                 <div className="text-sm text-[var(--text-primary)]">
                                   {actionLabel(entry.action)}
                                 </div>
-                                <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                   {entry.actorName}
                                   {entry.actorRole ? ` · ${entry.actorRole}` : ""} ·{" "}
                                   {timeAgo(entry.at)}

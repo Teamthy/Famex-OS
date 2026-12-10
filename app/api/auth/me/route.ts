@@ -31,7 +31,9 @@ const ADMIN_WORKSPACE_ROLES = new Set([
  * "absent means enabled" rule.
  */
 export async function GET() {
-  const user = await getSession();
+  // Readable while a password change is pending: the change-password screen
+  // uses it to learn who is signed in (and that the change is still owed).
+  const user = await getSession({ allowPendingPasswordChange: true });
   if (!user) return NextResponse.json({ user: null }, { status: 401 });
 
   if (!ADMIN_WORKSPACE_ROLES.has(user.role)) {

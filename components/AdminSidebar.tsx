@@ -132,7 +132,7 @@ export default function AdminSidebar() {
               type="button"
               onClick={() => setCollapsed((prev) => ({ ...prev, [group.key]: !folded }))}
               aria-expanded={!folded}
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[10px] font-bold uppercase tracking-widest text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[11px] font-bold uppercase tracking-widest text-white/85 transition-colors hover:bg-white/10 hover:text-white"
             >
               <Icon size={13} aria-hidden />
               <span className="flex-1 text-left">{group.label}</span>
@@ -156,7 +156,7 @@ export default function AdminSidebar() {
                       >
                         <AlertCircle size={14} aria-hidden />
                         <span className="flex-1 tracking-wide">{item.label}</span>
-                        <span className="rounded-full border border-[var(--border-subtle)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                        <span className="rounded-full border border-[var(--border-subtle)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
                           {item.release}
                         </span>
                       </span>
@@ -203,7 +203,7 @@ export default function AdminSidebar() {
             className="h-9 w-9 object-contain"
           />
           <div className="min-w-0">
-            <div className="text-[9px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
               Admin workspace
             </div>
             <div className="truncate font-display text-sm tracking-[1px] text-white uppercase">
@@ -215,11 +215,11 @@ export default function AdminSidebar() {
 
       {user && (
         <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/85">
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-white/85">
             <LayoutDashboard size={12} aria-hidden /> Signed in
           </div>
           <div className="truncate text-sm font-bold text-white">{user.name}</div>
-          <div className="text-[10px] uppercase tracking-wider text-white/85">
+          <div className="text-[11px] uppercase tracking-wider text-white/85">
             {role?.replaceAll("_", " ")}
           </div>
           {user.role === "SUPER_ADMIN" && (
@@ -257,7 +257,7 @@ export default function AdminSidebar() {
           />
           <div className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col gap-4 overflow-y-auto bg-[var(--famex-forest-dark)] p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/85">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-white/85">
                 Admin menu
               </span>
               <button

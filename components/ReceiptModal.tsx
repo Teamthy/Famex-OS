@@ -119,7 +119,7 @@ export default function ReceiptModal({ open, data, onClose }: Props) {
             <div className="p-6 bg-gray-50">
               <div className="bg-white rounded-2xl p-5 space-y-3 shadow-sm">
                 <div className="pb-3 border-b border-gray-100">
-                  <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+                  <div className="text-[11px] uppercase tracking-widest text-gray-400 mb-1">
                     Student
                   </div>
                   <div className="font-bold text-gray-800">{data.studentName}</div>
@@ -129,14 +129,14 @@ export default function ReceiptModal({ open, data, onClose }: Props) {
                 </div>
 
                 <div className="pb-3 border-b border-gray-100">
-                  <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+                  <div className="text-[11px] uppercase tracking-widest text-gray-400 mb-1">
                     Term
                   </div>
                   <div className="text-sm text-gray-800">{data.term}</div>
                 </div>
 
                 <div className="pb-3 border-b border-gray-100">
-                  <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-2">
+                  <div className="text-[11px] uppercase tracking-widest text-gray-400 mb-2">
                     Fee Breakdown
                   </div>
                   <div className="space-y-1.5">
@@ -153,13 +153,13 @@ export default function ReceiptModal({ open, data, onClose }: Props) {
 
                 <div className="grid grid-cols-2 gap-4 pb-3 border-b border-gray-100">
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+                    <div className="text-[11px] uppercase tracking-widest text-gray-400 mb-1">
                       Method
                     </div>
                     <div className="text-sm text-gray-800">{data.paymentMethod}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+                    <div className="text-[11px] uppercase tracking-widest text-gray-400 mb-1">
                       Date
                     </div>
                     <div className="text-sm text-gray-800">{data.date}</div>
@@ -167,7 +167,7 @@ export default function ReceiptModal({ open, data, onClose }: Props) {
                 </div>
 
                 <div>
-                  <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+                  <div className="text-[11px] uppercase tracking-widest text-gray-400 mb-1">
                     Reference
                   </div>
                   <div className="text-xs text-gray-800 font-mono break-all">
@@ -222,7 +222,7 @@ export default function ReceiptModal({ open, data, onClose }: Props) {
               </div>
 
               <div className="pt-4 mt-4 border-t border-gray-100 text-center">
-                <div className="text-[10px] text-gray-400">
+                <div className="text-[11px] text-gray-400">
                   A copy of this receipt has also been sent to
                   <br />
                   <span className="font-mono text-gray-600">{data.parentEmail}</span>
