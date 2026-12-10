@@ -173,7 +173,10 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: "2026/2027",
     });
 
-    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.status).toBe("PROMOTED");
     expect(payload.yearAverage).toBe(72);
     expect(payload.yearGrade).toBe("B2");
@@ -202,7 +205,10 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: "2026/2027",
     });
 
-    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.status).toBe("REPEATED");
     expect(payload.proposedStatus).toBe("PROMOTED");
     expect(payload.isOverride).toBe(true);
@@ -222,7 +228,10 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: null,
     });
 
-    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.isOverride).toBe(true);
     // A fallback that says a human changed it — not a fabricated justification.
     expect(payload.overrideReason).toMatch(/changed by an administrator/i);
@@ -249,7 +258,10 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: "2026/2027",
     });
 
-    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload.yearAverage).toBeNull();
     expect(payload.yearGrade).toBeNull();
     // Unknown evidence cannot be an override: there was no proposal to override.

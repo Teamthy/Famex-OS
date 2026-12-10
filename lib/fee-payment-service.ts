@@ -99,10 +99,9 @@ type FeePaymentShape = {
 class InvoiceNotPostableError extends Error {}
 
 /** A payment row found under this reference: completed is a replay, queued is a hold. */
-function replayOutcome(payment: FeePaymentShape): Extract<
-  FeePaymentPostResult,
-  { outcome: "replay" | "held" }
-> {
+function replayOutcome(
+  payment: FeePaymentShape,
+): Extract<FeePaymentPostResult, { outcome: "replay" | "held" }> {
   return payment.status === FeePaymentStatus.PENDING_REVIEW
     ? { outcome: "held", payment, creditExcessNaira: 0 }
     : { outcome: "replay", payment, creditExcessNaira: 0 };

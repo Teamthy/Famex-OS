@@ -50,7 +50,9 @@ const FAILURE_LIMITS = [
 
 async function recordLoginFailure(email: string, ip: string) {
   // AUD-F3: count the failure, not the attempt.
-  await Promise.all(FAILURE_LIMITS.map((limit) => enforceRateLimit(limit.kind, limit.key(email, ip))));
+  await Promise.all(
+    FAILURE_LIMITS.map((limit) => enforceRateLimit(limit.kind, limit.key(email, ip))),
+  );
 }
 
 export async function POST(request: NextRequest) {

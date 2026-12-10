@@ -105,10 +105,7 @@ export function koboToNaira(kobo: Kobo): number {
  * WRITES need no helper: Prisma accepts a safe-integer `number` for a BIGINT
  * column, and every amount is integer-asserted before it is posted.
  */
-export function koboFromDb(
-  value: bigint | number | null | undefined,
-  label = "kobo amount",
-): Kobo {
+export function koboFromDb(value: bigint | number | null | undefined, label = "kobo amount"): Kobo {
   if (value === null || value === undefined) return 0;
   if (typeof value === "bigint") {
     if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {

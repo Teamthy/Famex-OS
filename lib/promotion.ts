@@ -524,8 +524,7 @@ export async function commitPromotion(params: {
 
   await prisma.$transaction(async (tx) => {
     // ── 1. Read the cohort once ──────────────────────────────────────────────
-    const outgoingRows: Array<{ studentProfileId: string; classId: string; outcome: string }> =
-      [];
+    const outgoingRows: Array<{ studentProfileId: string; classId: string; outcome: string }> = [];
     const profileRows: Array<{ id: string; currentClassId: string; userId: string | null }> = [];
     const placeholderRows: Array<{ id: string; studentProfileId: string; outcome: string }> = [];
     let alreadyDecided = 0;
@@ -559,9 +558,7 @@ export async function commitPromotion(params: {
     }
     const outgoingByStudent = new Map(outgoingRows.map((row) => [row.studentProfileId, row]));
     const profileByStudent = new Map(profileRows.map((row) => [row.id, row]));
-    const placeholderByStudent = new Map(
-      placeholderRows.map((row) => [row.studentProfileId, row]),
-    );
+    const placeholderByStudent = new Map(placeholderRows.map((row) => [row.studentProfileId, row]));
 
     // ── 2. Guard against a double run ────────────────────────────────────────
     if (
@@ -976,8 +973,5 @@ async function recordPromotionDecisionRows(
  * standalone entry point remains for audited repair/reconciliation tools.
  */
 export async function recordPromotionDecisions(params: PromotionAuditParams): Promise<void> {
-  await prisma.$transaction(
-    (tx) => recordPromotionDecisionRows(tx, params),
-    PROMOTION_TX_OPTIONS,
-  );
+  await prisma.$transaction((tx) => recordPromotionDecisionRows(tx, params), PROMOTION_TX_OPTIONS);
 }

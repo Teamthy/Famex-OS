@@ -313,8 +313,9 @@ describe("commitPromotion", () => {
   }
 
   const countOf = async (args: unknown) => {
-    const where = (args as { where: { studentProfileId?: { in: string[] }; id?: { in: string[] } } })
-      .where;
+    const where = (
+      args as { where: { studentProfileId?: { in: string[] }; id?: { in: string[] } } }
+    ).where;
     return { count: (where.studentProfileId?.in ?? where.id?.in ?? []).length };
   };
 
@@ -546,9 +547,7 @@ describe("commitPromotion", () => {
 
     expect(res.repeated).toBe(1);
     expect(res.promoted).toBe(0);
-    expect(mockPrisma.studentEnrolment.createMany.mock.calls[0][0].data[0].classId).toBe(
-      "c_jss1a",
-    );
+    expect(mockPrisma.studentEnrolment.createMany.mock.calls[0][0].data[0].classId).toBe("c_jss1a");
   });
 
   it("deactivates a graduate without creating a new enrolment", async () => {

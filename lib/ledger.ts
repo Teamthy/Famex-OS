@@ -28,13 +28,7 @@
  */
 import { Prisma } from "@prisma/client";
 import { nextDocumentNumber } from "@/lib/document-sequence";
-import {
-  assertIntegerAmount,
-  assertSignedAmount,
-  koboFromDb,
-  negate,
-  sumKobo,
-} from "@/lib/money";
+import { assertIntegerAmount, assertSignedAmount, koboFromDb, negate, sumKobo } from "@/lib/money";
 import {
   DEFAULT_CHART_OF_ACCOUNTS,
   isDebitNormal,

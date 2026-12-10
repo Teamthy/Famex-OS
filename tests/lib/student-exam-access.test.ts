@@ -219,7 +219,9 @@ describe("student exam access is assignment- and fee-lock-aware", () => {
       clientAttemptId: null,
       metadata: null,
     };
-    mockPrisma.examAttempt.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(onlineAttempt);
+    mockPrisma.examAttempt.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(onlineAttempt);
     mockPrisma.examAttempt.findMany.mockResolvedValue([]);
 
     const { POST } = await import("@/app/api/student/exams/[id]/attempt/offline-replay/route");

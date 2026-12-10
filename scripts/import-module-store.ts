@@ -254,9 +254,9 @@ async function importSchool(schoolId: string, schoolDir: string) {
     // In a dry run the books above were not inserted, so count the file's own
     // books as known too — otherwise every loan would be reported as orphaned.
     const knownBooks = new Set([
-      ...(
-        await prisma.libraryBook.findMany({ where: { schoolId }, select: { id: true } })
-      ).map((book) => book.id),
+      ...(await prisma.libraryBook.findMany({ where: { schoolId }, select: { id: true } })).map(
+        (book) => book.id,
+      ),
       ...(DRY_RUN ? (books ?? []).map((book) => text(book.id) ?? "") : []),
     ]);
     const rows = loans.flatMap((row) => {
@@ -330,8 +330,7 @@ async function importSchool(schoolId: string, schoolDir: string) {
       "inventory assets",
       rows,
       assets.length,
-      (ids) =>
-        prisma.inventoryAsset.findMany({ where: { id: { in: ids } }, select: { id: true } }),
+      (ids) => prisma.inventoryAsset.findMany({ where: { id: { in: ids } }, select: { id: true } }),
       (data) => prisma.inventoryAsset.createMany({ data, skipDuplicates: true }),
     );
   }
@@ -340,9 +339,9 @@ async function importSchool(schoolId: string, schoolDir: string) {
   if (movements) {
     const actions = new Set(["ASSIGN", "RETURN", "REPAIR", "DISPOSE", "AUDIT"]);
     const knownAssets = new Set([
-      ...(
-        await prisma.inventoryAsset.findMany({ where: { schoolId }, select: { id: true } })
-      ).map((asset) => asset.id),
+      ...(await prisma.inventoryAsset.findMany({ where: { schoolId }, select: { id: true } })).map(
+        (asset) => asset.id,
+      ),
       ...(DRY_RUN ? (assets ?? []).map((asset) => text(asset.id) ?? "") : []),
     ]);
     const rows = movements.flatMap((row) => {

@@ -58,7 +58,10 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   if (!hasJobsSecret(request.headers.get("authorization"))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { Allow: "POST" } });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: { Allow: "POST" } },
+    );
   }
   return runTick();
 }

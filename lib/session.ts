@@ -148,7 +148,14 @@ export async function getRawSession() {
 export type SessionOptions = { allowPendingPasswordChange?: boolean };
 
 type IdentityCheck =
-  { ok: true; user: SessionUser } | { ok: false; reason: Exclude<SessionDenial, "NO_SESSION" | "BAD_SIGNATURE_OR_EXPIRED" | "WRONG_ROLE" | "IDENTITY_UNVERIFIABLE"> };
+  | { ok: true; user: SessionUser }
+  | {
+      ok: false;
+      reason: Exclude<
+        SessionDenial,
+        "NO_SESSION" | "BAD_SIGNATURE_OR_EXPIRED" | "WRONG_ROLE" | "IDENTITY_UNVERIFIABLE"
+      >;
+    };
 
 /**
  * The one place a verified token is checked against the account as it stands
@@ -199,7 +206,8 @@ async function evaluateIdentity(
   if (!dbUser) return { ok: false, reason: "USER_NOT_FOUND" };
   if (dbUser.isSuspended) return { ok: false, reason: "USER_SUSPENDED" };
   if (!dbUser.isActive) return { ok: false, reason: "USER_INACTIVE" };
-  if (dbUser.tokenVersion > (user.tokenVersion ?? 0)) return { ok: false, reason: "SESSION_REVOKED" };
+  if (dbUser.tokenVersion > (user.tokenVersion ?? 0))
+    return { ok: false, reason: "SESSION_REVOKED" };
   // The database is the authority on the role. `role` is a required column;
   // the token's copy is only a fallback for a row that somehow lacks one.
   const role = dbUser.role ?? user.role;

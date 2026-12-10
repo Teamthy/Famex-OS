@@ -163,8 +163,7 @@ export async function GET() {
           select: { grossKobo: true, matchedKobo: true },
         })
       ).reduce(
-        (sum, row) =>
-          sum + Math.max(koboFromDb(row.grossKobo) - koboFromDb(row.matchedKobo), 0),
+        (sum, row) => sum + Math.max(koboFromDb(row.grossKobo) - koboFromDb(row.matchedKobo), 0),
         0,
       ),
       cashKobo: balanceOf("cash"),

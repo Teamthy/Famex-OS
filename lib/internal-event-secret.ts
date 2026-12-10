@@ -34,7 +34,9 @@ export async function edgeInternalEventSecret(
     material,
     256,
   );
-  const value = [...new Uint8Array(bits)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const value = [...new Uint8Array(bits)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
   cached = { source: authSecret, value };
   return value;
 }

@@ -77,14 +77,20 @@ const REDIS = {
 
 describe("checkEnv — production boot contract", () => {
   it("refuses to boot production without a shared rate-limit store", () => {
-    const result = checkEnv(env({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://school.example" }));
+    const result = checkEnv(
+      env({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://school.example" }),
+    );
     expect(result.ok).toBe(false);
     expect(result.errors.join("\n")).toMatch(/UPSTASH_REDIS_REST_URL/);
   });
 
   it("boots without Redis only with the explicit single-instance opt-out", () => {
     const result = checkEnv(
-      env({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://school.example", ALLOW_MEMORY_RATE_LIMITS: "true" }),
+      env({
+        NODE_ENV: "production",
+        NEXT_PUBLIC_SITE_URL: "https://school.example",
+        ALLOW_MEMORY_RATE_LIMITS: "true",
+      }),
     );
     expect(result.ok).toBe(true);
     expect(result.warnings.join("\n")).toMatch(/ALLOW_MEMORY_RATE_LIMITS=true/);

@@ -3,7 +3,11 @@ import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { FINANCE_ADMIN_ROLES, getAdminFinanceContext, generateUniqueReceiptNumber } from "@/lib/finance";
+import {
+  FINANCE_ADMIN_ROLES,
+  getAdminFinanceContext,
+  generateUniqueReceiptNumber,
+} from "@/lib/finance";
 import {
   completeReservedIdempotency,
   idempotencyRequestHash,
@@ -291,10 +295,7 @@ export async function POST(request: NextRequest) {
           },
         });
 
-        return await answer(
-          { payment: result.payment, replay: result.outcome === "replay" },
-          200,
-        );
+        return await answer({ payment: result.payment, replay: result.outcome === "replay" }, 200);
       } catch (error) {
         // Un-burn the key so the bursar can correct and retry at once. If the
         // payment itself did commit before the failure, the retry re-derives

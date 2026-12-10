@@ -2,11 +2,7 @@ import { GradebookStatus } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveCurrentLabels } from "@/lib/academic-session";
-import {
-  SCORE_LIMITS,
-  computeEntryTotals,
-  getGradebookTeacherContext,
-} from "@/lib/gradebook";
+import { SCORE_LIMITS, computeEntryTotals, getGradebookTeacherContext } from "@/lib/gradebook";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
