@@ -140,7 +140,7 @@ export default function StudentVirtualClassesPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-12">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <MonitorPlay size={11} /> Virtual classroom
             </span>
             <h1 className="mt-3 font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -182,7 +182,7 @@ export default function StudentVirtualClassesPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                        <div className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                           {session.subjectName} · {session.teacherName}
                         </div>
                         <h2 className="mt-1 font-display text-2xl text-[var(--text-primary)]">
@@ -193,7 +193,7 @@ export default function StudentVirtualClassesPage() {
                           {formatDate(session.endsAt)}
                         </p>
                       </div>
-                      <span className="rounded-full bg-famex-lime/10 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-brand-green">
+                      <span className="rounded-full bg-famex-lime/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                         {phaseLabel(session)}
                       </span>
                     </div>

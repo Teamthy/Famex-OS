@@ -19,7 +19,8 @@ import { mockPrisma } from "../setup";
  *   - a student with no compiled result is recorded with no evidence, not with
  *     an invented one;
  *   - re-running replaces the row instead of duplicating it;
- *   - the promotion itself never fails because the audit write failed.
+ *   - the promotion and its audit rows share one transaction: if the audit
+ *     write fails, the promotion is refused rather than half-recorded.
  */
 
 vi.mock("@/lib/module-guard", () => ({
@@ -97,6 +98,7 @@ function planReturns(rows: unknown[]) {
       return {
         studentProfileId: row.studentProfileId,
         classId: row.currentClassId,
+        outcome: "IN_PROGRESS",
         studentProfile: {
           id: row.studentProfileId,
           displayName: row.displayName,
@@ -121,6 +123,14 @@ function planReturns(rows: unknown[]) {
     ];
     return ids ? rows.filter((row) => ids.includes(row.id)) : rows;
   });
+  // commitPromotion reads the live profiles once, to check for class drift
+  // and to find each leaver's login.
+  mockPrisma.studentProfile.findMany.mockResolvedValue(
+    rows.map((r) => {
+      const row = r as ReturnType<typeof planRow>;
+      return { id: row.studentProfileId, currentClassId: row.currentClassId, userId: null };
+    }),
+  );
   mockPrisma.termResult.findMany.mockResolvedValue(
     rows.map((r) => {
       const row = r as ReturnType<typeof planRow>;
@@ -144,7 +154,9 @@ describe("recordPromotionDecisions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPrisma.stageConfig.findMany.mockResolvedValue([]);
-    mockPrisma.promotionRecord.upsert.mockResolvedValue({});
+    mockPrisma.promotionRecord.findMany.mockResolvedValue([]);
+    mockPrisma.promotionRecord.createMany.mockResolvedValue({ count: 1 });
+    mockPrisma.promotionRecord.update.mockResolvedValue({});
   });
 
   it("records a plain promotion as no override, with its average", async () => {
@@ -161,10 +173,7 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: "2026/2027",
     });
 
-    const payload = mockPrisma.promotionRecord.upsert.mock.calls[0][0].create as Record<
-      string,
-      unknown
-    >;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
     expect(payload.status).toBe("PROMOTED");
     expect(payload.yearAverage).toBe(72);
     expect(payload.yearGrade).toBe("B2");
@@ -193,10 +202,7 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: "2026/2027",
     });
 
-    const payload = mockPrisma.promotionRecord.upsert.mock.calls[0][0].create as Record<
-      string,
-      unknown
-    >;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
     expect(payload.status).toBe("REPEATED");
     expect(payload.proposedStatus).toBe("PROMOTED");
     expect(payload.isOverride).toBe(true);
@@ -216,10 +222,7 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: null,
     });
 
-    const payload = mockPrisma.promotionRecord.upsert.mock.calls[0][0].create as Record<
-      string,
-      unknown
-    >;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
     expect(payload.isOverride).toBe(true);
     // A fallback that says a human changed it — not a fabricated justification.
     expect(payload.overrideReason).toMatch(/changed by an administrator/i);
@@ -246,10 +249,7 @@ describe("recordPromotionDecisions", () => {
       toSessionLabel: "2026/2027",
     });
 
-    const payload = mockPrisma.promotionRecord.upsert.mock.calls[0][0].create as Record<
-      string,
-      unknown
-    >;
+    const payload = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data[0] as Record<string, unknown>;
     expect(payload.yearAverage).toBeNull();
     expect(payload.yearGrade).toBeNull();
     // Unknown evidence cannot be an override: there was no proposal to override.
@@ -258,6 +258,8 @@ describe("recordPromotionDecisions", () => {
   });
 
   it("is keyed on student+session, so a re-run updates instead of duplicating", async () => {
+    // s1 already has a record for this session; s2 does not.
+    mockPrisma.promotionRecord.findMany.mockResolvedValue([{ studentProfileId: "s1" }]);
     const { recordPromotionDecisions } = await import("@/lib/promotion");
 
     await recordPromotionDecisions({
@@ -265,16 +267,21 @@ describe("recordPromotionDecisions", () => {
       fromSessionId: FROM,
       toSessionId: TO,
       actorUserId: "u_admin",
-      plan: [planRow("s1")],
+      plan: [planRow("s1"), planRow("s2")],
       fromSessionLabel: "2025/2026",
       toSessionLabel: "2026/2027",
     });
 
-    const call = mockPrisma.promotionRecord.upsert.mock.calls[0][0];
+    const call = mockPrisma.promotionRecord.update.mock.calls[0][0];
+    expect(mockPrisma.promotionRecord.update).toHaveBeenCalledTimes(1);
     expect(call.where).toEqual({
       studentProfileId_fromSessionId: { studentProfileId: "s1", fromSessionId: FROM },
     });
-    expect(call.update).toEqual(call.create);
+    // Only the student without a row is inserted.
+    const inserted = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data as Array<{
+      studentProfileId: string;
+    }>;
+    expect(inserted.map((row) => row.studentProfileId)).toEqual(["s2"]);
   });
 });
 
@@ -282,7 +289,9 @@ describe("POST /api/admin/promotion", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPrisma.stageConfig.findMany.mockResolvedValue([]);
-    mockPrisma.promotionRecord.upsert.mockResolvedValue({});
+    mockPrisma.promotionRecord.findMany.mockResolvedValue([]);
+    mockPrisma.promotionRecord.createMany.mockResolvedValue({ count: 1 });
+    mockPrisma.promotionRecord.count.mockResolvedValue(0);
     mockPrisma.idempotencyRecord.updateMany.mockResolvedValue({ count: 1 });
     mockPrisma.academicSession.count.mockResolvedValue(2);
     mockPrisma.academicSession.findMany.mockResolvedValue([
@@ -340,9 +349,12 @@ describe("POST /api/admin/promotion", () => {
     const body = (await res.json()) as { ok: boolean; auditRecorded: boolean };
     expect(body.ok).toBe(true);
     expect(body.auditRecorded).toBe(true);
-    expect(mockPrisma.promotionRecord.upsert).toHaveBeenCalledTimes(2);
+    const recorded = mockPrisma.promotionRecord.createMany.mock.calls[0][0].data as Array<
+      Record<string, unknown>
+    >;
+    expect(recorded).toHaveLength(2);
 
-    const s2 = mockPrisma.promotionRecord.upsert.mock.calls[1][0].create as Record<string, unknown>;
+    const s2 = recorded[1];
     expect(s2.isOverride).toBe(true);
     expect(s2.overrideReason).toBe("Failed both terms after illness");
   });
@@ -353,7 +365,7 @@ describe("POST /api/admin/promotion", () => {
     // transaction. If the audit row cannot be written, the whole operation is
     // refused rather than reporting a partial success.
     planReturns([planRow("s1")]);
-    mockPrisma.promotionRecord.upsert.mockRejectedValue(new Error("write conflict"));
+    mockPrisma.promotionRecord.createMany.mockRejectedValue(new Error("write conflict"));
 
     const { POST } = await import("@/app/api/admin/promotion/route");
     const res = await POST(
@@ -390,13 +402,14 @@ describe("POST /api/admin/promotion", () => {
     );
 
     expect(res.status).toBe(400);
-    expect(mockPrisma.studentEnrolment.create).not.toHaveBeenCalled();
+    expect(mockPrisma.studentEnrolment.createMany).not.toHaveBeenCalled();
   });
 
   it("does not commit when the promotion itself is refused", async () => {
     mockPrisma.schoolClass.count.mockResolvedValue(1);
     planReturns([planRow("s1")]);
-    mockPrisma.studentEnrolment.count.mockResolvedValue(3); // already ran
+    // A decided record already exists for this session: it already ran.
+    mockPrisma.promotionRecord.count.mockResolvedValue(1);
 
     const { POST } = await import("@/app/api/admin/promotion/route");
     const res = await POST(
@@ -409,7 +422,7 @@ describe("POST /api/admin/promotion", () => {
 
     expect(res.status).toBe(409);
     // No half-recorded history for a run that never happened.
-    expect(mockPrisma.promotionRecord.upsert).not.toHaveBeenCalled();
+    expect(mockPrisma.promotionRecord.createMany).not.toHaveBeenCalled();
   });
 });
 

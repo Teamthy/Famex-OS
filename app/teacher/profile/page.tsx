@@ -165,6 +165,7 @@ export default function TeacherProfilePage() {
                           </label>
                           {editing ? (
                             <input
+                              aria-label="Phone number"
                               value={phone}
                               onChange={(e) => setPhone(e.target.value)}
                               className="w-full p-3 rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] text-[var(--input-text)] focus:outline-none focus:border-brand-green"
@@ -181,6 +182,7 @@ export default function TeacherProfilePage() {
                           </label>
                           {editing ? (
                             <textarea
+                              aria-label="Bio / about me"
                               value={bio}
                               onChange={(e) => setBio(e.target.value)}
                               rows={4}
@@ -202,13 +204,13 @@ export default function TeacherProfilePage() {
                       </div>
                       <div className="space-y-3">
                         <div className="p-3 rounded-xl bg-[var(--surface-disabled)] border-l-2 border-brand-orange/50">
-                          <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-1 flex items-center gap-1">
+                          <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1 flex items-center gap-1">
                             <Mail size={10} /> Email
                           </div>
                           <div className="text-sm text-[var(--text-primary)]">{teacher.email}</div>
                         </div>
                         <div className="p-3 rounded-xl bg-[var(--surface-disabled)] border-l-2 border-brand-orange/50">
-                          <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-1 flex items-center gap-1">
+                          <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1 flex items-center gap-1">
                             <Award size={10} /> Qualification
                           </div>
                           <div className="text-sm text-[var(--text-primary)]">
@@ -216,7 +218,7 @@ export default function TeacherProfilePage() {
                           </div>
                         </div>
                         <div className="p-3 rounded-xl bg-[var(--surface-disabled)] border-l-2 border-brand-orange/50">
-                          <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-1 flex items-center gap-1">
+                          <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1 flex items-center gap-1">
                             <Calendar size={10} /> Employment Date
                           </div>
                           <div className="text-sm text-[var(--text-primary)]">
@@ -225,7 +227,7 @@ export default function TeacherProfilePage() {
                         </div>
                         {teacher.formClass && (
                           <div className="p-3 rounded-xl bg-brand-orange/5 border-l-2 border-brand-orange">
-                            <div className="text-[10px] uppercase tracking-widest text-brand-orange mb-1 flex items-center gap-1">
+                            <div className="text-[11px] uppercase tracking-widest text-brand-orange mb-1 flex items-center gap-1">
                               <School size={10} /> Form Teacher
                             </div>
                             <div className="text-sm font-bold text-[var(--text-primary)]">
@@ -245,7 +247,7 @@ export default function TeacherProfilePage() {
                   <h3 className="font-display text-lg text-[var(--text-primary)]">
                     Subject Assignments
                   </h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-orange/10 text-brand-orange font-bold uppercase tracking-widest">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-brand-orange/10 text-brand-orange font-bold uppercase tracking-widest">
                     <Lock size={9} className="inline mr-1" />
                     Admin Controlled
                   </span>
@@ -261,7 +263,7 @@ export default function TeacherProfilePage() {
                         {sa.classes.map((cls: any) => (
                           <span
                             key={cls}
-                            className="text-[10px] px-2 py-0.5 rounded bg-famex-lime/10 text-brand-green font-bold"
+                            className="text-[11px] px-2 py-0.5 rounded bg-famex-lime/10 text-brand-green font-bold"
                           >
                             {cls}
                           </span>

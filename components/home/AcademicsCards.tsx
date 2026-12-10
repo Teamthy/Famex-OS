@@ -110,7 +110,7 @@ export default function AcademicsCards() {
       />
       <div className="relative mx-auto max-w-[1100px]">
         <div className="text-center">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-[var(--home-lime)]">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[.22em] text-[var(--home-lime)]">
             A thoughtful path, from first steps to what comes next
           </p>
           <h2
@@ -155,7 +155,7 @@ export default function AcademicsCards() {
                 className={`flex min-h-[350px] flex-col rounded-[23px] p-5 sm:p-6 ${i === 1 ? "bg-[var(--home-lime)] text-[var(--home-dark)]" : "bg-white text-[var(--home-dark)]"}`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-[9px] font-extrabold tracking-[.13em] opacity-75">
+                  <p className="text-[11px] font-extrabold tracking-[.13em] opacity-75">
                     {card.eyebrow}
                   </p>
                   <span

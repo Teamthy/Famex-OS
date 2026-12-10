@@ -281,31 +281,58 @@ describe("commitPromotion", () => {
     actorUserId: "u_admin",
   };
 
-  beforeEach(() => {
-    mockPrisma.studentProfile.findFirst.mockResolvedValue({ currentClassId: "c_jss1a" });
-    // Leaver handling reads back userId to close the login, so the update must
-    // resolve to something. Default to a student who HAS an account.
-    mockPrisma.studentProfile.update.mockResolvedValue({ userId: "u9" });
+  type Student = { id: string; classId: string; userId?: string | null; outcome?: string };
 
-    // The subject rollover reads the destination class and the student's
-    // current subject rows. Default: a destination one level up, and a student
-    // with no subjects on file, so behaviour without a catalogue is unchanged.
-    mockPrisma.schoolClass.findFirst.mockImplementation(async (args: unknown) => {
-      const where = (args as { where?: { id?: string } })?.where;
-      if (where?.id === "c_jss2a") {
-        return { id: "c_jss2a", level: "JSS2", displayName: "JSS 2A" };
+  /**
+   * Stage a cohort the way the set-based commit reads it: one findMany for the
+   * outgoing enrolments, one for the profiles, one for target-session
+   * placeholders, and a count of already-decided PromotionRecords.
+   */
+  function cohort(
+    students: Student[],
+    opts: { placeholders?: Array<{ id: string; studentProfileId: string; outcome?: string }> } = {},
+  ) {
+    mockPrisma.studentEnrolment.findMany.mockImplementation(async (args: unknown) => {
+      const where = (args as { where: { sessionId: string } }).where;
+      if (where.sessionId === SESSION_A) {
+        return students.map((s) => ({
+          studentProfileId: s.id,
+          classId: s.classId,
+          outcome: s.outcome ?? "IN_PROGRESS",
+        }));
       }
-      if (where?.id === "c_jss1a") {
-        return { id: "c_jss1a", level: "JSS1", displayName: "JSS 1A" };
-      }
-      return null;
+      return (opts.placeholders ?? []).map((p) => ({ outcome: "IN_PROGRESS", ...p }));
     });
+    mockPrisma.studentProfile.findMany.mockResolvedValue(
+      students.map((s) => ({
+        id: s.id,
+        currentClassId: s.classId,
+        userId: s.userId === undefined ? `u_${s.id}` : s.userId,
+      })),
+    );
+  }
+
+  const countOf = async (args: unknown) => {
+    const where = (args as { where: { studentProfileId?: { in: string[] }; id?: { in: string[] } } })
+      .where;
+    return { count: (where.studentProfileId?.in ?? where.id?.in ?? []).length };
+  };
+
+  beforeEach(() => {
+    mockPrisma.promotionRecord.count.mockResolvedValue(0);
+    mockPrisma.studentEnrolment.updateMany.mockImplementation(countOf);
+    mockPrisma.studentEnrolment.createMany.mockImplementation(async (args: unknown) => ({
+      count: (args as { data: unknown[] }).data.length,
+    }));
+    mockPrisma.studentEnrolment.deleteMany.mockResolvedValue({ count: 0 });
+    mockPrisma.studentProfile.updateMany.mockImplementation(countOf);
+    mockPrisma.user.updateMany.mockImplementation(countOf);
+    mockPrisma.$executeRaw.mockResolvedValue(0);
+    mockPrisma.$queryRaw.mockResolvedValue([]);
     mockPrisma.subject.findMany.mockResolvedValue([]);
     mockPrisma.studentSubject.findMany.mockResolvedValue([]);
-    mockPrisma.studentSubject.create.mockResolvedValue({});
-    mockPrisma.studentSubject.update.mockResolvedValue({});
+    mockPrisma.studentSubject.createMany.mockResolvedValue({ count: 0 });
     mockPrisma.studentSubject.updateMany.mockResolvedValue({ count: 0 });
-    mockPrisma.studentEnrolment.findFirst.mockResolvedValue({ classId: "c_jss1a" });
   });
 
   it("refuses to promote a session into itself", async () => {
@@ -320,12 +347,13 @@ describe("commitPromotion", () => {
   });
 
   it("rechecks destination capacity under class locks before applying a promotion", async () => {
+    cohort([{ id: "moving", classId: "c_jss1a" }]);
     mockPrisma.schoolClass.findMany.mockResolvedValue([
       { id: "c_jss2a", displayName: "JSS2A", capacity: 1 },
     ]);
     mockPrisma.studentProfile.findMany.mockResolvedValue([
-      { id: "moving", currentClassId: "c_jss1a" },
-      { id: "already-there", currentClassId: "c_jss2a" },
+      { id: "moving", currentClassId: "c_jss1a", userId: null },
+      { id: "already-there", currentClassId: "c_jss2a", userId: null },
     ]);
 
     const { commitPromotion } = await import("@/lib/promotion");
@@ -335,8 +363,8 @@ describe("commitPromotion", () => {
         decisions: [{ studentProfileId: "moving", outcome: "PROMOTED", targetClassId: "c_jss2a" }],
       }),
     ).rejects.toThrow(/would exceed capacity/i);
-    expect(mockPrisma.studentProfile.update).not.toHaveBeenCalled();
-    expect(mockPrisma.studentEnrolment.create).not.toHaveBeenCalled();
+    expect(mockPrisma.studentEnrolment.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.studentEnrolment.createMany).not.toHaveBeenCalled();
   });
 
   it("refuses an empty decision list", async () => {
@@ -365,6 +393,29 @@ describe("commitPromotion", () => {
     ).rejects.toThrow(/destination class is required/i);
   });
 
+  it("refuses a decision that is not an outcome, instead of archiving the student", async () => {
+    const { commitPromotion } = await import("@/lib/promotion");
+    await expect(
+      commitPromotion({
+        ...base,
+        decisions: [{ studentProfileId: "s1", outcome: "IN_PROGRESS" as never }],
+      }),
+    ).rejects.toThrow(/needs an outcome/i);
+  });
+
+  it("refuses two decisions for one student", async () => {
+    const { commitPromotion } = await import("@/lib/promotion");
+    await expect(
+      commitPromotion({
+        ...base,
+        decisions: [
+          { studentProfileId: "s1", outcome: "GRADUATED" },
+          { studentProfileId: "s1", outcome: "WITHDRAWN" },
+        ],
+      }),
+    ).rejects.toThrow(/only one lifecycle decision/i);
+  });
+
   it("validates before opening a transaction, so a bad payload is cheap", async () => {
     const { commitPromotion } = await import("@/lib/promotion");
     await expect(
@@ -376,9 +427,23 @@ describe("commitPromotion", () => {
     expect(mockPrisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it("refuses a second run against the same target session", async () => {
+  it("refuses a second run once an outgoing enrolment has been closed", async () => {
     // Running twice would create a duplicate year in every student's history.
-    mockPrisma.studentEnrolment.count.mockResolvedValue(6);
+    cohort([{ id: "s1", classId: "c_jss1a", outcome: "PROMOTED" }]);
+
+    const { commitPromotion } = await import("@/lib/promotion");
+    await expect(
+      commitPromotion({
+        ...base,
+        decisions: [{ studentProfileId: "s1", outcome: "PROMOTED", targetClassId: "c_jss2a" }],
+      }),
+    ).rejects.toThrow(/already been run/i);
+    expect(mockPrisma.studentEnrolment.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a second run once a decision has been recorded", async () => {
+    cohort([{ id: "s1", classId: "c_jss1a" }]);
+    mockPrisma.promotionRecord.count.mockResolvedValue(1);
 
     const { commitPromotion } = await import("@/lib/promotion");
     await expect(
@@ -389,8 +454,58 @@ describe("commitPromotion", () => {
     ).rejects.toThrow(/already been run/i);
   });
 
+  it("does NOT treat a pre-enrolled placeholder as a finished run: it adopts it", async () => {
+    // "Enrol all active students" on the new session used to block the
+    // roll-over for ever.
+    cohort([{ id: "s1", classId: "c_jss1a" }], {
+      placeholders: [{ id: "enr_placeholder", studentProfileId: "s1" }],
+    });
+
+    const { commitPromotion } = await import("@/lib/promotion");
+    const res = await commitPromotion({
+      ...base,
+      decisions: [{ studentProfileId: "s1", outcome: "PROMOTED", targetClassId: "c_jss2a" }],
+    });
+
+    expect(res.promoted).toBe(1);
+    expect(mockPrisma.studentEnrolment.createMany).not.toHaveBeenCalled();
+    expect(mockPrisma.studentEnrolment.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["enr_placeholder"] }, schoolId: SCHOOL, sessionId: SESSION_B },
+      data: { classId: "c_jss2a" },
+    });
+  });
+
+  it("rolls back when another request closed some of the rows first", async () => {
+    cohort([{ id: "s1", classId: "c_jss1a" }]);
+    mockPrisma.studentEnrolment.updateMany.mockResolvedValueOnce({ count: 0 });
+
+    const { commitPromotion } = await import("@/lib/promotion");
+    await expect(
+      commitPromotion({
+        ...base,
+        decisions: [{ studentProfileId: "s1", outcome: "PROMOTED", targetClassId: "c_jss2a" }],
+      }),
+    ).rejects.toThrow(/another request/i);
+    expect(mockPrisma.studentEnrolment.createMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a student whose profile class has drifted from the enrolment", async () => {
+    cohort([{ id: "s1", classId: "c_jss1a" }]);
+    mockPrisma.studentProfile.findMany.mockResolvedValue([
+      { id: "s1", currentClassId: "c_jss1b", userId: null },
+    ]);
+
+    const { commitPromotion } = await import("@/lib/promotion");
+    await expect(
+      commitPromotion({
+        ...base,
+        decisions: [{ studentProfileId: "s1", outcome: "PROMOTED", targetClassId: "c_jss2a" }],
+      }),
+    ).rejects.toThrow(/drift/i);
+  });
+
   it("closes the old enrolment, opens a new one and moves the cached class", async () => {
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
+    cohort([{ id: "s1", classId: "c_jss1a" }]);
 
     const { commitPromotion } = await import("@/lib/promotion");
     const res = await commitPromotion({
@@ -403,24 +518,25 @@ describe("commitPromotion", () => {
     // Outgoing enrolment stamped with its outcome — this is the history row.
     const closed = mockPrisma.studentEnrolment.updateMany.mock.calls[0][0];
     expect(closed.where.sessionId).toBe(SESSION_A);
+    expect(closed.where.outcome).toBe("IN_PROGRESS");
     expect(closed.data.outcome).toBe("PROMOTED");
     expect(closed.data.completedAt).toBeInstanceOf(Date);
 
     // Incoming enrolment created rather than the old row being edited.
-    const opened = mockPrisma.studentEnrolment.create.mock.calls[0][0];
-    expect(opened.data.sessionId).toBe(SESSION_B);
-    expect(opened.data.classId).toBe("c_jss2a");
-    expect(opened.data.outcome).toBe("IN_PROGRESS");
+    const [opened] = mockPrisma.studentEnrolment.createMany.mock.calls[0][0].data;
+    expect(opened.sessionId).toBe(SESSION_B);
+    expect(opened.classId).toBe("c_jss2a");
+    expect(opened.outcome).toBe("IN_PROGRESS");
 
-    expect(mockPrisma.studentProfile.update).toHaveBeenCalledWith({
-      where: { id: "s1" },
+    expect(mockPrisma.studentProfile.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["s1"] }, schoolId: SCHOOL },
       data: { currentClassId: "c_jss2a" },
     });
   });
 
   it("gives a repeater a fresh enrolment in the SAME class", async () => {
     // The repeated year must still appear in their history, not be skipped.
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
+    cohort([{ id: "s1", classId: "c_jss1a" }]);
 
     const { commitPromotion } = await import("@/lib/promotion");
     const res = await commitPromotion({
@@ -430,11 +546,13 @@ describe("commitPromotion", () => {
 
     expect(res.repeated).toBe(1);
     expect(res.promoted).toBe(0);
-    expect(mockPrisma.studentEnrolment.create.mock.calls[0][0].data.classId).toBe("c_jss1a");
+    expect(mockPrisma.studentEnrolment.createMany.mock.calls[0][0].data[0].classId).toBe(
+      "c_jss1a",
+    );
   });
 
   it("deactivates a graduate without creating a new enrolment", async () => {
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
+    cohort([{ id: "s9", classId: "c_ss3a", userId: "u9" }]);
 
     const { commitPromotion } = await import("@/lib/promotion");
     const res = await commitPromotion({
@@ -444,34 +562,33 @@ describe("commitPromotion", () => {
 
     expect(res.graduated).toBe(1);
     // No enrolment in the new session — they have left.
-    expect(mockPrisma.studentEnrolment.create).not.toHaveBeenCalled();
+    expect(mockPrisma.studentEnrolment.createMany).not.toHaveBeenCalled();
     // Profile kept, just inactive, so transcripts still resolve. Graduation
     // also stamps the alumni lifecycle fields and the 10-year retention date.
-    expect(mockPrisma.studentProfile.update).toHaveBeenCalledWith({
-      where: { id: "s9" },
+    expect(mockPrisma.studentProfile.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["s9"] }, schoolId: SCHOOL },
       data: expect.objectContaining({
         isActive: false,
         deactivatedAt: expect.any(Date),
         lifecycleStatus: "GRADUATED",
         graduatedAt: expect.any(Date),
-        alumniNumber: `${new Date().getFullYear()}-s9`,
         dataRetentionUntil: expect.any(Date),
       }),
-      select: { userId: true },
     });
+    // The alumni number is set per row in SQL from each id.
+    expect(mockPrisma.$executeRaw).toHaveBeenCalled();
     // ...and the LOGIN is closed too. Deactivating only the profile left the
     // User row active, so a graduate could still sign in and then hit "No live
     // student profile is linked to this account yet" — a dead end for every
     // leaver, every year.
-    expect(mockPrisma.user.update).toHaveBeenCalledWith({
-      where: { id: "u9" },
+    expect(mockPrisma.user.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["u9"] }, schoolId: SCHOOL },
       data: { isActive: false, tokenVersion: { increment: 1 } },
     });
   });
 
   it("revokes an existing session so a leaver is signed out, not just blocked", async () => {
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
-    mockPrisma.studentProfile.update.mockResolvedValue({ userId: "u9" });
+    cohort([{ id: "s9", classId: "c_ss3a", userId: "u9" }]);
 
     const { commitPromotion } = await import("@/lib/promotion");
     await commitPromotion({
@@ -481,14 +598,13 @@ describe("commitPromotion", () => {
 
     // Without the tokenVersion bump they stay signed in on their phone until
     // the token happens to expire.
-    const call = mockPrisma.user.update.mock.calls[0][0];
+    const call = mockPrisma.user.updateMany.mock.calls[0][0];
     expect(call.data.tokenVersion).toEqual({ increment: 1 });
   });
 
   it("does not attempt a user update for a student with no login", async () => {
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
     // Plenty of younger students have a profile but no account of their own.
-    mockPrisma.studentProfile.update.mockResolvedValue({ userId: null });
+    cohort([{ id: "s9", classId: "c_ss3a", userId: null }]);
 
     const { commitPromotion } = await import("@/lib/promotion");
     await commitPromotion({
@@ -496,11 +612,35 @@ describe("commitPromotion", () => {
       decisions: [{ studentProfileId: "s9", outcome: "GRADUATED" }],
     });
 
-    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(mockPrisma.user.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("removes a leaver's pre-enrolment in the target session", async () => {
+    cohort([{ id: "s9", classId: "c_ss3a" }], {
+      placeholders: [{ id: "enr_stray", studentProfileId: "s9" }],
+    });
+
+    const { commitPromotion } = await import("@/lib/promotion");
+    await commitPromotion({
+      ...base,
+      decisions: [{ studentProfileId: "s9", outcome: "WITHDRAWN" }],
+    });
+
+    expect(mockPrisma.studentEnrolment.deleteMany).toHaveBeenCalledWith({
+      where: {
+        id: { in: ["enr_stray"] },
+        schoolId: SCHOOL,
+        sessionId: SESSION_B,
+        outcome: "IN_PROGRESS",
+      },
+    });
   });
 
   it("treats withdrawn and transferred as leavers too", async () => {
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
+    cohort([
+      { id: "s1", classId: "c_jss1a" },
+      { id: "s2", classId: "c_jss1a" },
+    ]);
 
     const { commitPromotion } = await import("@/lib/promotion");
     const res = await commitPromotion({
@@ -513,23 +653,46 @@ describe("commitPromotion", () => {
 
     expect(res.withdrawn).toBe(1);
     expect(res.transferred).toBe(1);
-    expect(mockPrisma.studentEnrolment.create).not.toHaveBeenCalled();
+    expect(mockPrisma.studentEnrolment.createMany).not.toHaveBeenCalled();
   });
 
   it("runs everything inside one transaction and writes an audit entry", async () => {
     // A partial rollover would leave half a school promoted with no way to
     // tell which half.
-    mockPrisma.studentEnrolment.count.mockResolvedValue(0);
+    cohort([{ id: "s1", classId: "c_jss1a" }]);
 
-    const { commitPromotion } = await import("@/lib/promotion");
+    const { commitPromotion, PROMOTION_TX_OPTIONS } = await import("@/lib/promotion");
     await commitPromotion({
       ...base,
       decisions: [{ studentProfileId: "s1", outcome: "PROMOTED", targetClassId: "c_jss2a" }],
     });
 
-    expect(mockPrisma.$transaction).toHaveBeenCalled();
+    expect(mockPrisma.$transaction).toHaveBeenCalledWith(
+      expect.any(Function),
+      PROMOTION_TX_OPTIONS,
+    );
     const audit = mockPrisma.auditLog.create.mock.calls[0][0];
     expect(audit.data.action).toBe("SESSION_PROMOTION_COMMITTED");
     expect(audit.data.metadata.fromSessionId).toBe(SESSION_A);
+  });
+
+  it("does a constant number of writes however many students move", async () => {
+    // The old per-student loop timed out the transaction for a whole school.
+    const many = Array.from({ length: 300 }, (_, i) => ({ id: `s${i}`, classId: "c_jss1a" }));
+    cohort(many);
+
+    const { commitPromotion } = await import("@/lib/promotion");
+    const res = await commitPromotion({
+      ...base,
+      decisions: many.map((s) => ({
+        studentProfileId: s.id,
+        outcome: "PROMOTED" as const,
+        targetClassId: "c_jss2a",
+      })),
+    });
+
+    expect(res.promoted).toBe(300);
+    expect(mockPrisma.studentEnrolment.createMany).toHaveBeenCalledTimes(1);
+    expect(mockPrisma.studentEnrolment.updateMany).toHaveBeenCalledTimes(1);
   });
 });

@@ -91,7 +91,7 @@ export default function ParentEventsPage() {
                         <div
                           className={`w-16 h-16 rounded-2xl ${config.bg} ${config.color} flex flex-col items-center justify-center shrink-0`}
                         >
-                          <div className="text-[10px] uppercase font-bold">
+                          <div className="text-[11px] uppercase font-bold">
                             {new Date(event.date).toLocaleDateString("en", { month: "short" })}
                           </div>
                           <div className="font-display text-xl">

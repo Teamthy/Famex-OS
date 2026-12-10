@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
-import { PaymentProvider, PaymentStatus } from "@prisma/client";
+import { PaymentProvider, PaymentStatus, type Prisma } from "@prisma/client";
 import { z } from "zod";
 import { createHash } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { getParentFinanceContext } from "@/lib/finance";
+import { inFlightPaymentIntents } from "@/lib/fee-payment-service";
 import { initializePaystackTransaction } from "@/lib/paystack";
 import { getClientIp, jsonNoStore } from "@/lib/requests";
 import {
@@ -36,6 +37,13 @@ const schema = z.object({
 function feeReference(invoiceNumber: string, schoolId: string, idemKey: string) {
   const digest = createHash("sha256").update(`${schoolId}:${idemKey}`).digest("hex");
   return `YKC-FEE-${invoiceNumber}-${digest.slice(0, 12).toUpperCase()}`;
+}
+
+/** Thrown inside the transfer transaction to roll it back with a 409. */
+class PaymentInProgressError extends Error {
+  constructor(readonly refusal: { error: string; retryAfterSeconds: number }) {
+    super(refusal.error);
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -109,7 +117,44 @@ export async function POST(request: NextRequest) {
       lockedUntil: reservation.lockedUntil,
     });
 
-  const amount = Math.min(input.amount || invoice.balanceDue, invoice.balanceDue);
+  /**
+   * What this intent may still claim: the invoice's balance minus the
+   * payments already in flight against it (see inFlightPaymentIntents).
+   * Runs under a row lock on the invoice, inside the transaction that creates
+   * the attempt, so two intents racing each other cannot both read "nothing
+   * in flight". Returns the refusal to send when nothing is left to pay.
+   */
+  async function claimableAmount(
+    tx: Prisma.TransactionClient,
+    excludeReference: string | null,
+  ): Promise<{ amount: number } | { refusal: { error: string; retryAfterSeconds: number } }> {
+    await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${invoice!.id} FOR UPDATE`;
+    const current = await tx.feeInvoice.findUnique({
+      where: { id: invoice!.id },
+      select: { balanceDue: true },
+    });
+    const inFlight = await inFlightPaymentIntents(tx, {
+      schoolId: context!.user.schoolId,
+      invoiceId: invoice!.id,
+      excludeReference,
+    });
+    const available = (current?.balanceDue ?? 0) - inFlight.totalNaira;
+    if (available <= 0) {
+      const retryAfterSeconds = inFlight.freesAt
+        ? Math.max(1, Math.ceil((inFlight.freesAt.getTime() - Date.now()) / 1000))
+        : 60;
+      return {
+        refusal: {
+          error:
+            inFlight.totalNaira > 0
+              ? "A payment for this invoice is already in progress. Finish it, or wait a few minutes and try again — this stops the same fees being charged twice."
+              : "Invoice is unavailable or already paid.",
+          retryAfterSeconds,
+        },
+      };
+    }
+    return { amount: Math.min(input.amount || available, available) };
+  }
 
   if (input.method === "BANK_TRANSFER") {
     if (!input.transferReference) {
@@ -134,6 +179,10 @@ export async function POST(request: NextRequest) {
         if (paidDup) {
           throw new Error("DUPLICATE_TRANSFER_REFERENCE");
         }
+
+        const claim = await claimableAmount(tx, null);
+        if ("refusal" in claim) throw new PaymentInProgressError(claim.refusal);
+        const amount = claim.amount;
 
         const attempt = await tx.feePaymentAttempt.create({
           data: {
@@ -186,6 +235,13 @@ export async function POST(request: NextRequest) {
       });
       return jsonNoStore(transferResponse, { status: 201 });
     } catch (error) {
+      if (error instanceof PaymentInProgressError) {
+        await releaseReservation();
+        return jsonNoStore(
+          { error: error.refusal.error },
+          { status: 409, headers: { "Retry-After": String(error.refusal.retryAfterSeconds) } },
+        );
+      }
       if (error instanceof Error && error.message === "DUPLICATE_TRANSFER_REFERENCE") {
         await releaseReservation();
         return jsonNoStore(
@@ -215,31 +271,48 @@ export async function POST(request: NextRequest) {
   // transaction instead of creating a second checkout.
   const reference = feeReference(invoice.invoiceNumber, context.user.schoolId, idemKey);
   const prior = await prisma.feePaymentAttempt.findUnique({ where: { reference } });
-  const attempt = prior
-    ? await prisma.feePaymentAttempt.update({
-        where: { id: prior.id },
-        data: {
-          invoiceId: invoice.id,
-          studentProfileId: invoice.studentProfileId,
-          parentProfileId: context.profile.id,
-          amount,
-          status: PaymentStatus.PENDING,
-          payerEmail: context.profile.user.email,
-        },
-      })
-    : await prisma.feePaymentAttempt.create({
-        data: {
-          schoolId: context.user.schoolId,
-          invoiceId: invoice.id,
-          studentProfileId: invoice.studentProfileId,
-          parentProfileId: context.profile.id,
-          provider: PaymentProvider.PAYSTACK,
-          amount,
-          reference,
-          status: PaymentStatus.PENDING,
-          payerEmail: context.profile.user.email,
-        },
-      });
+  // The in-flight check and the attempt row commit together, under the
+  // invoice lock — otherwise two checkouts started at the same instant would
+  // each see the other as "not there yet".
+  const claimed = await prisma.$transaction(async (tx) => {
+    const claim = await claimableAmount(tx, reference);
+    if ("refusal" in claim) return claim;
+    const amount = claim.amount;
+    const attempt = prior
+      ? await tx.feePaymentAttempt.update({
+          where: { id: prior.id },
+          data: {
+            invoiceId: invoice.id,
+            studentProfileId: invoice.studentProfileId,
+            parentProfileId: context.profile.id,
+            amount,
+            status: PaymentStatus.PENDING,
+            payerEmail: context.profile.user.email,
+          },
+        })
+      : await tx.feePaymentAttempt.create({
+          data: {
+            schoolId: context.user.schoolId,
+            invoiceId: invoice.id,
+            studentProfileId: invoice.studentProfileId,
+            parentProfileId: context.profile.id,
+            provider: PaymentProvider.PAYSTACK,
+            amount,
+            reference,
+            status: PaymentStatus.PENDING,
+            payerEmail: context.profile.user.email,
+          },
+        });
+    return { attempt, amount };
+  });
+  if ("refusal" in claimed) {
+    await releaseReservation();
+    return jsonNoStore(
+      { error: claimed.refusal.error },
+      { status: 409, headers: { "Retry-After": String(claimed.refusal.retryAfterSeconds) } },
+    );
+  }
+  const { attempt, amount } = claimed;
 
   try {
     const checkout = await initializePaystackTransaction({

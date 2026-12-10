@@ -179,6 +179,7 @@ export default function StudentProfilePage() {
                         )}
                       </button>
                       <input
+                        aria-label="Profile photo"
                         ref={fileRef}
                         type="file"
                         accept="image/*"
@@ -191,11 +192,11 @@ export default function StudentProfilePage() {
                         {(profile?.displayName || "STUDENT").toUpperCase()}
                       </h2>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-famex-lime/10 text-brand-green font-bold uppercase tracking-widest">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-famex-lime/10 text-brand-green font-bold uppercase tracking-widest">
                           Student
                         </span>
                         {profile?.className && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-famex-lime text-brand-navy font-bold uppercase tracking-widest">
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-famex-lime text-brand-navy font-bold uppercase tracking-widest">
                             {profile.className}
                           </span>
                         )}
@@ -219,7 +220,7 @@ export default function StudentProfilePage() {
                         >
                           <item.icon size={14} className="text-brand-green mt-0.5 shrink-0" />
                           <div>
-                            <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                            <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                               {item.label}
                             </div>
                             <div className="text-sm text-[var(--text-primary)] font-medium">
@@ -244,7 +245,7 @@ export default function StudentProfilePage() {
                         >
                           <item.icon size={14} className="text-brand-orange mt-0.5 shrink-0" />
                           <div>
-                            <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                            <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                               {item.label}
                             </div>
                             <div className="text-sm text-[var(--text-primary)] font-medium">

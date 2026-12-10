@@ -1,6 +1,6 @@
 import { FeeDiscountStatus, FeeRefundStatus } from "@prisma/client";
 import { NextRequest } from "next/server";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { accountStatement, recentJournals, trialBalance } from "@/lib/ledger";
 import { listOpenCredits } from "@/lib/fee-adjustments";
 import { requireModule } from "@/lib/module-guard";
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const context = await getAdminFinanceContext();
   if (!context) return jsonNoStore({ error: "Unauthorized" }, { status: 401 });
   // Rule 13: auth → role (inside getAdminFinanceContext) → module entitlement.
-  const moduleCheck = await requireModule("fees");
+  const moduleCheck = await requireModule("fees", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const schoolId = context.user.schoolId;

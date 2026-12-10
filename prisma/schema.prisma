@@ -468,6 +468,12 @@ model School {
   ledgerAccounts          LedgerAccount[]
   ledgerJournals          LedgerJournal[]
   ledgerLines             LedgerLine[]
+  clinicVisits            ClinicVisit[]
+  medicalAlerts           MedicalAlert[]
+  libraryBooks            LibraryBook[]
+  libraryLoans            LibraryLoan[]
+  inventoryAssets         InventoryAsset[]
+  inventoryMovements      InventoryMovement[]
 }
 
 model User {
@@ -726,8 +732,8 @@ model AttendanceSession {
   updatedAt        DateTime  @updatedAt
 
   school             School                        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classroom          SchoolClass                   @relation(fields: [classId], references: [id], onDelete: Cascade)
-  teacherProfile     TeacherProfile                @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  classroom          SchoolClass                   @relation(fields: [classId], references: [id], onDelete: Restrict)
+  teacherProfile     TeacherProfile                @relation(fields: [teacherProfileId], references: [id], onDelete: Restrict)
   assignment         TeacherClassAssignment?       @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   entries            AttendanceEntry[]
   alertJobs          AttendanceAlertJob[]
@@ -886,7 +892,7 @@ model FeeInvoice {
   updatedAt        DateTime         @updatedAt
 
   school          School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  studentProfile  StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  studentProfile  StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   parentProfile   ParentProfile?      @relation(fields: [parentProfileId], references: [id], onDelete: SetNull)
   term            Term?               @relation("InvoiceTerm", fields: [termId], references: [id], onDelete: SetNull)
   items           FeeInvoiceItem[]
@@ -941,8 +947,8 @@ model FeePayment {
   updatedAt        DateTime         @updatedAt
 
   school         School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  invoice        FeeInvoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile     @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  invoice        FeeInvoice         @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  studentProfile StudentProfile     @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   parentProfile  ParentProfile?     @relation(fields: [parentProfileId], references: [id], onDelete: SetNull)
   settlement     GatewaySettlement? @relation(fields: [settlementId], references: [id], onDelete: SetNull)
 
@@ -973,8 +979,8 @@ model FeePaymentAttempt {
   updatedAt         DateTime        @updatedAt
 
   school         School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  invoice        FeeInvoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  invoice        FeeInvoice     @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   parentProfile  ParentProfile? @relation(fields: [parentProfileId], references: [id], onDelete: SetNull)
 
   @@index([schoolId, status, createdAt])
@@ -1077,8 +1083,10 @@ model LedgerLine {
   schoolId  String
   journalId String
   accountId String
-  /// Signed kobo. Positive = debit, negative = credit.
-  amount    Int
+  /// Signed kobo. Positive = debit, negative = credit. BIGINT: an INT4 column
+  /// capped a single leg at ₦21.4m, which a term's fee run or one payroll
+  /// posting exceeds. Read/written through lib/money.ts (koboFromDb/koboToDb).
+  amount    BigInt
   memo      String?
   /// Set when the line is about a specific pupil (fees receivable, a credit
   /// carried for them). Lets statements and arrears reports be per-student
@@ -1088,7 +1096,7 @@ model LedgerLine {
   createdAt DateTime @default(now())
 
   school         School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  journal        LedgerJournal  @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  journal        LedgerJournal  @relation(fields: [journalId], references: [id], onDelete: Restrict)
   account        LedgerAccount  @relation(fields: [accountId], references: [id], onDelete: Restrict)
   studentProfile StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: SetNull)
 
@@ -1128,7 +1136,7 @@ model FeeDiscount {
   updatedAt         DateTime          @updatedAt
 
   school  School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  invoice FeeInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice FeeInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@index([schoolId, status])
   @@index([invoiceId])
@@ -1145,6 +1153,11 @@ model FeeRefund {
   invoiceId         String
   studentProfileId  String
   amountNaira       Int
+  /// The sub-naira part of the refund, 0–99 kobo. Zero for every bursar
+  /// refund (documents are whole naira). A PROVIDER reversal is reported in
+  /// kobo and need not be a whole naira: the exact amount is
+  /// amountNaira * 100 + koboRemainder, and that is what the ledger posts.
+  koboRemainder     Int             @default(0)
   reason            String
   status            FeeRefundStatus @default(PENDING)
   /// Null only for provider-driven reversals (B-04: Paystack
@@ -1166,7 +1179,7 @@ model FeeRefund {
   updatedAt         DateTime          @updatedAt
 
   school  School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  invoice FeeInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice FeeInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@index([schoolId, status])
   @@index([paymentId])
@@ -1194,7 +1207,7 @@ model FeeCredit {
   updatedAt            DateTime        @updatedAt
 
   school         School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
 
   @@index([schoolId, studentProfileId, status])
   @@index([schoolId, status])
@@ -1212,11 +1225,12 @@ model GatewaySettlement {
   /// The payout reference from the gateway dashboard.
   reference        String
   settledAt        DateTime
-  grossKobo        Int
-  chargesKobo      Int                     @default(0)
-  netKobo          Int
+  /// BIGINT kobo — a payout above ₦21.4m does not fit INT4.
+  grossKobo        BigInt
+  chargesKobo      BigInt                  @default(0)
+  netKobo          BigInt
   /// How much of the gross matched known payment references (kobo).
-  matchedKobo      Int                     @default(0)
+  matchedKobo      BigInt                  @default(0)
   status           GatewaySettlementStatus @default(RECORDED)
   recordedByUserId String?
   createdAt        DateTime                @default(now())
@@ -1267,7 +1281,7 @@ model ReportCard {
   updatedAt          DateTime         @updatedAt
 
   school         School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   parentProfile  ParentProfile?      @relation(fields: [parentProfileId], references: [id], onDelete: SetNull)
   subjects       ReportCardSubject[]
 
@@ -1462,8 +1476,8 @@ model SubjectGradebook {
   updatedAt        DateTime        @updatedAt
 
   school         School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classroom      SchoolClass      @relation(fields: [classId], references: [id], onDelete: Cascade)
-  teacherProfile TeacherProfile   @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  classroom      SchoolClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  teacherProfile TeacherProfile   @relation(fields: [teacherProfileId], references: [id], onDelete: Restrict)
   entries        GradebookEntry[]
   correctionRequests ResultCorrectionRequest[]
 
@@ -1538,8 +1552,8 @@ model Exam {
   updatedAt        DateTime   @updatedAt
 
   school         School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classroom      SchoolClass    @relation(fields: [classId], references: [id], onDelete: Cascade)
-  teacherProfile TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  classroom      SchoolClass    @relation(fields: [classId], references: [id], onDelete: Restrict)
+  teacherProfile TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Restrict)
   subject        Subject?       @relation("ExamSubject", fields: [subjectId], references: [id], onDelete: SetNull)
   questions      ExamQuestion[]
   attempts       ExamAttempt[]
@@ -1613,7 +1627,7 @@ model ExamAttempt {
   updatedAt        DateTime          @updatedAt
 
   exam           Exam           @relation(fields: [examId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   answers        ExamAnswer[]
 
   @@unique([examId, studentProfileId, attemptNumber])
@@ -1727,7 +1741,7 @@ model TermResult {
   updatedAt        DateTime          @updatedAt
 
   school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   classroom      SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
   subjects       TermResultSubject[]
 
@@ -1809,7 +1823,7 @@ model ClassTermResult {
   updatedAt        DateTime          @updatedAt
 
   school    School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classroom SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  classroom SchoolClass @relation(fields: [classId], references: [id], onDelete: Restrict)
 
   @@unique([classId, sessionLabel, termIndex])
   @@index([schoolId, sessionLabel, termIndex, status])
@@ -1851,8 +1865,8 @@ model PromotionRecord {
   updatedAt        DateTime        @updatedAt
 
   school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-  fromSession    AcademicSession @relation("PromotionFrom", fields: [fromSessionId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
+  fromSession    AcademicSession @relation("PromotionFrom", fields: [fromSessionId], references: [id], onDelete: Restrict)
   toSession      AcademicSession? @relation("PromotionTo", fields: [toSessionId], references: [id], onDelete: SetNull)
 
   @@unique([studentProfileId, fromSessionId])
@@ -2607,9 +2621,9 @@ model StudentEnrolment {
   updatedAt        DateTime         @updatedAt
 
   school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
   classroom      SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
-  session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
 
   /// A student sits in exactly one class per session.
   @@unique([studentProfileId, sessionId])
@@ -2815,7 +2829,7 @@ model FeeInstalmentPlan {
   updatedAt             DateTime                @updatedAt
 
   school      School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  invoice     FeeInvoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice     FeeInvoice      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   instalments FeeInstalment[]
 
   @@index([schoolId, status])
@@ -3070,4 +3084,148 @@ model VirtualClassJoin {
   @@index([schoolId, studentProfileId, joinedAt])
   @@index([sessionId])
   @@index([schoolId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+//  Operations records: clinic, library, inventory (20261210090000).
+//
+//  These used to live in JSON files under ./data inside the container
+//  (lib/module-store.ts): no volume, not in pg_dump, a parse error read as
+//  "no records", and two concurrent writes shared one .tmp name so one of
+//  them was lost. They are ordinary tables now. The API still answers in the
+//  old envelope ({ id, schoolId, createdAt, updatedAt, data }) — the mapping
+//  lives in lib/clinic.ts, lib/library.ts and lib/inventory.ts — and
+//  scripts/import-module-store.ts loads any surviving data/*.json, keeping
+//  the original ids so the import can be re-run.
+//
+//  personId / borrowerId are free references (a student or a staff member,
+//  by whatever id the desk typed) exactly as before, not foreign keys.
+// ─────────────────────────────────────────────────────────────────────────
+
+/// One sick-bay visit. Health records are need-to-know (CLINIC_ROLES).
+model ClinicVisit {
+  id              String   @id @default(cuid())
+  schoolId        String
+  /// "STUDENT" | "STAFF"
+  personType      String
+  personId        String
+  personName      String
+  presentedAt     DateTime
+  complaints      String
+  treatment       String?
+  medicationGiven String?
+  referredOut     Boolean  @default(false)
+  parentNotified  Boolean  @default(false)
+  notes           String?
+  alertUpdated    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, presentedAt])
+  @@index([schoolId, personId])
+}
+
+/// A standing medical alert (allergy, chronic condition) for a person.
+model MedicalAlert {
+  id         String   @id @default(cuid())
+  schoolId   String
+  /// "STUDENT" | "STAFF"
+  personType String
+  personId   String
+  personName String
+  condition  String
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, personId])
+}
+
+/// A catalogue title. Copies are a count, not rows.
+model LibraryBook {
+  id            String   @id @default(cuid())
+  schoolId      String
+  title         String
+  author        String
+  isbn          String?
+  category      String?
+  copiesTotal   Int      @default(1)
+  shelfLocation String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  school School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  loans  LibraryLoan[]
+
+  @@index([schoolId, title])
+}
+
+/// A book out on loan. Returned loans are kept (returnedAt set) — the loan
+/// history is the record of who had the book.
+model LibraryLoan {
+  id           String    @id @default(cuid())
+  schoolId     String
+  bookId       String
+  /// "STUDENT" | "STAFF"
+  borrowerType String
+  borrowerId   String
+  borrowerName String
+  dueDate      DateTime
+  returnedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  book   LibraryBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([schoolId, returnedAt])
+  @@index([bookId])
+}
+
+/// A fixed asset on the school's register.
+model InventoryAsset {
+  id           String   @id @default(cuid())
+  schoolId     String
+  name         String
+  category     String?
+  code         String?
+  location     String?
+  assignedTo   String?
+  /// "GOOD" | "FAIR" | "DAMAGED" | "DISPOSED"
+  condition    String   @default("GOOD")
+  /// Free text as typed at the desk (usually YYYY-MM-DD); not all are dates.
+  purchaseDate String?
+  /// Whole naira, like the fee documents.
+  valueNaira   Int      @default(0)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  school    School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  movements InventoryMovement[]
+
+  @@index([schoolId, condition])
+}
+
+/// The movement log of an asset — append-only.
+model InventoryMovement {
+  id        String   @id @default(cuid())
+  schoolId  String
+  assetId   String
+  /// "ASSIGN" | "RETURN" | "REPAIR" | "DISPOSE" | "AUDIT"
+  action    String
+  note      String?
+  actorName String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  asset  InventoryAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@index([schoolId, createdAt])
+  @@index([assetId])
 }

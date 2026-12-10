@@ -58,7 +58,7 @@ export default function PortalPage() {
         <Reveal>
           <section className="pt-32 pb-16 bg-brand-navy px-6">
             <div className="mx-auto max-w-7xl text-center">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-famex-lime/10 border border-brand-green/30 text-brand-green text-[10px] font-bold tracking-[0.2em] uppercase mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-famex-lime/10 border border-brand-green/30 text-brand-green text-[11px] font-bold tracking-[0.2em] uppercase mb-6">
                 <LockKeyhole size={12} /> Secure Access
               </span>
               <h1 className="font-display text-white leading-[0.82] text-[clamp(3rem,11vw,9.5rem)]">
@@ -89,7 +89,7 @@ export default function PortalPage() {
                       <portal.icon size={26} strokeWidth={1.75} />
                     </div>
 
-                    <span className="font-body text-[10px] font-bold uppercase tracking-widest text-brand-green mb-2 block">
+                    <span className="font-body text-[11px] font-bold uppercase tracking-widest text-brand-green mb-2 block">
                       {portal.label}
                     </span>
                     <h3 className="font-display text-2xl text-[var(--text-primary)] mb-3 tracking-[1px]">
@@ -103,7 +103,7 @@ export default function PortalPage() {
                       {portal.features.map((feature) => (
                         <span
                           key={feature}
-                          className="text-[10px] px-2.5 py-1 rounded-full bg-[var(--surface-disabled)] text-[var(--text-muted)] font-medium"
+                          className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--surface-disabled)] text-[var(--text-muted)] font-medium"
                         >
                           {feature}
                         </span>

@@ -194,11 +194,12 @@ export default function InstalmentPlansPanel() {
       {/* Lookup + create */}
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl bg-[var(--surface-disabled)] p-4">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
             Find invoice
           </label>
           <div className="mt-2 flex gap-2">
             <input
+              aria-label="Invoice number e.g. INV-0001"
               className={inputClass}
               placeholder="Invoice number e.g. INV-0001"
               value={invoiceRef}
@@ -250,7 +251,7 @@ export default function InstalmentPlansPanel() {
                           paid {naira(f.allocatedNaira)}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${stateChip(f.state)}`}
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${stateChip(f.state)}`}
                         >
                           {f.state}
                         </span>
@@ -269,13 +270,14 @@ export default function InstalmentPlansPanel() {
         </div>
 
         <div className="rounded-2xl bg-[var(--surface-disabled)] p-4">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
             New schedule
           </label>
           <div className="mt-2 space-y-2">
             {fragments.map((fragment, index) => (
               <div key={index} className="flex items-center gap-2">
                 <input
+                  aria-label={`Instalment ${index + 1} due date`}
                   type="date"
                   className={inputClass}
                   value={fragment.dueDate}
@@ -288,6 +290,7 @@ export default function InstalmentPlansPanel() {
                   }
                 />
                 <input
+                  aria-label="Amount ₦"
                   type="number"
                   min="1"
                   step="1"
@@ -319,7 +322,7 @@ export default function InstalmentPlansPanel() {
               type="button"
               disabled={fragments.length >= 12}
               onClick={() => setFragments((rows) => [...rows, { dueDate: "", amount: "" }])}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest disabled:opacity-50"
             >
               <Plus size={12} /> Add instalment
             </button>
@@ -329,6 +332,7 @@ export default function InstalmentPlansPanel() {
             </span>
           </div>
           <input
+            aria-label="Reason / agreement note (optional)"
             className={`${inputClass} mt-3`}
             placeholder="Reason / agreement note (optional)"
             value={reason}
@@ -351,7 +355,7 @@ export default function InstalmentPlansPanel() {
       </div>
 
       {/* Active queue */}
-      <h3 className="mt-6 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+      <h3 className="mt-6 text-[11px] font-bold uppercase tracking-widest text-brand-green">
         Active plans
       </h3>
       {loading ? (
@@ -376,7 +380,7 @@ export default function InstalmentPlansPanel() {
                 <span className="flex items-center gap-3 text-xs">
                   <span>outstanding {naira(plan.outstandingNaira)}</span>
                   {plan.overdueCount ? (
-                    <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-500">
+                    <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[11px] font-bold text-red-500">
                       {plan.overdueCount} OVERDUE
                     </span>
                   ) : null}
@@ -389,7 +393,7 @@ export default function InstalmentPlansPanel() {
                   <button
                     type="button"
                     onClick={() => setCancelTarget(cancelTarget === plan.id ? null : plan.id)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500"
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-red-500"
                   >
                     <XCircle size={12} /> Cancel
                   </button>
@@ -398,6 +402,7 @@ export default function InstalmentPlansPanel() {
               {cancelTarget === plan.id ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <input
+                    aria-label="Why is this plan being cancelled? (kept permanently)"
                     className={inputClass}
                     placeholder="Why is this plan being cancelled? (kept permanently)"
                     value={cancelReason}

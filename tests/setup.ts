@@ -199,6 +199,7 @@ const mockPrisma = {
     createMany: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(),
+    deleteMany: vi.fn(),
     count: vi.fn(),
   },
   behaviorRecord: {
@@ -637,6 +638,7 @@ const mockPrisma = {
     findFirst: vi.fn(),
     findMany: vi.fn().mockResolvedValue([]),
     create: vi.fn(),
+    createMany: vi.fn().mockResolvedValue({ count: 0 }),
     update: vi.fn(),
     updateMany: vi.fn(),
     upsert: vi.fn(),

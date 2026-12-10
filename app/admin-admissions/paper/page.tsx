@@ -182,8 +182,11 @@ export default function PaperIntakePage() {
                 <h2 className="font-display text-lg text-[var(--text-primary)] mb-4">Applicant</h2>
                 <div className="grid md:grid-cols-3 gap-4">
                   <div>
-                    <label className={label}>First name *</label>
+                    <label htmlFor="paper-first-name" className={label}>
+                      First name *
+                    </label>
                     <input
+                      id="paper-first-name"
                       className={field}
                       value={form.firstName}
                       onChange={(e) => set("firstName", e.target.value)}
@@ -191,16 +194,22 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Middle name</label>
+                    <label htmlFor="paper-middle-name" className={label}>
+                      Middle name
+                    </label>
                     <input
+                      id="paper-middle-name"
                       className={field}
                       value={form.middleName}
                       onChange={(e) => set("middleName", e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className={label}>Surname *</label>
+                    <label htmlFor="paper-surname" className={label}>
+                      Surname *
+                    </label>
                     <input
+                      id="paper-surname"
                       className={field}
                       value={form.lastName}
                       onChange={(e) => set("lastName", e.target.value)}
@@ -208,8 +217,11 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Date of birth *</label>
+                    <label htmlFor="paper-date-of-birth" className={label}>
+                      Date of birth *
+                    </label>
                     <input
+                      id="paper-date-of-birth"
                       type="date"
                       className={field}
                       value={form.dateOfBirth}
@@ -218,8 +230,11 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Gender *</label>
+                    <label htmlFor="paper-gender" className={label}>
+                      Gender *
+                    </label>
                     <select
+                      id="paper-gender"
                       className={field}
                       value={form.gender}
                       onChange={(e) => set("gender", e.target.value)}
@@ -234,8 +249,11 @@ export default function PaperIntakePage() {
                     </select>
                   </div>
                   <div>
-                    <label className={label}>Class applying for *</label>
+                    <label htmlFor="paper-class-applying-for" className={label}>
+                      Class applying for *
+                    </label>
                     <select
+                      id="paper-class-applying-for"
                       className={field}
                       value={form.classApplying}
                       onChange={(e) => set("classApplying", e.target.value)}
@@ -250,8 +268,11 @@ export default function PaperIntakePage() {
                     </select>
                   </div>
                   <div>
-                    <label className={label}>State of origin *</label>
+                    <label htmlFor="paper-state-of-origin" className={label}>
+                      State of origin *
+                    </label>
                     <input
+                      id="paper-state-of-origin"
                       className={field}
                       value={form.stateOfOrigin}
                       onChange={(e) => set("stateOfOrigin", e.target.value)}
@@ -259,8 +280,11 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>LGA *</label>
+                    <label htmlFor="paper-lga" className={label}>
+                      LGA *
+                    </label>
                     <input
+                      id="paper-lga"
                       className={field}
                       value={form.lga}
                       onChange={(e) => set("lga", e.target.value)}
@@ -268,16 +292,22 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Religion</label>
+                    <label htmlFor="paper-religion" className={label}>
+                      Religion
+                    </label>
                     <input
+                      id="paper-religion"
                       className={field}
                       value={form.religion}
                       onChange={(e) => set("religion", e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className={label}>Blood group</label>
+                    <label htmlFor="paper-blood-group" className={label}>
+                      Blood group
+                    </label>
                     <select
+                      id="paper-blood-group"
                       className={field}
                       value={form.bloodGroup}
                       onChange={(e) => set("bloodGroup", e.target.value)}
@@ -290,8 +320,11 @@ export default function PaperIntakePage() {
                     </select>
                   </div>
                   <div>
-                    <label className={label}>Genotype</label>
+                    <label htmlFor="paper-genotype" className={label}>
+                      Genotype
+                    </label>
                     <select
+                      id="paper-genotype"
                       className={field}
                       value={form.genotype}
                       onChange={(e) => set("genotype", e.target.value)}
@@ -304,8 +337,11 @@ export default function PaperIntakePage() {
                     </select>
                   </div>
                   <div>
-                    <label className={label}>Preferred arm</label>
+                    <label htmlFor="paper-preferred-arm" className={label}>
+                      Preferred arm
+                    </label>
                     <input
+                      id="paper-preferred-arm"
                       className={field}
                       value={form.preferredArm}
                       onChange={(e) => set("preferredArm", e.target.value)}
@@ -321,8 +357,11 @@ export default function PaperIntakePage() {
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
                   <div>
-                    <label className={label}>Primary contact *</label>
+                    <label htmlFor="paper-primary-contact" className={label}>
+                      Primary contact *
+                    </label>
                     <select
+                      id="paper-primary-contact"
                       className={field}
                       value={form.primaryContact}
                       onChange={(e) => set("primaryContact", e.target.value)}
@@ -335,8 +374,11 @@ export default function PaperIntakePage() {
                     </select>
                   </div>
                   <div>
-                    <label className={label}>Mother&apos;s name *</label>
+                    <label htmlFor="paper-mother-apos-s-name" className={label}>
+                      Mother&apos;s name *
+                    </label>
                     <input
+                      id="paper-mother-apos-s-name"
                       className={field}
                       value={form.motherName}
                       onChange={(e) => set("motherName", e.target.value)}
@@ -344,24 +386,33 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Father&apos;s name</label>
+                    <label htmlFor="paper-father-apos-s-name" className={label}>
+                      Father&apos;s name
+                    </label>
                     <input
+                      id="paper-father-apos-s-name"
                       className={field}
                       value={form.fatherName}
                       onChange={(e) => set("fatherName", e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className={label}>Guardian name</label>
+                    <label htmlFor="paper-guardian-name" className={label}>
+                      Guardian name
+                    </label>
                     <input
+                      id="paper-guardian-name"
                       className={field}
                       value={form.guardianName}
                       onChange={(e) => set("guardianName", e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className={label}>Guardian relationship</label>
+                    <label htmlFor="paper-guardian-relationship" className={label}>
+                      Guardian relationship
+                    </label>
                     <input
+                      id="paper-guardian-relationship"
                       className={field}
                       value={form.guardianRelationship}
                       onChange={(e) => set("guardianRelationship", e.target.value)}
@@ -369,16 +420,22 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Occupation</label>
+                    <label htmlFor="paper-occupation" className={label}>
+                      Occupation
+                    </label>
                     <input
+                      id="paper-occupation"
                       className={field}
                       value={form.occupation}
                       onChange={(e) => set("occupation", e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className={label}>Phone *</label>
+                    <label htmlFor="paper-phone" className={label}>
+                      Phone *
+                    </label>
                     <input
+                      id="paper-phone"
                       className={field}
                       value={form.parentPhone}
                       onChange={(e) => set("parentPhone", e.target.value)}
@@ -387,16 +444,22 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>WhatsApp</label>
+                    <label htmlFor="paper-whatsapp" className={label}>
+                      WhatsApp
+                    </label>
                     <input
+                      id="paper-whatsapp"
                       className={field}
                       value={form.whatsappPhone}
                       onChange={(e) => set("whatsappPhone", e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className={label}>Email *</label>
+                    <label htmlFor="paper-email" className={label}>
+                      Email *
+                    </label>
                     <input
+                      id="paper-email"
                       type="email"
                       className={field}
                       value={form.parentEmail}
@@ -405,8 +468,11 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <label className={label}>Home address *</label>
+                    <label htmlFor="paper-home-address" className={label}>
+                      Home address *
+                    </label>
                     <input
+                      id="paper-home-address"
                       className={field}
                       value={form.parentAddress}
                       onChange={(e) => set("parentAddress", e.target.value)}
@@ -426,8 +492,11 @@ export default function PaperIntakePage() {
                 </h2>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className={label}>Previous school *</label>
+                    <label htmlFor="paper-previous-school" className={label}>
+                      Previous school *
+                    </label>
                     <input
+                      id="paper-previous-school"
                       className={field}
                       value={form.previousSchool}
                       onChange={(e) => set("previousSchool", e.target.value)}
@@ -435,8 +504,11 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div>
-                    <label className={label}>Previous class *</label>
+                    <label htmlFor="paper-previous-class" className={label}>
+                      Previous class *
+                    </label>
                     <input
+                      id="paper-previous-class"
                       className={field}
                       value={form.previousClass}
                       onChange={(e) => set("previousClass", e.target.value)}
@@ -444,16 +516,22 @@ export default function PaperIntakePage() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className={label}>Reason for leaving</label>
+                    <label htmlFor="paper-reason-for-leaving" className={label}>
+                      Reason for leaving
+                    </label>
                     <input
+                      id="paper-reason-for-leaving"
                       className={field}
                       value={form.reasonForLeaving}
                       onChange={(e) => set("reasonForLeaving", e.target.value)}
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className={label}>Achievements</label>
+                    <label htmlFor="paper-achievements" className={label}>
+                      Achievements
+                    </label>
                     <textarea
+                      id="paper-achievements"
                       rows={2}
                       className={field}
                       value={form.achievements}
@@ -485,8 +563,11 @@ export default function PaperIntakePage() {
                 {feePaid && (
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className={label}>Method *</label>
+                      <label htmlFor="paper-method" className={label}>
+                        Method *
+                      </label>
                       <select
+                        id="paper-method"
                         className={field}
                         value={feeMethod}
                         onChange={(e) => setFeeMethod(e.target.value as typeof feeMethod)}
@@ -497,8 +578,11 @@ export default function PaperIntakePage() {
                       </select>
                     </div>
                     <div>
-                      <label className={label}>Teller / slip reference *</label>
+                      <label htmlFor="paper-teller-slip-reference" className={label}>
+                        Teller / slip reference *
+                      </label>
                       <input
+                        id="paper-teller-slip-reference"
                         className={field}
                         value={feeReference}
                         onChange={(e) => setFeeReference(e.target.value)}
@@ -510,8 +594,11 @@ export default function PaperIntakePage() {
                 )}
 
                 <div className="mt-4">
-                  <label className={label}>Intake note</label>
+                  <label htmlFor="paper-intake-note" className={label}>
+                    Intake note
+                  </label>
                   <input
+                    id="paper-intake-note"
                     className={field}
                     value={intakeNote}
                     onChange={(e) => setIntakeNote(e.target.value)}

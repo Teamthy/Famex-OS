@@ -28,7 +28,13 @@
  */
 import { Prisma } from "@prisma/client";
 import { nextDocumentNumber } from "@/lib/document-sequence";
-import { assertIntegerAmount, assertSignedAmount, negate, sumKobo } from "@/lib/money";
+import {
+  assertIntegerAmount,
+  assertSignedAmount,
+  koboFromDb,
+  negate,
+  sumKobo,
+} from "@/lib/money";
 import {
   DEFAULT_CHART_OF_ACCOUNTS,
   isDebitNormal,
@@ -482,7 +488,7 @@ export async function reverseJournal(
       reversesJournalId: original.id,
       lines: original.lines.map((line) => ({
         accountId: line.accountId,
-        amount: negate(line.amount),
+        amount: negate(koboFromDb(line.amount, "line amount")),
         memo: line.memo ?? undefined,
         studentProfileId: line.studentProfileId,
       })),
@@ -555,8 +561,8 @@ export async function trialBalance(client: LedgerClient, schoolId: string): Prom
   const creditOf = new Map((creditSums ?? []).map((row) => [row.accountId, row._sum?.amount ?? 0]));
 
   const rows: TrialBalanceRow[] = (accounts ?? []).map((account) => {
-    const debits = assertIntegerAmount(debitOf.get(account.id) ?? 0, "debits");
-    const credits = Math.abs(assertIntegerAmount(creditOf.get(account.id) ?? 0, "credits"));
+    const debits = koboFromDb(debitOf.get(account.id), "debits");
+    const credits = Math.abs(koboFromDb(creditOf.get(account.id), "credits"));
     const balance = debits - credits;
     const type = account.type as LedgerAccountTypeKey;
     return {
@@ -602,8 +608,8 @@ export async function accountBalance(
     }),
   ]);
 
-  const debitTotal = assertIntegerAmount(debits?._sum?.amount ?? 0, "debits");
-  const creditTotal = Math.abs(assertIntegerAmount(credits?._sum?.amount ?? 0, "credits"));
+  const debitTotal = koboFromDb(debits?._sum?.amount, "debits");
+  const creditTotal = Math.abs(koboFromDb(credits?._sum?.amount, "credits"));
   return {
     accountId: account.id,
     debits: debitTotal,
@@ -687,10 +693,7 @@ export async function accountStatement(
         _sum: { amount: true },
       })
     : null;
-  const openingBalance = assertIntegerAmount(
-    openingAggregate?._sum?.amount ?? 0,
-    "opening balance",
-  );
+  const openingBalance = koboFromDb(openingAggregate?._sum?.amount, "opening balance");
 
   const lines = await client.ledgerLine.findMany({
     where: windowFilter,
@@ -716,7 +719,8 @@ export async function accountStatement(
 
   let running = openingBalance;
   const statement: StatementLine[] = (lines ?? []).map((line) => {
-    running = running + assertIntegerAmount(line.amount, "line amount");
+    const amount = koboFromDb(line.amount, "line amount");
+    running = assertIntegerAmount(running + amount, "running balance");
     return {
       id: line.id,
       journalId: line.journalId,
@@ -727,7 +731,7 @@ export async function accountStatement(
       sourceId: line.journal.sourceId,
       memo: line.memo,
       studentProfileId: line.studentProfileId,
-      amount: line.amount,
+      amount,
       runningBalance: running,
     };
   });
@@ -780,7 +784,7 @@ export async function recentJournals(
     actorUserId: journal.actorUserId,
     lines: journal.lines.map((line) => ({
       id: line.id,
-      amount: line.amount,
+      amount: koboFromDb(line.amount, "line amount"),
       memo: line.memo,
       studentProfileId: line.studentProfileId,
       accountCode: line.account.code,

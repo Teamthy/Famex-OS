@@ -256,7 +256,7 @@ function StatusCell({
     tone === "good" ? "text-brand-green" : tone === "bad" ? "text-red-500" : "text-brand-orange";
   return (
     <div className="rounded-xl bg-[var(--surface-disabled)] p-3">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+      <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
         {label}
       </div>
       <div className={`mt-1 font-mono text-sm font-bold ${color}`}>{value}</div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CreditCard, FileText, LoaderCircle, Search, Send } from "lucide-react";
 import AdminSidebar from "@/components/AdminSidebar";
@@ -132,22 +132,39 @@ export default function AdminFeesPage() {
     }
   }
 
+  // One Idempotency-Key per distinct cash entry: a double-click or a retry
+  // after a dropped connection re-sends the SAME key, so the server posts the
+  // cash once. The key changes only when the entry itself changes, and is
+  // cleared after a recorded payment so the next entry is a new one.
+  const cashIdempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+
   async function recordCash(e: React.FormEvent) {
     e.preventDefault();
     setCashBusy(true);
     try {
+      const requestBody = JSON.stringify({
+        action: "RECORD_CASH",
+        invoiceId: cashInvoiceId,
+        amount: Number(cashAmount),
+      });
+      if (cashIdempotencyRef.current?.fingerprint !== requestBody) {
+        cashIdempotencyRef.current = { fingerprint: requestBody, key: crypto.randomUUID() };
+      }
       const response = await fetch("/api/admin/fees/payments", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "RECORD_CASH",
-          invoiceId: cashInvoiceId,
-          amount: Number(cashAmount),
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": cashIdempotencyRef.current.key,
+        },
+        body: requestBody,
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || "Unable to record cash.");
-      toast("Cash payment recorded.", "success");
+      cashIdempotencyRef.current = null;
+      toast(
+        body.pendingReview ? "Cash entry queued for review." : "Cash payment recorded.",
+        "success",
+      );
       setCashInvoiceId("");
       setCashAmount("");
       await load();
@@ -184,7 +201,7 @@ export default function AdminFeesPage() {
               type="button"
               disabled={reminding || loading}
               onClick={() => void sendReminders(false)}
-              className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy disabled:opacity-50"
             >
               <Send size={14} /> {reminding ? "Queuing…" : "Remind outstanding"}
             </button>
@@ -192,31 +209,31 @@ export default function AdminFeesPage() {
               type="button"
               disabled={reminding || loading}
               onClick={() => void sendReminders(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-brand-orange px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-orange disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-brand-orange px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-orange disabled:opacity-50"
             >
               Overdue only
             </button>
             <Link
               href="/admin/fees/transfers"
-              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Payment review
             </Link>
             <Link
               href="/admin/expenses"
-              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Expenses
             </Link>
             <Link
               href="/admin/budgets"
-              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Budgets
             </Link>
             <Link
               href="/admin/finances"
-              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest"
+              className="inline-flex items-center rounded-full border border-[var(--border-default)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest"
             >
               Finance dashboard
             </Link>
@@ -243,7 +260,7 @@ export default function AdminFeesPage() {
                     key={String(label)}
                     className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
                   >
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {label}
                     </div>
                     <div className="mt-1 font-display text-2xl">
@@ -309,6 +326,7 @@ export default function AdminFeesPage() {
                   />
                 </label>
                 <select
+                  aria-label="Filter by payment status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-2.5 text-sm"
@@ -322,44 +340,46 @@ export default function AdminFeesPage() {
               </div>
 
               <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                    <tr>
-                      <th className="p-4">Student</th>
-                      <th className="p-4">Invoice</th>
-                      <th className="p-4">Status</th>
-                      <th className="p-4">Billed</th>
-                      <th className="p-4">Paid</th>
-                      <th className="p-4">Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoices.map((inv) => (
-                      <tr key={inv.id} className="border-t border-[var(--border-subtle)]">
-                        <td className="p-4">
-                          <b>{inv.student.displayName}</b>
-                          <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                            {inv.student.studentId} · {inv.student.className}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <div className="font-mono text-xs">{inv.invoiceNumber}</div>
-                          <div className="text-xs text-[var(--text-muted)]">{inv.termLabel}</div>
-                        </td>
-                        <td className="p-4">
-                          <span className="rounded-full bg-famex-lime/10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
-                            {inv.status}
-                          </span>
-                        </td>
-                        <td className="p-4">₦{inv.totalAmount.toLocaleString()}</td>
-                        <td className="p-4">₦{inv.amountPaid.toLocaleString()}</td>
-                        <td className="p-4 font-semibold text-brand-orange">
-                          ₦{inv.balanceDue.toLocaleString()}
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                      <tr>
+                        <th className="p-4">Student</th>
+                        <th className="p-4">Invoice</th>
+                        <th className="p-4">Status</th>
+                        <th className="p-4">Billed</th>
+                        <th className="p-4">Paid</th>
+                        <th className="p-4">Balance</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {invoices.map((inv) => (
+                        <tr key={inv.id} className="border-t border-[var(--border-subtle)]">
+                          <td className="p-4">
+                            <b>{inv.student.displayName}</b>
+                            <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                              {inv.student.studentId} · {inv.student.className}
+                            </span>
+                          </td>
+                          <td className="p-4">
+                            <div className="font-mono text-xs">{inv.invoiceNumber}</div>
+                            <div className="text-xs text-[var(--text-muted)]">{inv.termLabel}</div>
+                          </td>
+                          <td className="p-4">
+                            <span className="rounded-full bg-famex-lime/10 px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
+                              {inv.status}
+                            </span>
+                          </td>
+                          <td className="p-4">₦{inv.totalAmount.toLocaleString()}</td>
+                          <td className="p-4">₦{inv.amountPaid.toLocaleString()}</td>
+                          <td className="p-4 font-semibold text-brand-orange">
+                            ₦{inv.balanceDue.toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 {!invoices.length && (
                   <p className="p-10 text-center text-sm text-[var(--text-muted)]">
                     No invoices match this filter.
@@ -382,7 +402,7 @@ export default function AdminFeesPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                           {p.method}
                         </span>
                         <button

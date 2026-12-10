@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { currentSessionLabel, currentTermLabel, currentTermWindow } from "@/lib/gradebook";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/requests";
@@ -20,7 +20,7 @@ const upsertSchema = z.object({
 export async function GET() {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("budgets");
+  const moduleCheck = await requireModule("budgets", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const sessionLabel = currentSessionLabel();
@@ -89,7 +89,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("budgets");
+  const moduleCheck = await requireModule("budgets", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   let input: z.infer<typeof upsertSchema>;

@@ -347,21 +347,21 @@ export default function TeacherStudentsPage() {
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <Users className="mb-2 text-[var(--text-accent)]" size={18} />
               <div className="font-display text-2xl">{students.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Visible students
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <BookOpen className="mb-2 text-[var(--text-accent-warm)]" size={18} />
               <div className="font-display text-2xl">{assignments.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Assignments
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <UserPlus className="mb-2 text-blue-500" size={18} />
               <div className="font-display text-2xl">{suggestions.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Entrance suggestions
               </div>
             </div>
@@ -373,7 +373,7 @@ export default function TeacherStudentsPage() {
                 key={sc}
                 type="button"
                 onClick={() => setScope(sc)}
-                className={`rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-widest ${
+                className={`rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-widest ${
                   scope === sc
                     ? "bg-famex-lime text-white"
                     : "border border-[var(--input-border)] text-[var(--text-muted)]"
@@ -400,6 +400,7 @@ export default function TeacherStudentsPage() {
                 />
               </label>
               <select
+                aria-label="Filter by class"
                 value={classId}
                 onChange={(e) => setClassId(e.target.value)}
                 className="rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-2.5 text-sm"
@@ -459,69 +460,71 @@ export default function TeacherStudentsPage() {
                 <LoaderCircle className="animate-spin" size={18} /> Loading roster…
               </div>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                  <tr>
-                    <th className="p-4">Student</th>
-                    <th className="p-4">Class</th>
-                    <th className="p-4">Profile</th>
-                    <th className="p-4">Guardian</th>
-                    <th className="p-4">Access</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((s) => (
-                    <tr key={s.id} className="border-t border-[var(--border-subtle)]">
-                      <td className="p-4">
-                        <b>{s.displayName}</b>
-                        <span className="mt-1 block font-mono text-xs text-[var(--text-muted)]">
-                          {s.studentId}
-                        </span>
-                      </td>
-                      <td className="p-4">{s.className}</td>
-                      <td className="p-4">
-                        {(() => {
-                          const grade = completeness.get(s.id);
-                          if (!grade) return "—";
-                          return (
-                            <span
-                              className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                                grade.criticalMissing > 0
-                                  ? "bg-amber-500/15 text-amber-600"
-                                  : "bg-famex-lime/15 text-brand-green"
-                              }`}
-                              title={
-                                grade.missing.length
-                                  ? `Missing: ${grade.missing.map((m) => m.label).join(", ")}`
-                                  : "Nothing missing"
-                              }
-                            >
-                              {grade.score}% · {GRADE_LABELS[grade.grade]}
-                            </span>
-                          );
-                        })()}
-                      </td>
-                      <td className="p-4">
-                        {s.guardianName || "—"}
-                        <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                          {s.guardianPhone || "—"}
-                        </span>
-                      </td>
-                      <td className="p-4">
-                        <span
-                          className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                            s.canManage
-                              ? "bg-famex-lime/15 text-brand-green"
-                              : "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
-                          }`}
-                        >
-                          {s.canManage ? "Form class" : "Subject only"}
-                        </span>
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <tr>
+                      <th className="p-4">Student</th>
+                      <th className="p-4">Class</th>
+                      <th className="p-4">Profile</th>
+                      <th className="p-4">Guardian</th>
+                      <th className="p-4">Access</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {shown.map((s) => (
+                      <tr key={s.id} className="border-t border-[var(--border-subtle)]">
+                        <td className="p-4">
+                          <b>{s.displayName}</b>
+                          <span className="mt-1 block font-mono text-xs text-[var(--text-muted)]">
+                            {s.studentId}
+                          </span>
+                        </td>
+                        <td className="p-4">{s.className}</td>
+                        <td className="p-4">
+                          {(() => {
+                            const grade = completeness.get(s.id);
+                            if (!grade) return "—";
+                            return (
+                              <span
+                                className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                                  grade.criticalMissing > 0
+                                    ? "bg-amber-500/15 text-amber-600"
+                                    : "bg-famex-lime/15 text-brand-green"
+                                }`}
+                                title={
+                                  grade.missing.length
+                                    ? `Missing: ${grade.missing.map((m) => m.label).join(", ")}`
+                                    : "Nothing missing"
+                                }
+                              >
+                                {grade.score}% · {GRADE_LABELS[grade.grade]}
+                              </span>
+                            );
+                          })()}
+                        </td>
+                        <td className="p-4">
+                          {s.guardianName || "—"}
+                          <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                            {s.guardianPhone || "—"}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <span
+                            className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                              s.canManage
+                                ? "bg-famex-lime/15 text-brand-green"
+                                : "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
+                            }`}
+                          >
+                            {s.canManage ? "Form class" : "Subject only"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {!loading && !shown.length && (
               <p className="p-10 text-center text-sm text-[var(--text-muted)]">
@@ -713,7 +716,7 @@ function SubjectChecklist({
                 <span className="ml-1 text-[var(--text-muted)]">({subject.code})</span>
               ) : null}
               {subject.assignedToMe ? (
-                <span className="ml-2 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                <span className="ml-2 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                   mine
                 </span>
               ) : null}

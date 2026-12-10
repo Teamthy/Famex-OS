@@ -159,7 +159,7 @@ export default function AdminGradebookLockPage() {
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                 <ShieldCheck size={11} /> Results governance
               </span>
               {generation ? (
@@ -168,7 +168,7 @@ export default function AdminGradebookLockPage() {
                 </span>
               ) : null}
               {generation?.labelSource === "CALENDAR" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                   No term set — guessed from date
                 </span>
               ) : null}
@@ -238,7 +238,7 @@ export default function AdminGradebookLockPage() {
                       >
                         <card.icon size={18} className={`mb-3 ${card.tone}`} />
                         <div className={`font-display text-3xl ${card.tone}`}>{card.value}</div>
-                        <div className="mt-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <div className="mt-1 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                           {card.label}
                         </div>
                       </div>
@@ -270,7 +270,7 @@ export default function AdminGradebookLockPage() {
                             ].map((heading) => (
                               <th
                                 key={heading}
-                                className="px-4 py-3 text-left font-display text-[10px] uppercase tracking-wider text-[var(--text-muted)]"
+                                className="px-4 py-3 text-left font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)]"
                               >
                                 {heading}
                               </th>
@@ -300,7 +300,7 @@ export default function AdminGradebookLockPage() {
                               </td>
                               <td className="px-4 py-4">
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${statusChip(gradebook.status)}`}
+                                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${statusChip(gradebook.status)}`}
                                 >
                                   {gradebook.status === "LOCKED" ? (
                                     <Lock size={10} />
@@ -319,7 +319,7 @@ export default function AdminGradebookLockPage() {
                                       setPendingAction({ gradebook, action: "REOPEN" })
                                     }
                                     disabled={busy}
-                                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-1.5 text-[10px] font-bold text-[var(--text-secondary)] transition-all hover:bg-brand-orange hover:text-brand-navy disabled:opacity-50"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-1.5 text-[11px] font-bold text-[var(--text-secondary)] transition-all hover:bg-brand-orange hover:text-brand-navy disabled:opacity-50"
                                   >
                                     <Unlock size={12} /> Reopen
                                   </button>
@@ -327,7 +327,7 @@ export default function AdminGradebookLockPage() {
                                   <button
                                     onClick={() => setPendingAction({ gradebook, action: "LOCK" })}
                                     disabled={busy}
-                                    className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-4 py-1.5 text-[10px] font-bold text-brand-green transition-all hover:bg-famex-lime hover:text-brand-navy disabled:opacity-50"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-4 py-1.5 text-[11px] font-bold text-brand-green transition-all hover:bg-famex-lime hover:text-brand-navy disabled:opacity-50"
                                   >
                                     <Lock size={12} /> Lock Scores
                                   </button>
@@ -383,11 +383,11 @@ export default function AdminGradebookLockPage() {
                             </p>
                           </div>
                           {schoolClass.readyToGenerate ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-famex-lime/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-famex-lime/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                               <CheckCircle2 size={10} /> Ready
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                               <Clock size={10} /> Waiting
                             </span>
                           )}
@@ -397,7 +397,7 @@ export default function AdminGradebookLockPage() {
                             {schoolClass.subjects.map((subject) => (
                               <span
                                 key={subject.subjectName}
-                                className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
                                   subject.status === "LOCKED"
                                     ? "bg-famex-lime/10 text-brand-green"
                                     : "bg-[var(--surface-disabled)] text-[var(--text-muted)]"

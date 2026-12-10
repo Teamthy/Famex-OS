@@ -151,17 +151,19 @@ export default function ResultCorrectionsPanel() {
       </p>
 
       <div className="mt-5 rounded-2xl bg-[var(--surface-disabled)] p-4">
-        <h3 className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+        <h3 className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
           Request a correction
         </h3>
         <div className="mt-3 grid gap-2 md:grid-cols-4">
           <input
+            aria-label="Gradebook entry ID"
             className={inputClass}
             placeholder="Gradebook entry ID"
             value={entryId}
             onChange={(e) => setEntryId(e.target.value)}
           />
           <select
+            aria-label="Field to correct"
             className={inputClass}
             value={field}
             onChange={(e) => setField(e.target.value as (typeof FIELDS)[number])}
@@ -173,12 +175,14 @@ export default function ResultCorrectionsPanel() {
             ))}
           </select>
           <input
+            aria-label="New value"
             className={inputClass}
             placeholder={field === "comment" ? "New comment" : "New value (exact, no rounding)"}
             value={newValue}
             onChange={(e) => setNewValue(e.target.value)}
           />
           <input
+            aria-label="Reason (kept permanently)"
             className={inputClass}
             placeholder="Reason (kept permanently)"
             value={reason}
@@ -212,7 +216,7 @@ export default function ResultCorrectionsPanel() {
                   {c.studentName} · {c.subjectName} ({c.className})
                 </b>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${chip(c.status)}`}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${chip(c.status)}`}
                 >
                   {c.status}
                 </span>
@@ -242,6 +246,7 @@ export default function ResultCorrectionsPanel() {
               {c.status === "PENDING" && viewerIsAdmin ? (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <input
+                    aria-label="Decision note (optional)"
                     className={`${inputClass} max-w-xs`}
                     placeholder="Decision note (optional)"
                     value={decisionNote[c.id] ?? ""}
@@ -253,7 +258,7 @@ export default function ResultCorrectionsPanel() {
                     type="button"
                     disabled={deciding === c.id}
                     onClick={() => void decide(c, true)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
                   >
                     <CheckCircle2 size={12} /> Approve &amp; apply
                   </button>
@@ -261,7 +266,7 @@ export default function ResultCorrectionsPanel() {
                     type="button"
                     disabled={deciding === c.id}
                     onClick={() => void decide(c, false)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white disabled:opacity-50"
                   >
                     <XCircle size={12} /> Reject
                   </button>

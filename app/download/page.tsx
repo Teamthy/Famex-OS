@@ -31,7 +31,7 @@ export default async function DownloadPage() {
         <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
           {/* Left: pitch + platform steps */}
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <Smartphone size={11} /> Get the app
             </span>
 
@@ -105,7 +105,7 @@ export default async function DownloadPage() {
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center shadow-[var(--card-shadow-hover)] lg:sticky lg:top-24">
             <div className="mb-4 flex items-center justify-center gap-2 text-brand-green">
               <QrCode size={18} />
-              <span className="font-body text-[10px] font-bold uppercase tracking-[0.25em]">
+              <span className="font-body text-[11px] font-bold uppercase tracking-[0.25em]">
                 Scan to open this page
               </span>
             </div>

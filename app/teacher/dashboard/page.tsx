@@ -200,7 +200,7 @@ export default function TeacherDashboard() {
                   >
                     <card.icon className={`mb-2 ${card.color}`} size={18} />
                     <div className="font-display text-2xl">{card.value}</div>
-                    <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                       {card.label}
                     </div>
                   </div>
@@ -290,13 +290,13 @@ export default function TeacherDashboard() {
                         <div className="mt-3 flex flex-wrap gap-2">
                           <Link
                             href="/teacher/class/attendance"
-                            className="rounded-full bg-brand-orange px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-navy"
+                            className="rounded-full bg-brand-orange px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-navy"
                           >
                             Attendance
                           </Link>
                           <Link
                             href="/teacher/students"
-                            className="rounded-full border border-[var(--border-default)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest"
+                            className="rounded-full border border-[var(--border-default)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest"
                           >
                             Roster
                           </Link>
@@ -365,7 +365,7 @@ export default function TeacherDashboard() {
                               {e.attemptCount} attempts
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                          <span className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                             {e.status}
                           </span>
                         </li>
@@ -426,7 +426,7 @@ export default function TeacherDashboard() {
                           <div className="text-[var(--text-primary)]">
                             {actionLabel(entry.action)}
                           </div>
-                          <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                          <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                             {timeAgo(entry.at)}
                           </div>
                         </li>

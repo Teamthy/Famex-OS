@@ -51,7 +51,7 @@ function NavBlock({
 }) {
   return (
     <div>
-      <div className={`px-4 mb-2 text-[10px] font-bold uppercase tracking-widest ${color}`}>
+      <div className={`px-4 mb-2 text-[11px] font-bold uppercase tracking-widest ${color}`}>
         {title}
       </div>
       <nav className="space-y-1">
@@ -70,7 +70,7 @@ function NavBlock({
               <item.icon size={16} />
               <span className="flex-1 tracking-wide">{item.label}</span>
               {item.badge ? (
-                <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-brand-navy">
+                <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[11px] font-bold text-brand-navy">
                   {item.badge}
                 </span>
               ) : null}
@@ -188,7 +188,7 @@ export default function TeacherSidebar() {
     <aside className="hidden w-[280px] shrink-0 rounded-2xl bg-[var(--famex-forest-dark)] p-3 text-white lg:block">
       <div className="sticky top-24 max-h-[calc(100vh-6rem)] space-y-4 overflow-y-auto pb-4">
         <div className="rounded-2xl border border-white/10 bg-[var(--famex-primary)] p-4">
-          <div className="text-[9px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
+          <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
             Teaching workspace
           </div>
           <div className="mt-1 font-display text-sm tracking-[1px] text-white">
@@ -196,12 +196,12 @@ export default function TeacherSidebar() {
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {isSubject && (
-              <span className="rounded-full bg-famex-lime/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
+              <span className="rounded-full bg-famex-lime/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[var(--famex-lime)]">
                 Subject
               </span>
             )}
             {isForm && (
-              <span className="rounded-full bg-brand-orange/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-orange">
+              <span className="rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                 Form {me?.formClassName || ""}
               </span>
             )}

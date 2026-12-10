@@ -7,7 +7,7 @@ import {
   getInstalmentPlanForInvoice,
   projectPlan,
 } from "@/lib/fee-instalments";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { requireModule } from "@/lib/module-guard";
 import { prisma } from "@/lib/prisma";
 
@@ -55,7 +55,7 @@ async function resolveInvoiceId(schoolId: string, idOrNumber: string): Promise<s
 export async function GET(request: NextRequest) {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("fees");
+  const moduleCheck = await requireModule("fees", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const invoiceParam = request.nextUrl.searchParams.get("invoiceId");

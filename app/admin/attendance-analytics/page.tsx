@@ -169,7 +169,7 @@ export default function AdminAttendanceAnalyticsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pb-10 pt-24">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-green/30 bg-famex-lime/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-green/30 bg-famex-lime/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <BarChart3 size={12} /> Phase 3C · Attendance Analytics
             </div>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -189,10 +189,11 @@ export default function AdminAttendanceAnalyticsPage() {
             <div className="flex-1 min-w-0 space-y-6">
               <div className="grid gap-4 md:grid-cols-[1fr_220px] xl:grid-cols-[1fr_220px_220px]">
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Class scope
                   </label>
                   <select
+                    aria-label="Class scope"
                     value={selectedClassId}
                     onChange={(event) => setSelectedClassId(event.target.value)}
                     className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)] outline-none focus:border-[var(--input-border-focus)]"
@@ -209,10 +210,11 @@ export default function AdminAttendanceAnalyticsPage() {
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Month
                   </label>
                   <input
+                    aria-label="Month"
                     type="month"
                     value={selectedMonth}
                     onChange={(event) => setSelectedMonth(event.target.value)}
@@ -222,7 +224,7 @@ export default function AdminAttendanceAnalyticsPage() {
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)] xl:block hidden">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Current scope
                   </div>
                   <div className="mt-3 font-display text-2xl text-[var(--text-primary)]">
@@ -314,7 +316,7 @@ export default function AdminAttendanceAnalyticsPage() {
                           <card.icon size={18} />
                         </div>
                         <div className={`font-display text-3xl ${card.color}`}>{card.value}</div>
-                        <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           {card.label}
                         </div>
                       </div>
@@ -366,7 +368,7 @@ export default function AdminAttendanceAnalyticsPage() {
                                   <div className="font-display text-2xl text-brand-green">
                                     {item.attendanceRate}%
                                   </div>
-                                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                     attendance rate
                                   </div>
                                 </div>
@@ -429,7 +431,7 @@ export default function AdminAttendanceAnalyticsPage() {
                               className="rounded-xl bg-[var(--surface-disabled)] px-4 py-3"
                             >
                               <div className="flex items-center justify-between gap-3">
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                                <span className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                                   {item.channel}
                                 </span>
                                 <span className="font-display text-xl text-[var(--text-primary)]">
@@ -448,7 +450,7 @@ export default function AdminAttendanceAnalyticsPage() {
                               key={item.status}
                               className="rounded-xl border border-[var(--border-subtle)] px-4 py-3"
                             >
-                              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 {item.status}
                               </div>
                               <div className="mt-1 font-display text-2xl text-[var(--text-primary)]">
@@ -485,11 +487,11 @@ export default function AdminAttendanceAnalyticsPage() {
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <span
-                                    className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${item.status === "PENDING" ? "bg-brand-orange/15 text-brand-orange" : item.status === "APPROVED" ? "bg-famex-lime/15 text-brand-green" : "bg-red-500/15 text-red-500"}`}
+                                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${item.status === "PENDING" ? "bg-brand-orange/15 text-brand-orange" : item.status === "APPROVED" ? "bg-famex-lime/15 text-brand-green" : "bg-red-500/15 text-red-500"}`}
                                   >
                                     {item.status}
                                   </span>
-                                  <span className="text-[10px] text-[var(--text-muted)]">
+                                  <span className="text-[11px] text-[var(--text-muted)]">
                                     {new Date(item.createdAt).toLocaleDateString()}
                                   </span>
                                 </div>
@@ -531,7 +533,7 @@ export default function AdminAttendanceAnalyticsPage() {
                                   <div className="font-semibold text-[var(--text-primary)]">
                                     {item.displayName}
                                   </div>
-                                  <div className="text-[10px] text-[var(--text-muted)]">
+                                  <div className="text-[11px] text-[var(--text-muted)]">
                                     {item.studentId}
                                   </div>
                                 </div>
@@ -539,7 +541,7 @@ export default function AdminAttendanceAnalyticsPage() {
                                   <div className="font-display text-xl text-brand-orange">
                                     {item.concernScore}
                                   </div>
-                                  <div className="text-[10px] text-[var(--text-muted)]">
+                                  <div className="text-[11px] text-[var(--text-muted)]">
                                     concern score
                                   </div>
                                 </div>
@@ -589,7 +591,7 @@ export default function AdminAttendanceAnalyticsPage() {
                                   <div className="font-semibold text-[var(--text-primary)]">
                                     {new Date(`${item.date}T12:00:00.000Z`).toLocaleDateString()}
                                   </div>
-                                  <div className="text-[10px] text-[var(--text-muted)]">
+                                  <div className="text-[11px] text-[var(--text-muted)]">
                                     {item.sessions} session{item.sessions === 1 ? "" : "s"} ·{" "}
                                     {item.total} marks
                                   </div>
@@ -598,7 +600,7 @@ export default function AdminAttendanceAnalyticsPage() {
                                   <div className="font-display text-2xl text-brand-green">
                                     {item.attendanceRate}%
                                   </div>
-                                  <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                  <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                     attendance
                                   </div>
                                 </div>
@@ -656,11 +658,11 @@ export default function AdminAttendanceAnalyticsPage() {
                           >
                             <div className="flex items-center justify-between gap-3">
                               <span
-                                className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${item.isLocked ? "bg-famex-lime/15 text-brand-green" : "bg-brand-orange/15 text-brand-orange"}`}
+                                className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${item.isLocked ? "bg-famex-lime/15 text-brand-green" : "bg-brand-orange/15 text-brand-orange"}`}
                               >
                                 {item.isLocked ? "Locked" : "Draft"}
                               </span>
-                              <span className="text-[10px] text-[var(--text-muted)]">
+                              <span className="text-[11px] text-[var(--text-muted)]">
                                 {new Date(item.date).toLocaleDateString()}
                               </span>
                             </div>

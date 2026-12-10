@@ -228,11 +228,37 @@ describe("POST /api/student/exams/[id]/attempt — sitting window", () => {
     expect(created.deadlineAt.getTime()).toBe(closesAt.getTime());
   });
 
-  it("does not persist answers sent after the server deadline", async () => {
+  it("does not persist a SAVE sent after the server deadline (no grace for saves)", async () => {
     mockPrisma.examAttempt.findFirst.mockResolvedValue({
       id: "att_expired",
       status: "IN_PROGRESS",
       deadlineAt: new Date(Date.now() - 1),
+      exam: { questions: [{ id: "q1" }] },
+    });
+    const { PATCH } = await import("@/app/api/student/exams/[id]/attempt/route");
+    const { finalizeAttempt } = await import("@/lib/exams");
+    const request = {
+      json: async () => ({
+        attemptId: "att_expired",
+        action: "SAVE",
+        answers: [{ questionId: "q1", response: "late answer" }],
+      }),
+    } as never;
+
+    const response = await PATCH(request, params);
+
+    expect(response.status).toBe(200);
+    expect(finalizeAttempt).toHaveBeenCalledWith("att_expired");
+    expect(mockPrisma.examAnswer.upsert).not.toHaveBeenCalled();
+  });
+
+  it("does not persist a SUBMIT that arrives after the short submit grace", async () => {
+    mockPrisma.examAttempt.findFirst.mockResolvedValue({
+      id: "att_expired",
+      status: "IN_PROGRESS",
+      // The route allows a final SUBMIT 30s past the deadline (the client
+      // auto-submits AT the deadline); this one is well past that.
+      deadlineAt: new Date(Date.now() - 31_000),
       exam: { questions: [{ id: "q1" }] },
     });
     const { PATCH } = await import("@/app/api/student/exams/[id]/attempt/route");

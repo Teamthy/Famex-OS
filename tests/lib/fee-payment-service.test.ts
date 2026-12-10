@@ -579,7 +579,7 @@ describe("rejectOfflineReviewPayment — first-class queue rejection (B-04)", ()
 const reversalInput = {
   reference: baseInput.reference,
   kind: "REFUND" as const,
-  amountNaira: 25_000,
+  amountKobo: 2_500_000,
 };
 
 describe("postPaymentReversal — provider refunds and chargebacks (B-04)", () => {
@@ -607,11 +607,11 @@ describe("postPaymentReversal — provider refunds and chargebacks (B-04)", () =
   }
 
   it.each([0, -100, 10.5])(
-    "rejects a non-positive or fractional reversal amount (%i)",
-    async (amountNaira) => {
+    "rejects a non-positive or fractional reversal amount (%d kobo)",
+    async (amountKobo) => {
       const { postPaymentReversal } = await import("@/lib/fee-payment-service");
-      await expect(postPaymentReversal({ ...reversalInput, amountNaira })).rejects.toThrow(
-        /positive whole-naira integer/i,
+      await expect(postPaymentReversal({ ...reversalInput, amountKobo })).rejects.toThrow(
+        /positive integer number of kobo/i,
       );
       expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     },
@@ -663,7 +663,7 @@ describe("postPaymentReversal — provider refunds and chargebacks (B-04)", () =
   it("a partial refund keeps the payment COMPLETED and documents only the reversed part", async () => {
     primeReversal();
     const { postPaymentReversal } = await import("@/lib/fee-payment-service");
-    const result = await postPaymentReversal({ ...reversalInput, amountNaira: 10_000 });
+    const result = await postPaymentReversal({ ...reversalInput, amountKobo: 1_000_000 });
 
     expect(result.outcome).toBe("reversed");
     expect(mockPrisma.feePayment.updateMany).not.toHaveBeenCalled(); // stays COMPLETED
@@ -676,7 +676,7 @@ describe("postPaymentReversal — provider refunds and chargebacks (B-04)", () =
   it("a reversal larger than the payment caps at the payment amount", async () => {
     primeReversal();
     const { postPaymentReversal } = await import("@/lib/fee-payment-service");
-    await postPaymentReversal({ ...reversalInput, amountNaira: 999_999 });
+    await postPaymentReversal({ ...reversalInput, amountKobo: 99_999_900 });
     expect(refundData("amountNaira")).toBe(25_000);
     const audit = mockPrisma.auditLog.create.mock.calls[0][0].data;
     expect(audit.metadata).toMatchObject({ full: true, reversedNaira: 25_000 });
@@ -698,7 +698,7 @@ describe("postPaymentReversal — provider refunds and chargebacks (B-04)", () =
     const { postPaymentReversal } = await import("@/lib/fee-payment-service");
     const result = await postPaymentReversal({
       ...reversalInput,
-      amountNaira: 10_000,
+      amountKobo: 1_000_000,
       providerEventId: "refund.processed:4411",
     });
     expect(result.outcome).toBe("replay");
@@ -723,7 +723,7 @@ describe("postPaymentReversal — provider refunds and chargebacks (B-04)", () =
     const { postPaymentReversal } = await import("@/lib/fee-payment-service");
     const result = await postPaymentReversal({
       ...reversalInput,
-      amountNaira: 10_000,
+      amountKobo: 1_000_000,
       providerEventId: "refund.processed:4411",
     });
     expect(result.outcome).toBe("replay");

@@ -60,7 +60,7 @@ type Detail = {
 const inputClass =
   "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-brand-green";
 const labelClass =
-  "mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]";
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]";
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString("en-NG", {
@@ -238,7 +238,7 @@ export default function TeacherVirtualClassesPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-12">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <MonitorPlay size={11} /> Virtual classroom
             </span>
             <h1 className="mt-3 font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -419,7 +419,7 @@ export default function TeacherVirtualClassesPage() {
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <div className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                              <div className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                                 {session.className} · {session.subjectName}
                               </div>
                               <h3 className="mt-1 font-semibold text-[var(--text-primary)]">
@@ -434,7 +434,7 @@ export default function TeacherVirtualClassesPage() {
                                 {session.joinCount === 1 ? "" : "es"} recorded
                               </p>
                             </div>
-                            <span className="rounded-full bg-famex-lime/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-brand-green">
+                            <span className="rounded-full bg-famex-lime/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                               {phaseLabel(session)}
                             </span>
                           </div>
@@ -513,7 +513,7 @@ export default function TeacherVirtualClassesPage() {
                                 </div>
                               </div>
                               <span
-                                className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest ${
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${
                                   student.joinedAt
                                     ? "bg-famex-lime/10 text-brand-green"
                                     : "bg-[var(--surface-disabled)] text-[var(--text-muted)]"

@@ -46,7 +46,7 @@ export default async function VerifyReportPage({
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <ShieldCheck size={11} /> Document Verification
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -88,7 +88,7 @@ export default async function VerifyReportPage({
                     ],
                   ].map(([label, value]) => (
                     <div key={label} className="flex items-start justify-between gap-6">
-                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <span className="shrink-0 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                         {label}
                       </span>
                       <span className="text-right font-medium text-[var(--text-primary)]">

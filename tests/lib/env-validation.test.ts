@@ -70,13 +70,33 @@ describe("resolveSiteUrl", () => {
   });
 });
 
+const REDIS = {
+  UPSTASH_REDIS_REST_URL: "https://redis.example",
+  UPSTASH_REDIS_REST_TOKEN: "token",
+};
+
 describe("checkEnv — production boot contract", () => {
+  it("refuses to boot production without a shared rate-limit store", () => {
+    const result = checkEnv(env({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://school.example" }));
+    expect(result.ok).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/UPSTASH_REDIS_REST_URL/);
+  });
+
+  it("boots without Redis only with the explicit single-instance opt-out", () => {
+    const result = checkEnv(
+      env({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://school.example", ALLOW_MEMORY_RATE_LIMITS: "true" }),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.warnings.join("\n")).toMatch(/ALLOW_MEMORY_RATE_LIMITS=true/);
+  });
+
   it("boots on Vercel staging without NEXT_PUBLIC_SITE_URL or Paystack keys", () => {
     const result = checkEnv(
       env({
         NODE_ENV: "production",
         VERCEL_ENV: "preview",
         VERCEL_URL: "famex-abc-teamthy1.vercel.app",
+        ...REDIS,
       }),
     );
     expect(result.ok).toBe(true);
@@ -98,6 +118,7 @@ describe("checkEnv — production boot contract", () => {
         NEXT_PUBLIC_SITE_URL: "https://school.example",
         PAYSTACK_PUBLIC_KEY: "pk_live_abcdef",
         PAYSTACK_SECRET_KEY: "sk_live_abcdef",
+        ...REDIS,
       }),
     );
     expect(result.ok).toBe(true);
@@ -111,6 +132,7 @@ describe("checkEnv — production boot contract", () => {
         NEXT_PUBLIC_SITE_URL: "https://school.example",
         PAYSTACK_PUBLIC_KEY: "pk_test_abcdef",
         PAYSTACK_SECRET_KEY: "sk_test_abcdef",
+        ...REDIS,
       }),
     );
     expect(result.ok).toBe(true);

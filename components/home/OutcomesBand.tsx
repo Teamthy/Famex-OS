@@ -14,7 +14,7 @@ export default function OutcomesBand() {
       <div className="mx-auto max-w-[1320px]">
         <div className="mb-7 flex flex-col gap-2 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#28645b]">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#28645b]">
               The school journey
             </p>
             <h2
@@ -40,7 +40,7 @@ export default function OutcomesBand() {
               >
                 {fact.value}
               </p>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-[.14em] text-[#123a35] sm:text-xs">
+              <p className="mt-4 text-[11px] font-bold uppercase tracking-[.14em] text-[#123a35] sm:text-xs">
                 {fact.label}
               </p>
               <p className="mt-2 text-xs leading-5 text-[#52645f] sm:text-sm">{fact.note}</p>

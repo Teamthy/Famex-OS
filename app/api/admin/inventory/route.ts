@@ -2,14 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireModule } from "@/lib/module-guard";
 import { UserRole } from "@prisma/client";
 import { INVENTORY_ROLES } from "@/lib/roles";
-import {
-  addAsset,
-  addMovement,
-  assetStats,
-  listAssets,
-  listMovements,
-  updateAsset,
-} from "@/lib/inventory";
+import { addAsset, addMovement, assetStats, listAssets, listMovements } from "@/lib/inventory";
+import { logger } from "@/lib/logger";
 import { getClientIp } from "@/lib/requests";
 import { prisma } from "@/lib/prisma";
 
@@ -23,6 +17,17 @@ async function ctx() {
     "operations",
     INVENTORY_ROLES.map((role) => UserRole[role]),
   );
+}
+
+/**
+ * The record is already saved when the audit write runs, so an audit failure
+ * must not turn a successful save into an error — but it must not vanish
+ * either (it used to be `.catch(() => {})`).
+ */
+function auditFailed(error: unknown) {
+  logger.error("Inventory audit log write failed", {
+    error: error instanceof Error ? error.message : String(error),
+  });
 }
 
 export async function GET() {
@@ -63,17 +68,14 @@ export async function POST(req: NextRequest) {
             metadata: { name: asset.data.name },
           },
         })
-        .catch(() => {});
+        .catch(auditFailed);
       return NextResponse.json({ asset }, { status: 201 });
     }
     if (body?.kind === "MOVEMENT") {
+      // The log line and the condition change it implies commit together
+      // (lib/inventory.ts) — the follow-up update used to be a second step
+      // whose failure was swallowed.
       const mv = await addMovement(user.schoolId, { ...body, actorName: user.name });
-      if (body.assetId && body.action) {
-        const condition =
-          body.action === "DISPOSE" ? "DISPOSED" : body.action === "REPAIR" ? "DAMAGED" : undefined;
-        if (condition)
-          await updateAsset(user.schoolId, body.assetId, { condition }).catch(() => {});
-      }
       return NextResponse.json({ movement: mv }, { status: 201 });
     }
     return NextResponse.json({ error: "Unknown kind." }, { status: 400 });

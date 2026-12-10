@@ -141,7 +141,7 @@ export default function FeeStructuresPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <Wallet size={11} /> Bursary
             </span>
             <h1 className="mt-3 font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -184,7 +184,7 @@ export default function FeeStructuresPage() {
                 <>
                   <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                     <label className="flex-1">
-                      <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Term
                       </span>
                       <select
@@ -270,7 +270,7 @@ export default function FeeStructuresPage() {
 
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <label>
-                          <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Invoice title
                           </span>
                           <input
@@ -280,7 +280,7 @@ export default function FeeStructuresPage() {
                           />
                         </label>
                         <label>
-                          <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Due after (days) — blank for no due date
                           </span>
                           <input
@@ -297,6 +297,7 @@ export default function FeeStructuresPage() {
                         {items.map((item, index) => (
                           <div key={index} className="flex gap-2">
                             <input
+                              aria-label="Item, e.g. Tuition Fee"
                               value={item.label}
                               placeholder="Item, e.g. Tuition Fee"
                               onChange={(event) =>
@@ -309,6 +310,7 @@ export default function FeeStructuresPage() {
                               className="flex-1 rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] p-3 text-sm text-[var(--input-text)]"
                             />
                             <input
+                              aria-label="0"
                               type="number"
                               min={0}
                               value={item.amount || ""}

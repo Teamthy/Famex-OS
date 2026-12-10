@@ -9,6 +9,5 @@ export default function OgImage() {
     eyebrow: "FAMEX SCHOOLS",
     title: "EXCELLENCE IN EDUCATION.",
     subtitle: "Premium day secondary school · JSS1 to SS3",
-    footer: "ykaycollege.edu.ng",
   });
 }

@@ -32,6 +32,7 @@ export default function NewsletterSignup() {
       {!subscribed ? (
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
           <input
+            aria-label="your@email.com"
             type="email"
             required
             value={email}

@@ -682,29 +682,29 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
             <div className="truncate font-display text-lg tracking-widest text-white">
               {data.exam.title}
             </div>
-            <div className="text-[10px] uppercase tracking-widest text-white/85">
+            <div className="text-[11px] uppercase tracking-widest text-white/85">
               {data.exam.subjectName} · {answered}/{data.questions.length} answered
             </div>
           </div>
           <div className="flex items-center gap-3">
             {offline || saveState === "LOCAL" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/20 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                 <CloudOff size={11} /> Saved on device
               </span>
             ) : saveState === "SAVING" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white/85">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-white/85">
                 <LoaderCircle size={11} className="animate-spin" /> Saving
               </span>
             ) : saveState === "SAVED" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-famex-lime/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+              <span className="inline-flex items-center gap-1 rounded-full bg-famex-lime/20 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                 <CheckCircle2 size={11} /> Saved
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white/85">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-white/85">
                 <Wifi size={11} /> Ready
               </span>
             )}
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white/85">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-white/85">
               <Shield size={11} /> Monitored
             </span>
             <span
@@ -723,7 +723,7 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
           {question ? (
             <div className="rounded-[2rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 shadow-[var(--card-shadow)]">
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                   Question {index + 1} of {data.questions.length} · {question.marks} mark(s)
                 </span>
                 <button
@@ -735,7 +735,7 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
                       return next;
                     })
                   }
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
                     flagged.has(question.id)
                       ? "bg-brand-orange text-brand-navy"
                       : "bg-[var(--surface-disabled)] text-[var(--text-muted)] hover:text-brand-orange"
@@ -776,6 +776,7 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
 
                 {question.type === "FILL_BLANK" ? (
                   <input
+                    aria-label="Type your answer"
                     value={answers[question.id] || ""}
                     onChange={(event) => setAnswer(question.id, event.target.value)}
                     placeholder="Type your answer"
@@ -785,6 +786,7 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
 
                 {question.type === "ESSAY" ? (
                   <textarea
+                    aria-label="Write your answer here. It is saved automatically, even without a connection."
                     value={answers[question.id] || ""}
                     onChange={(event) => setAnswer(question.id, event.target.value)}
                     rows={8}
@@ -829,7 +831,7 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
         </div>
 
         <aside className="h-fit rounded-[2rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 shadow-[var(--card-shadow)] lg:sticky lg:top-24">
-          <div className="mb-4 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+          <div className="mb-4 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
             Question Navigator
           </div>
           <div className="grid grid-cols-5 gap-2">
@@ -856,7 +858,7 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
               );
             })}
           </div>
-          <div className="mt-5 space-y-2 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+          <div className="mt-5 space-y-2 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded bg-famex-lime/40" /> Answered ({answered})
             </div>
@@ -868,16 +870,16 @@ export default function StudentExamRunnerPage({ params }: { params: Promise<{ id
               {data.questions.length - answered})
             </div>
           </div>
-          <p className="mt-4 border-t border-[var(--border-subtle)] pt-4 text-[10px] leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-4 border-t border-[var(--border-subtle)] pt-4 text-[11px] leading-relaxed text-[var(--text-muted)]">
             Press <strong className="text-[var(--text-secondary)]">A–D</strong> to answer,{" "}
             <strong className="text-[var(--text-secondary)]">← →</strong> to move between questions.
           </p>
-          <p className="mt-3 text-[10px] leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
             Your answers are stored on this device as you type. Losing connection — or the battery —
             does not lose your paper.
           </p>
           {expired ? (
-            <p className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-red-500">
+            <p className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-red-500">
               Time up — submit now to save your answers.
             </p>
           ) : null}

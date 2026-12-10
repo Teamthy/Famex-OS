@@ -240,7 +240,7 @@ export default function PracticeRunnerPage() {
               >
                 {passed ? <CheckCircle2 size={30} /> : <RotateCcw size={30} />}
               </div>
-              <p className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-1">
+              <p className="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-1">
                 Attempt {result.attemptNumber} · practice only
               </p>
               <h1 className="font-display text-5xl text-[var(--text-primary)] mb-1">
@@ -354,7 +354,7 @@ export default function PracticeRunnerPage() {
 
           {current && (
             <div className="p-6 rounded-[2rem] bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-[var(--card-shadow)]">
-              <p className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-2">
+              <p className="text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-2">
                 Question {index + 1} of {questions.length} · {current.marks}{" "}
                 {current.marks === 1 ? "mark" : "marks"}
               </p>
@@ -386,6 +386,7 @@ export default function PracticeRunnerPage() {
                 </div>
               ) : (
                 <textarea
+                  aria-label="Type your answer"
                   value={responses[current.id] ?? ""}
                   onChange={(event) =>
                     setResponses((prev) => ({ ...prev, [current.id]: event.target.value }))

@@ -95,7 +95,7 @@ export default function GenerateInvoicesPage() {
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                 <Receipt size={11} /> Bursary
               </span>
               {data ? (
@@ -146,7 +146,7 @@ export default function GenerateInvoicesPage() {
                 <>
                   <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                     <label>
-                      <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Class
                       </span>
                       <select
@@ -182,7 +182,7 @@ export default function GenerateInvoicesPage() {
                         key={stat.label}
                         className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                           {stat.label}
                         </p>
                         <p
@@ -212,53 +212,55 @@ export default function GenerateInvoicesPage() {
                   ) : null}
 
                   <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
-                    <table className="w-full text-sm">
-                      <thead className="border-b border-[var(--border-subtle)] text-left text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-                        <tr>
-                          <th className="p-3">Student</th>
-                          <th className="p-3">Class</th>
-                          <th className="p-3 text-right">Amount</th>
-                          <th className="p-3">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--border-subtle)]">
-                        {data.rows.map((row) => (
-                          <tr key={row.studentProfileId}>
-                            <td className="p-3">
-                              <b className="text-[var(--text-primary)]">{row.displayName}</b>
-                              <span className="ml-2 text-xs text-[var(--text-muted)]">
-                                {row.studentId}
-                              </span>
-                            </td>
-                            <td className="p-3 text-[var(--text-secondary)]">{row.className}</td>
-                            <td className="p-3 text-right text-[var(--text-secondary)]">
-                              {row.blocker ? "—" : naira(row.amount)}
-                            </td>
-                            <td className="p-3">
-                              {row.blocker ? (
-                                <span className="text-xs text-red-500">{row.blocker}</span>
-                              ) : row.alreadyInvoiced ? (
-                                <span className="text-xs text-[var(--text-muted)]">
-                                  Already invoiced
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-xs text-brand-green">
-                                  <CheckCircle2 size={12} /> Will bill
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                        {!data.rows.length ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="border-b border-[var(--border-subtle)] text-left text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
                           <tr>
-                            <td colSpan={4} className="p-10 text-center text-[var(--text-muted)]">
-                              <Users size={22} className="mx-auto mb-2 opacity-50" />
-                              No active students in this selection.
-                            </td>
+                            <th className="p-3">Student</th>
+                            <th className="p-3">Class</th>
+                            <th className="p-3 text-right">Amount</th>
+                            <th className="p-3">Status</th>
                           </tr>
-                        ) : null}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border-subtle)]">
+                          {data.rows.map((row) => (
+                            <tr key={row.studentProfileId}>
+                              <td className="p-3">
+                                <b className="text-[var(--text-primary)]">{row.displayName}</b>
+                                <span className="ml-2 text-xs text-[var(--text-muted)]">
+                                  {row.studentId}
+                                </span>
+                              </td>
+                              <td className="p-3 text-[var(--text-secondary)]">{row.className}</td>
+                              <td className="p-3 text-right text-[var(--text-secondary)]">
+                                {row.blocker ? "—" : naira(row.amount)}
+                              </td>
+                              <td className="p-3">
+                                {row.blocker ? (
+                                  <span className="text-xs text-red-500">{row.blocker}</span>
+                                ) : row.alreadyInvoiced ? (
+                                  <span className="text-xs text-[var(--text-muted)]">
+                                    Already invoiced
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-xs text-brand-green">
+                                    <CheckCircle2 size={12} /> Will bill
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                          {!data.rows.length ? (
+                            <tr>
+                              <td colSpan={4} className="p-10 text-center text-[var(--text-muted)]">
+                                <Users size={22} className="mx-auto mb-2 opacity-50" />
+                                No active students in this selection.
+                              </td>
+                            </tr>
+                          ) : null}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
 
                   <button

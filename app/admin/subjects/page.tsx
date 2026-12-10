@@ -131,7 +131,7 @@ export default function AdminSubjectsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <BookOpen size={11} /> Curriculum
             </span>
             <h1 className="mt-3 font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -174,7 +174,7 @@ export default function AdminSubjectsPage() {
                 <>
                   <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
                     <label className="flex-1 min-w-[160px]">
-                      <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Level
                       </span>
                       <select
@@ -215,17 +215,19 @@ export default function AdminSubjectsPage() {
 
                   {/* Add a subject */}
                   <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
-                    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                       Add a subject to {level}
                     </p>
                     <div className="flex flex-wrap items-end gap-2">
                       <input
+                        aria-label="Subject name"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
                         placeholder="Subject name"
                         className="min-w-[180px] flex-1 rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] p-3 text-sm text-[var(--input-text)]"
                       />
                       <input
+                        aria-label="Code"
                         value={code}
                         onChange={(event) => setCode(event.target.value)}
                         placeholder="Code"
@@ -233,6 +235,7 @@ export default function AdminSubjectsPage() {
                         className="w-24 rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] p-3 text-sm uppercase text-[var(--input-text)]"
                       />
                       <select
+                        aria-label="Subject category"
                         value={category}
                         onChange={(event) =>
                           setCategory(event.target.value as "COMPULSORY" | "ELECTIVE")
@@ -272,7 +275,7 @@ export default function AdminSubjectsPage() {
                             <div className="min-w-0">
                               <b className="text-[var(--text-primary)]">{subject.name}</b>
                               {subject.code ? (
-                                <span className="ml-2 rounded bg-[var(--surface-disabled)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                <span className="ml-2 rounded bg-[var(--surface-disabled)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
                                   {subject.code}
                                 </span>
                               ) : null}

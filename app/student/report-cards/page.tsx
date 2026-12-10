@@ -251,7 +251,7 @@ export default function StudentReportCardsPage() {
                               (heading) => (
                                 <th
                                   key={heading}
-                                  className="px-4 py-3 text-left font-display text-[10px] uppercase tracking-wider text-[var(--text-muted)]"
+                                  className="px-4 py-3 text-left font-display text-[11px] uppercase tracking-wider text-[var(--text-muted)]"
                                 >
                                   {heading}
                                 </th>
@@ -273,7 +273,7 @@ export default function StudentReportCardsPage() {
                               </td>
                               <td className="px-4 py-4">
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${report.status === "RELEASED" ? "bg-famex-lime/10 text-brand-green" : "bg-brand-orange/10 text-brand-orange"}`}
+                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${report.status === "RELEASED" ? "bg-famex-lime/10 text-brand-green" : "bg-brand-orange/10 text-brand-orange"}`}
                                 >
                                   <Award size={9} /> {report.statusLabel}
                                 </span>
@@ -284,7 +284,7 @@ export default function StudentReportCardsPage() {
                               <td className="px-4 py-4">
                                 <button
                                   onClick={() => setSelectedReportId(report.id)}
-                                  className="inline-flex items-center gap-1 rounded-full bg-famex-lime/10 px-3 py-1.5 text-[10px] font-bold text-brand-green transition-all hover:bg-famex-lime hover:text-brand-navy"
+                                  className="inline-flex items-center gap-1 rounded-full bg-famex-lime/10 px-3 py-1.5 text-[11px] font-bold text-brand-green transition-all hover:bg-famex-lime hover:text-brand-navy"
                                 >
                                   <Eye size={10} /> View
                                 </button>
@@ -293,7 +293,7 @@ export default function StudentReportCardsPage() {
                                     href={`/report-cards/${encodeURIComponent(report.verificationCode)}/print`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-navy/10 px-3 py-1.5 text-[10px] font-bold text-brand-navy transition-all hover:bg-brand-navy hover:text-white"
+                                    className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-navy/10 px-3 py-1.5 text-[11px] font-bold text-brand-navy transition-all hover:bg-brand-navy hover:text-white"
                                   >
                                     <Printer size={10} /> Print
                                   </a>

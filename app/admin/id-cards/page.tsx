@@ -230,7 +230,7 @@ export default function AdminIDCardsPage() {
                   className="relative overflow-hidden rounded-2xl border border-white/10 bg-brand-navy p-4 text-white shadow-lg"
                   style={{ minHeight: 180 }}
                 >
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-green truncate">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-green truncate">
                     {schoolName}
                   </div>
                   <div className="mt-3 font-display text-xl tracking-wide">{s.displayName}</div>
@@ -242,7 +242,7 @@ export default function AdminIDCardsPage() {
                     alt={`QR ${s.studentId}`}
                     className="absolute bottom-3 right-3 h-16 w-16 rounded-md bg-white p-1"
                   />
-                  <div className="mt-8 text-[9px] uppercase tracking-widest text-white/85">
+                  <div className="mt-8 text-[11px] uppercase tracking-widest text-white/85">
                     Student identity card
                   </div>
                 </div>

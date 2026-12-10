@@ -17,6 +17,7 @@ import {
   clearToken,
   authHeaders,
   notifyAuthExpired,
+  runSessionEndedHandlers,
   type SessionUser,
 } from "@/lib/http";
 import { cachedGet, queuedWrite } from "@/lib/offline/cache";
@@ -167,6 +168,9 @@ export async function logout(): Promise<void> {
   } catch {
     // ignore — we're clearing locally anyway
   }
+  // Everything this device cached or queued for the session goes with it, so
+  // the next person to sign in on this phone starts from nothing.
+  await runSessionEndedHandlers();
   await clearToken();
 }
 
@@ -230,6 +234,9 @@ export const studentApi = {
     durationMinutes: number;
     answers: Array<{ questionId: string; response: string | null }>;
     finalize: boolean;
+    /** The signed manifest that came with the paper. Without it the server holds the sitting for review. */
+    manifest?: import("@/lib/offline/exams").OfflinePacketManifest | null;
+    signature?: string | null;
   }) =>
     api(`/api/student/exams/${examId}/attempt/offline-replay`, {
       method: "POST",

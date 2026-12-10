@@ -107,6 +107,7 @@ export default function CommandSearch() {
             <div className="flex items-center gap-3 p-4 border-b border-white/10 bg-brand-navy">
               <Search size={18} className="text-brand-green shrink-0" />
               <input
+                aria-label="Search pages, portals, features"
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -136,7 +137,7 @@ export default function CommandSearch() {
                       </div>
                       <div className="text-xs text-white/85 mt-0.5">{item.desc}</div>
                     </div>
-                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-white/10 text-white/85 uppercase tracking-wider font-bold shrink-0">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-white/85 uppercase tracking-wider font-bold shrink-0">
                       {item.type}
                     </span>
                   </button>
@@ -149,7 +150,7 @@ export default function CommandSearch() {
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t border-white/10 text-[10px] text-white/85 flex justify-between items-center bg-brand-navy">
+            <div className="p-3 border-t border-white/10 text-[11px] text-white/85 flex justify-between items-center bg-brand-navy">
               <span>Search anything on {school.name || PRODUCT_NAME}</span>
               <span className="flex items-center gap-1">
                 <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-white/85 font-mono">⌘</kbd>

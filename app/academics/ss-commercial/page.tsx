@@ -136,7 +136,7 @@ export default function SSCommercialPage() {
                   <div key={item.label} className="rounded-2xl bg-[var(--surface-disabled)] p-5">
                     <div className="flex items-center gap-2">
                       <item.icon size={16} className="text-brand-green" />
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                      <div className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                         {item.label}
                       </div>
                     </div>

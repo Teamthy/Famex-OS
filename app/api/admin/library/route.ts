@@ -3,6 +3,7 @@ import { requireModule } from "@/lib/module-guard";
 import { UserRole } from "@prisma/client";
 import { LIBRARY_ROLES } from "@/lib/roles";
 import { addBook, catalogueStats, listBooks, listLoans, loanBook, returnBook } from "@/lib/library";
+import { logger } from "@/lib/logger";
 import { getClientIp } from "@/lib/requests";
 import { prisma } from "@/lib/prisma";
 
@@ -17,6 +18,17 @@ async function adminCtx() {
     "operations",
     LIBRARY_ROLES.map((role) => UserRole[role]),
   );
+}
+
+/**
+ * The record is already saved when the audit write runs, so an audit failure
+ * must not turn a successful save into an error — but it must not vanish
+ * either (it used to be `.catch(() => {})`).
+ */
+function auditFailed(error: unknown) {
+  logger.error("Library audit log write failed", {
+    error: error instanceof Error ? error.message : String(error),
+  });
 }
 
 export async function GET() {
@@ -54,7 +66,7 @@ export async function POST(req: NextRequest) {
             metadata: { title: book.data.title },
           },
         })
-        .catch(() => {});
+        .catch(auditFailed);
       return NextResponse.json({ book }, { status: 201 });
     }
     if (body?.kind === "LOAN") {
@@ -70,7 +82,7 @@ export async function POST(req: NextRequest) {
             ipAddress: getClientIp(req),
           },
         })
-        .catch(() => {});
+        .catch(auditFailed);
       return NextResponse.json({ loan }, { status: 201 });
     }
     if (body?.kind === "RETURN") {
@@ -87,7 +99,7 @@ export async function POST(req: NextRequest) {
             ipAddress: getClientIp(req),
           },
         })
-        .catch(() => {});
+        .catch(auditFailed);
       return NextResponse.json({ loan });
     }
     return NextResponse.json({ error: "Unknown kind." }, { status: 400 });

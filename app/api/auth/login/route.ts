@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -8,16 +9,49 @@ import { resolveSchoolForRequest } from "@/lib/school-resolution";
 import { recordSecurityEvent, getUserAgent } from "@/lib/forensics";
 import { enforceRateLimit, checkRateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
-import { MFA_REQUIRED_ROLES, roleIn } from "@/lib/roles";
+import { MFA_EXPECTED_ROLES, MFA_REQUIRED_ROLES, roleIn } from "@/lib/roles";
 
 const schema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1),
 });
 
-// Fixed dummy hash for timing-oracle mitigation — always run bcrypt
-// even when the account doesn't exist, so response time is constant.
-const DUMMY_HASH = "$2a$12$abcdefghijklmnopqrstuvwxABCDEFghijklmnop012345678901234";
+// Dummy hash for timing-oracle mitigation — always run bcrypt even when the
+// account doesn't exist, so response time does not say whether it does.
+//
+// The previous value was a hand-typed string that is not a valid bcrypt hash:
+// `bcrypt.compare` rejected it in ~2 ms without doing any work, so an unknown
+// email answered a hundred times faster than a known one — the exact oracle
+// this exists to close. It is now a real hash at the same cost factor as
+// stored passwords (lib/people.ts passwordHash → 12), computed once per
+// process. The plaintext is random and discarded; nothing can match it.
+const PASSWORD_HASH_COST = 12;
+const DUMMY_HASH: Promise<string> = bcrypt.hash(
+  randomBytes(24).toString("base64url"),
+  PASSWORD_HASH_COST,
+);
+
+/**
+ * Failure limits, checked before the password and recorded only on a failure:
+ *
+ *   email+IP, 3 per 15 min     — the brute-force brake for one caller;
+ *   email+IP, 10 per day       — backoff for a caller who keeps coming back;
+ *   email, 30 per 15 min       — ceiling across all IPs for one account.
+ *
+ * The strict limit used to be keyed on the email alone. Student logins are
+ * guessable, so three bad requests locked a child out — and a short loop locked
+ * out a class. Keyed on email+IP, a guesser only locks themselves out.
+ */
+const FAILURE_LIMITS = [
+  { kind: "loginStrict", key: (email: string, ip: string) => `${email}|${ip}` },
+  { kind: "loginStrictDaily", key: (email: string, ip: string) => `${email}|${ip}` },
+  { kind: "loginEmailCeiling", key: (email: string) => email },
+] as const;
+
+async function recordLoginFailure(email: string, ip: string) {
+  // AUD-F3: count the failure, not the attempt.
+  await Promise.all(FAILURE_LIMITS.map((limit) => enforceRateLimit(limit.kind, limit.key(email, ip))));
+}
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
@@ -41,23 +75,27 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password } = schema.parse(await request.json());
 
-    // ── Per-email rate limit (3 FAILURES per 15 min) ───────────
+    // ── Failure limits (see FAILURE_LIMITS) ────────────────────
     // AUD-F3: this used to enforceRateLimit() on every attempt, so three
     // SUCCESSFUL sign-ins locked the account out for 15 minutes. Peek at the
-    // budget without consuming it; only the credential-failure paths below
+    // budgets without consuming them; only the credential-failure paths below
     // record a failure.
-    const emailLimit = await checkRateLimit("loginStrict", email);
-    if (!emailLimit.success) {
+    for (const limit of FAILURE_LIMITS) {
+      const peek = await checkRateLimit(limit.kind, limit.key(email, ip));
+      if (peek.success) continue;
       await recordSecurityEvent({
         eventType: "LOGIN_FAILED_BAD_PASSWORD",
         userEmail: email,
         ipAddress: ip,
         userAgent: ua,
-        reason: "Rate limited — too many failed attempts for this email.",
+        reason:
+          limit.kind === "loginEmailCeiling"
+            ? "Rate limited — too many failed attempts for this email across all addresses."
+            : "Rate limited — too many failed attempts for this email from this address.",
       });
       return NextResponse.json(
         { error: "Too many failed attempts for this account. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds) } },
+        { status: 429, headers: { "Retry-After": String(peek.retryAfterSeconds) } },
       );
     }
 
@@ -70,8 +108,8 @@ export async function POST(request: NextRequest) {
     // Always run bcrypt compare (real or dummy) so response time
     // is identical whether the account exists or not.
     if (!user) {
-      await bcrypt.compare(password, DUMMY_HASH); // dummy compare
-      await enforceRateLimit("loginStrict", email); // AUD-F3: count the failure, not the attempt
+      await bcrypt.compare(password, await DUMMY_HASH); // dummy compare
+      await recordLoginFailure(email, ip);
       await recordSecurityEvent({
         eventType: "LOGIN_FAILED_ACCOUNT_NOT_FOUND",
         userEmail: email,
@@ -115,7 +153,7 @@ export async function POST(request: NextRequest) {
     // ── Password check ────────────────────────────────────────
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
-      await enforceRateLimit("loginStrict", email); // AUD-F3: count the failure, not the attempt
+      await recordLoginFailure(email, ip);
       await recordSecurityEvent({
         eventType: "LOGIN_FAILED_BAD_PASSWORD",
         schoolId: user.schoolId,
@@ -198,6 +236,9 @@ export async function POST(request: NextRequest) {
         email: user.email,
         role: user.role,
         mustChangePassword: user.mustChangePassword,
+        // Not enforced (that would lock out staff who have not enrolled); the
+        // client can prompt leadership and finance accounts to turn it on.
+        mfaRecommended: roleIn(user.role, MFA_EXPECTED_ROLES),
       },
     });
     const cookie = sessionCookie(token);

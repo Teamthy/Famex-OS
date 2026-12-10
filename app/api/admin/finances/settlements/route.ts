@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { requireModule } from "@/lib/module-guard";
+import { koboFromDb } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import {
   listUnclaimedPayments,
@@ -23,7 +24,8 @@ export const runtime = "nodejs";
  * Amounts are kobo — the gateway reports kobo, and rounding them to
  * naira would invent money.
  */
-const kobo = z.number().int().nonnegative();
+// `.int()` alone admits values past 2^53 that are no longer exact integers.
+const kobo = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const recordSchema = z.object({
   action: z.literal("RECORD"),
   reference: z.string().trim().min(4).max(80),
@@ -37,7 +39,7 @@ const recordSchema = z.object({
 export async function GET() {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("fees");
+  const moduleCheck = await requireModule("fees", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const settlements = await prisma.gatewaySettlement.findMany({
@@ -56,11 +58,12 @@ export async function GET() {
       id: s.id,
       reference: s.reference,
       settledAt: s.settledAt.toISOString(),
-      grossKobo: s.grossKobo,
-      chargesKobo: s.chargesKobo,
-      netKobo: s.netKobo,
-      matchedKobo: s.matchedKobo,
-      unmatchedKobo: s.grossKobo - s.matchedKobo,
+      // BIGINT columns: converted to JSON-safe numbers at the boundary.
+      grossKobo: koboFromDb(s.grossKobo),
+      chargesKobo: koboFromDb(s.chargesKobo),
+      netKobo: koboFromDb(s.netKobo),
+      matchedKobo: koboFromDb(s.matchedKobo),
+      unmatchedKobo: koboFromDb(s.grossKobo) - koboFromDb(s.matchedKobo),
       status: s.status,
     })),
     unclaimedPayments: unclaimed.payments,

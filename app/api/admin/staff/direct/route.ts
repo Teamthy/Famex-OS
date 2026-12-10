@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { PEOPLE_ADMIN_ROLES, STAFF_ROLES, oneTimeSecret, passwordHash } from "@/lib/people";
 import { getClientIp } from "@/lib/requests";
 import { requireModule } from "@/lib/module-guard";
+import { canGrantRole } from "@/lib/roles";
+import { ROLE_GRANT_REFUSED } from "@/lib/people";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,6 +71,12 @@ export async function POST(request: NextRequest) {
       { error: "Enter valid staff details and teacher assignments." },
       { status: 400 },
     );
+  }
+
+  // Being allowed to add staff is not being allowed to add ANY staff: the
+  // creator must outrank the role they are handing out (lib/roles.ts).
+  if (!canGrantRole(user.role, input.role)) {
+    return NextResponse.json(ROLE_GRANT_REFUSED, { status: 403 });
   }
 
   if (await prisma.user.findFirst({ where: { email: input.email, schoolId: user.schoolId } })) {

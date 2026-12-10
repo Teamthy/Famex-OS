@@ -130,12 +130,14 @@ export default function AdminLibraryPage() {
                 <Plus size={18} /> Add a book
               </h2>
               <input
+                aria-label="Title"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
               <input
+                aria-label="Author"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                 placeholder="Author"
                 value={author}
@@ -143,6 +145,7 @@ export default function AdminLibraryPage() {
               />
               <div className="flex gap-3">
                 <input
+                  aria-label="Number of copies"
                   type="number"
                   min={1}
                   className="w-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
@@ -150,6 +153,7 @@ export default function AdminLibraryPage() {
                   onChange={(e) => setCopies(Number(e.target.value))}
                 />
                 <input
+                  aria-label="Shelf location"
                   className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-sm"
                   placeholder="Shelf location"
                   value={shelf}
@@ -226,7 +230,7 @@ export default function AdminLibraryPage() {
                         </p>
                       </div>
                       {overdue && (
-                        <span className="rounded-full bg-red-500/15 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-red-500">
+                        <span className="rounded-full bg-red-500/15 px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-red-500">
                           Overdue
                         </span>
                       )}

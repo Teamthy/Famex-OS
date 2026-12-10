@@ -70,13 +70,13 @@ export default function AttendanceCalendar({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-famex-lime/10 text-brand-green text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-famex-lime/10 text-brand-green text-[11px] font-bold">
             <Check size={8} strokeWidth={3} /> Present: {presentCount}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 text-red-500 text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 text-red-500 text-[11px] font-bold">
             <X size={8} strokeWidth={3} /> Absent: {absentCount}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-orange/10 text-brand-orange text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-orange/10 text-brand-orange text-[11px] font-bold">
             <Clock size={8} strokeWidth={3} /> Late: {lateCount}
           </span>
         </div>
@@ -85,7 +85,7 @@ export default function AttendanceCalendar({
       {/* Percentage bar */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-1.5">
-          <span className="font-body text-[10px] font-bold tracking-[0.15em] uppercase text-[var(--text-muted)]">
+          <span className="font-body text-[11px] font-bold tracking-[0.15em] uppercase text-[var(--text-muted)]">
             Attendance Rate
           </span>
           <span className="font-display text-xl tracking-[2px] text-brand-green">
@@ -105,7 +105,7 @@ export default function AttendanceCalendar({
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <div
             key={d}
-            className="text-center font-display text-[9px] tracking-[0.15em] uppercase text-[var(--text-muted)] py-1"
+            className="text-center font-display text-[11px] tracking-[0.15em] uppercase text-[var(--text-muted)] py-1"
           >
             {d}
           </div>
@@ -137,7 +137,7 @@ export default function AttendanceCalendar({
               </div>
               {dayData ? (
                 <div
-                  className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[8px] font-bold shadow-sm ${statusColor(
+                  className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[11px] font-bold shadow-sm ${statusColor(
                     dayData.status,
                   )}`}
                   title={`${dayData.status}${dayData.note ? ` — ${dayData.note}` : ""}`}
@@ -145,7 +145,7 @@ export default function AttendanceCalendar({
                   {statusIcon(dayData.status)}
                 </div>
               ) : (
-                <div className="w-6 h-6 mx-auto rounded-full bg-[var(--border-subtle)] flex items-center justify-center text-[8px] text-[var(--text-muted)]">
+                <div className="w-6 h-6 mx-auto rounded-full bg-[var(--border-subtle)] flex items-center justify-center text-[11px] text-[var(--text-muted)]">
                   —
                 </div>
               )}
@@ -164,19 +164,19 @@ export default function AttendanceCalendar({
       <div className="flex flex-wrap items-center justify-center gap-6 mt-6 pt-5 border-t border-[var(--border-subtle)]">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-famex-lime" />
-          <span className="font-body text-[10px] text-[var(--text-muted)]">Present</span>
+          <span className="font-body text-[11px] text-[var(--text-muted)]">Present</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
-          <span className="font-body text-[10px] text-[var(--text-muted)]">Absent</span>
+          <span className="font-body text-[11px] text-[var(--text-muted)]">Absent</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-brand-orange" />
-          <span className="font-body text-[10px] text-[var(--text-muted)]">Late</span>
+          <span className="font-body text-[11px] text-[var(--text-muted)]">Late</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[var(--surface-disabled)] border border-[var(--border-subtle)]" />
-          <span className="font-body text-[10px] text-[var(--text-muted)]">No Record</span>
+          <span className="font-body text-[11px] text-[var(--text-muted)]">No Record</span>
         </div>
       </div>
     </div>

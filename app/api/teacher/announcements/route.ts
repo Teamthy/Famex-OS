@@ -35,6 +35,12 @@ const postSchema = z.object({
   title: z.string().trim().min(2).max(140),
   body: z.string().trim().min(2).max(4000),
   audience: z.enum(["STUDENTS", "PARENTS", "BOTH"]).default("BOTH"),
+  /**
+   * UserNotification has no priority column, so "urgent" is carried where a
+   * recipient will actually see it: as a prefix on the title (and therefore on
+   * the push notification). It is also recorded in the audit log.
+   */
+  priority: z.enum(["NORMAL", "URGENT"]).default("NORMAL"),
 });
 
 /**
@@ -86,28 +92,35 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  // A Set, because siblings in one class would otherwise notify a parent twice.
-  const recipients = new Set<string>();
+  // A Map keyed by user, because siblings in one class would otherwise notify
+  // a parent twice. The value is where tapping the notice should land: every
+  // recipient used to be sent to /parent/dashboard, which a student cannot open.
+  const recipients = new Map<string, string>();
   for (const student of students) {
-    if (input.audience !== "PARENTS" && student.userId) recipients.add(student.userId);
+    if (input.audience !== "PARENTS" && student.userId) {
+      recipients.set(student.userId, "/student/announcements");
+    }
     if (input.audience !== "STUDENTS") {
       for (const link of student.parentLinks) {
-        if (link.parentProfile?.userId) recipients.add(link.parentProfile.userId);
+        if (link.parentProfile?.userId) {
+          recipients.set(link.parentProfile.userId, "/parent/dashboard");
+        }
       }
     }
   }
+  const title = input.priority === "URGENT" ? `URGENT: ${input.title}` : input.title;
 
   const { createInAppNotification } = await import("@/lib/notifications");
-  for (const userId of recipients) {
+  for (const [userId, link] of recipients) {
     await createInAppNotification({
       schoolId: ctx.user.schoolId,
       userId,
       kind: NotificationKind.BROADCAST,
-      title: input.title,
+      title,
       // Name the sender: a notice with no author is unactionable, because a
       // parent cannot tell who to reply to.
       body: `${input.body}\n\n— ${ctx.user.name}`,
-      link: "/parent/dashboard",
+      link,
     });
   }
 
@@ -118,7 +131,12 @@ export async function POST(request: NextRequest) {
       action: "TEACHER_ANNOUNCEMENT_SENT",
       entityType: "SchoolClass",
       entityId: input.classId,
-      metadata: { title: input.title, audience: input.audience, recipients: recipients.size },
+      metadata: {
+        title: input.title,
+        audience: input.audience,
+        priority: input.priority,
+        recipients: recipients.size,
+      },
       ipAddress: getClientIp(request),
     },
   });

@@ -279,7 +279,7 @@ function Inner() {
                                 {subject.name}
                               </span>
                               {subject.code ? (
-                                <span className="text-[10px] text-[var(--text-muted)]">
+                                <span className="text-[11px] text-[var(--text-muted)]">
                                   {subject.code}
                                 </span>
                               ) : null}

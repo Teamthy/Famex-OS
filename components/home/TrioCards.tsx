@@ -54,7 +54,7 @@ export default function TrioCards() {
             <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--home-dark)]/70">
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[.18em] text-[var(--home-dark)]/70">
               Learning that goes further
             </p>
             <h3
@@ -90,7 +90,7 @@ export default function TrioCards() {
             {TAGS.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-white/20 px-3 py-1 text-[10px] font-semibold text-white/80"
+                className="rounded-full border border-white/20 px-3 py-1 text-[11px] font-semibold text-white/80"
               >
                 {tag}
               </span>

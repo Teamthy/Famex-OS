@@ -86,10 +86,33 @@ const limiterConfig = {
   contact: { maxRequests: 5, windowMs: 3_600_000, prefix: "fis:contact" },
   // Authentication — brute-force / credential-stuffing protection
   login: { maxRequests: 10, windowMs: 900_000, prefix: "fis:auth:login" }, // 10 attempts per 15 min
-  loginStrict: { maxRequests: 3, windowMs: 900_000, prefix: "fis:auth:login-strict" }, // 3 failures per 15 min (per email — FAILURES only, see checkRateLimit)
+  loginStrict: { maxRequests: 3, windowMs: 900_000, prefix: "fis:auth:login-strict" }, // 3 failures per 15 min (per email+IP — FAILURES only, see checkRateLimit)
+  // Backoff for the same email+IP pair: a caller who keeps failing across
+  // windows is held for up to a day, not handed three fresh guesses every 15 min.
+  loginStrictDaily: {
+    maxRequests: 10,
+    windowMs: 86_400_000,
+    prefix: "fis:auth:login-strict-day",
+  },
+  // Ceiling per email across ALL IPs (failures only). Deliberately far above
+  // the per-IP limit: student logins are guessable, so a low per-email lock is
+  // a way for anyone to lock a whole class out. This bounds a distributed
+  // guess at one account without making lockout a one-request attack.
+  loginEmailCeiling: {
+    maxRequests: 30,
+    windowMs: 900_000,
+    prefix: "fis:auth:login-email",
+  },
   // Federated College SSO was retired with YK Virtual (W1); its limiters are
   // removed. Auth brute-force protection is covered by login/loginStrict below.
   passwordReset: { maxRequests: 3, windowMs: 3_600_000, prefix: "fis:auth:pw-reset" }, // 3 resets per hour
+  // Redeeming a reset link. Per IP; roomier than `passwordReset` because a
+  // whole computer room resets from one address at the start of term.
+  passwordResetConfirm: {
+    maxRequests: 10,
+    windowMs: 3_600_000,
+    prefix: "fis:auth:pw-reset-confirm",
+  },
   changePassword: { maxRequests: 5, windowMs: 3_600_000, prefix: "fis:auth:pw-change" }, // 5 changes per hour
   signup: { maxRequests: 5, windowMs: 3_600_000, prefix: "fis:signup" }, // 5 signups per hour
   // Staff activation — the endpoint is unauthenticated by necessity (the
@@ -149,10 +172,25 @@ const redisLimiters: Record<string, Ratelimit | null> = redis
         limiter: Ratelimit.slidingWindow(3, "15 m"),
         prefix: "fis:auth:login-strict",
       }),
+      loginStrictDaily: new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(10, "1 d"),
+        prefix: "fis:auth:login-strict-day",
+      }),
+      loginEmailCeiling: new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(30, "15 m"),
+        prefix: "fis:auth:login-email",
+      }),
       passwordReset: new Ratelimit({
         redis,
         limiter: Ratelimit.slidingWindow(3, "1 h"),
         prefix: "fis:auth:pw-reset",
+      }),
+      passwordResetConfirm: new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(10, "1 h"),
+        prefix: "fis:auth:pw-reset-confirm",
       }),
       changePassword: new Ratelimit({
         redis,
@@ -218,7 +256,10 @@ export type RateLimitKind = keyof typeof limiterConfig;
 const DISTRIBUTED_REQUIRED: ReadonlySet<RateLimitKind> = new Set<RateLimitKind>([
   "login",
   "loginStrict",
+  "loginStrictDaily",
+  "loginEmailCeiling",
   "passwordReset",
+  "passwordResetConfirm",
   "changePassword",
   "signup",
   "staffActivate",

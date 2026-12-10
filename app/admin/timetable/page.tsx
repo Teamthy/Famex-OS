@@ -171,10 +171,11 @@ export default function AdminTimetablePage() {
 
               {/* Class selector */}
               <div className="rounded-[2rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 shadow-[var(--card-shadow)]">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                   Class
                 </label>
                 <select
+                  aria-label="Class"
                   value={classId}
                   onChange={(e) => setClassId(e.target.value)}
                   className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none focus:border-brand-green"
@@ -192,6 +193,7 @@ export default function AdminTimetablePage() {
                 <h2 className="font-display text-lg text-[var(--text-primary)]">Add a slot</h2>
                 <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
                   <select
+                    aria-label="Day"
                     value={day}
                     onChange={(e) => setDay(e.target.value)}
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-green"
@@ -203,30 +205,35 @@ export default function AdminTimetablePage() {
                     ))}
                   </select>
                   <input
+                    aria-label="Start (08:00)"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
                     placeholder="Start (08:00)"
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-green"
                   />
                   <input
+                    aria-label="End (08:45)"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
                     placeholder="End (08:45)"
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-green"
                   />
                   <input
+                    aria-label="Subject (Mathematics)"
                     value={subjectName}
                     onChange={(e) => setSubjectName(e.target.value)}
                     placeholder="Subject (Mathematics)"
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-green"
                   />
                   <input
+                    aria-label="Teacher (optional)"
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
                     placeholder="Teacher (optional)"
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-green"
                   />
                   <input
+                    aria-label="Room (optional)"
                     value={room}
                     onChange={(e) => setRoom(e.target.value)}
                     placeholder="Room (optional)"

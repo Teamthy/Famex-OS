@@ -356,7 +356,7 @@ export default function TeacherCbtCenterPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <ClipboardCheck size={11} /> CBT Center
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -402,7 +402,7 @@ export default function TeacherCbtCenterPage() {
                     <div className="rounded-[2rem] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 shadow-[var(--card-shadow)] space-y-5">
                       <h2 className="font-display text-2xl text-[var(--text-primary)]">New Exam</h2>
                       <div className="grid gap-4 md:grid-cols-2">
-                        <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           Subject · Class
                           <select
                             value={form.assignmentId}
@@ -418,7 +418,7 @@ export default function TeacherCbtCenterPage() {
                             ))}
                           </select>
                         </label>
-                        <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           Exam Title
                           <input
                             value={form.title}
@@ -427,7 +427,7 @@ export default function TeacherCbtCenterPage() {
                             className="mt-2 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)]"
                           />
                         </label>
-                        <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                        <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                           Type
                           <select
                             value={form.examType}
@@ -446,7 +446,7 @@ export default function TeacherCbtCenterPage() {
                           </select>
                         </label>
                         <div className="grid grid-cols-2 gap-4">
-                          <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                          <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                             Duration (min)
                             <input
                               type="number"
@@ -459,7 +459,7 @@ export default function TeacherCbtCenterPage() {
                               className="mt-2 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)]"
                             />
                           </label>
-                          <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                          <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                             Pass Mark (%)
                             <input
                               type="number"
@@ -474,7 +474,7 @@ export default function TeacherCbtCenterPage() {
                           </label>
                         </div>
                       </div>
-                      <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                         Instructions (optional)
                         <textarea
                           value={form.instructions}
@@ -486,7 +486,7 @@ export default function TeacherCbtCenterPage() {
                           className="mt-2 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)]"
                         />
                       </label>
-                      <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                         Questions (bulk paste — blank line between questions)
                         <textarea
                           value={form.bulkQuestions}
@@ -527,7 +527,7 @@ export default function TeacherCbtCenterPage() {
                                 {exam.title}
                               </h3>
                               <span
-                                className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest ${
                                   exam.status === "PUBLISHED"
                                     ? "bg-famex-lime/10 text-brand-green"
                                     : exam.status === "CLOSED"
@@ -538,12 +538,12 @@ export default function TeacherCbtCenterPage() {
                                 {exam.statusLabel}
                               </span>
                               {exam.resultsReleased ? (
-                                <span className="rounded-full bg-famex-lime/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-green">
+                                <span className="rounded-full bg-famex-lime/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                                   Results Out
                                 </span>
                               ) : null}
                             </div>
-                            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                               <span className="inline-flex items-center gap-1">
                                 <BookOpen size={11} /> {exam.subjectName} · {exam.className}
                               </span>
@@ -564,7 +564,7 @@ export default function TeacherCbtCenterPage() {
                               <button
                                 onClick={() => void act(exam, "PUBLISH")}
                                 disabled={busy}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy hover:bg-famex-lime-soft disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy hover:bg-famex-lime-soft disabled:opacity-50"
                               >
                                 <Send size={12} /> Publish
                               </button>
@@ -573,7 +573,7 @@ export default function TeacherCbtCenterPage() {
                               <button
                                 onClick={() => void act(exam, "CLOSE")}
                                 disabled={busy}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] hover:bg-red-500 hover:text-white disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)] hover:bg-red-500 hover:text-white disabled:opacity-50"
                               >
                                 <Lock size={12} /> Close
                               </button>
@@ -586,7 +586,7 @@ export default function TeacherCbtCenterPage() {
                                 )
                               }
                               disabled={busy}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-orange hover:bg-brand-orange hover:text-brand-navy disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange/10 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-orange hover:bg-brand-orange hover:text-brand-navy disabled:opacity-50"
                             >
                               <CheckCircle2 size={12} />{" "}
                               {exam.resultsReleased ? "Hide Results" : "Release Results"}
@@ -594,7 +594,7 @@ export default function TeacherCbtCenterPage() {
                             <button
                               onClick={() => void openResults(exam.id)}
                               disabled={resultsLoading}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-green hover:bg-famex-lime hover:text-brand-navy disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-green hover:bg-famex-lime hover:text-brand-navy disabled:opacity-50"
                             >
                               <Eye size={12} /> Results
                             </button>
@@ -636,7 +636,7 @@ export default function TeacherCbtCenterPage() {
                                 <div className="font-bold text-[var(--text-primary)]">
                                   {attempt.student.displayName}
                                 </div>
-                                <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                   {attempt.student.studentId} · Attempt {attempt.attemptNumber} ·{" "}
                                   {attempt.status}
                                   {attempt.tabSwitches > 0
@@ -657,7 +657,7 @@ export default function TeacherCbtCenterPage() {
                                     })
                                   }
                                   disabled={busy}
-                                  className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-disabled)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] hover:bg-brand-orange hover:text-brand-navy disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-disabled)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)] hover:bg-brand-orange hover:text-brand-navy disabled:opacity-50"
                                 >
                                   <RotateCcw size={11} /> Retake
                                 </button>
@@ -858,7 +858,7 @@ export default function TeacherCbtCenterPage() {
                                           );
                                         }}
                                         disabled={busy}
-                                        className="rounded-full bg-famex-lime px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-navy hover:bg-famex-lime-soft disabled:opacity-50"
+                                        className="rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy hover:bg-famex-lime-soft disabled:opacity-50"
                                       >
                                         Save Score
                                       </button>

@@ -13,7 +13,7 @@ export default function VisitCta() {
     >
       <div className="grid gap-3 lg:grid-cols-[.88fr_1.12fr]">
         <div className="flex flex-col items-start rounded-[25px] bg-[#e9f0dc] p-7 text-[#123a35] sm:p-9">
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#28645b]">
+          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#28645b]">
             Come see for yourself
           </p>
           <h2

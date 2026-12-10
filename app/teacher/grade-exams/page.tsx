@@ -74,7 +74,7 @@ export default function GradeExamsPage() {
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <ClipboardCheck className="mb-2 text-[var(--text-accent)]" size={18} />
               <div className="font-display text-2xl">{toGrade.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Awaiting grading
               </div>
             </div>
@@ -83,14 +83,14 @@ export default function GradeExamsPage() {
               <div className="font-display text-2xl">
                 {toGrade.reduce((s, e) => s + e.submittedCount, 0)}
               </div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Submissions
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <LoaderCircle className="mb-2 text-blue-500" size={18} />
               <div className="font-display text-2xl">{exams.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Total exams
               </div>
             </div>
@@ -102,57 +102,59 @@ export default function GradeExamsPage() {
                 <LoaderCircle className="animate-spin" size={18} /> Loading exams…
               </div>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                  <tr>
-                    <th className="p-4">Exam</th>
-                    <th className="p-4">Subject · Class</th>
-                    <th className="p-4">Questions</th>
-                    <th className="p-4">Submissions</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {exams.map((e) => (
-                    <tr key={e.id} className="border-t border-[var(--border-subtle)]">
-                      <td className="p-4">
-                        <b>{e.title}</b>
-                      </td>
-                      <td className="p-4 text-xs text-[var(--text-muted)]">
-                        {e.subjectName} · {e.className}
-                      </td>
-                      <td className="p-4">{e.questionCount}</td>
-                      <td className="p-4 font-display text-base text-brand-green">
-                        {e.submittedCount}
-                      </td>
-                      <td className="p-4 text-xs">{e.statusLabel || e.status}</td>
-                      <td className="p-4 text-right">
-                        {e.submittedCount > 0 ? (
-                          <div className="flex justify-end gap-2">
-                            {"essayCount" in e && (e as any).essayCount > 0 && (
-                              <Link
-                                href={`/teacher/exam-center/${e.id}/mark`}
-                                className="rounded-full border border-brand-green px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-green hover:bg-famex-lime hover:text-brand-navy"
-                              >
-                                Mark theory
-                              </Link>
-                            )}
-                            <Link
-                              href={`/teacher/test-results?exam=${e.id}`}
-                              className="rounded-full bg-famex-lime px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-brand-navy"
-                            >
-                              Review {e.submittedCount}
-                            </Link>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-[var(--text-muted)]">No submissions</span>
-                        )}
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <tr>
+                      <th className="p-4">Exam</th>
+                      <th className="p-4">Subject · Class</th>
+                      <th className="p-4">Questions</th>
+                      <th className="p-4">Submissions</th>
+                      <th className="p-4">Status</th>
+                      <th className="p-4"></th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {exams.map((e) => (
+                      <tr key={e.id} className="border-t border-[var(--border-subtle)]">
+                        <td className="p-4">
+                          <b>{e.title}</b>
+                        </td>
+                        <td className="p-4 text-xs text-[var(--text-muted)]">
+                          {e.subjectName} · {e.className}
+                        </td>
+                        <td className="p-4">{e.questionCount}</td>
+                        <td className="p-4 font-display text-base text-brand-green">
+                          {e.submittedCount}
+                        </td>
+                        <td className="p-4 text-xs">{e.statusLabel || e.status}</td>
+                        <td className="p-4 text-right">
+                          {e.submittedCount > 0 ? (
+                            <div className="flex justify-end gap-2">
+                              {"essayCount" in e && (e as any).essayCount > 0 && (
+                                <Link
+                                  href={`/teacher/exam-center/${e.id}/mark`}
+                                  className="rounded-full border border-brand-green px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-green hover:bg-famex-lime hover:text-brand-navy"
+                                >
+                                  Mark theory
+                                </Link>
+                              )}
+                              <Link
+                                href={`/teacher/test-results?exam=${e.id}`}
+                                className="rounded-full bg-famex-lime px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-navy"
+                              >
+                                Review {e.submittedCount}
+                              </Link>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-[var(--text-muted)]">No submissions</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {!loading && !exams.length && (
               <p className="p-10 text-center text-sm text-[var(--text-muted)]">

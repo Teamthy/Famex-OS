@@ -207,6 +207,7 @@ export default function StudentsPage() {
                 the school was the only way to narrow the list, which is
                 useless for "show me everyone in SS2 who still owes". */}
             <select
+              aria-label="Filter by class"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
               className="rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-2.5 text-sm"
@@ -220,6 +221,7 @@ export default function StudentsPage() {
             </select>
 
             <select
+              aria-label="Filter by fee status"
               value={feeFilter}
               onChange={(e) => setFeeFilter(e.target.value)}
               className="rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-2.5 text-sm"
@@ -246,56 +248,58 @@ export default function StudentsPage() {
             </button>
           </div>
           <div className="mt-5 overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                <tr>
-                  <th className="p-4">Student</th>
-                  <th className="p-4">Class</th>
-                  <th className="p-4">Parent / Guardian</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((s) => (
-                  <tr className="border-t border-[var(--border-subtle)]" key={s.id}>
-                    <td className="p-4">
-                      {/* The rows were static text. There was no way to open a
-                          single child from here at all. */}
-                      <Link
-                        href={`/admin/students/${s.id}`}
-                        className="font-bold text-[var(--text-primary)] hover:text-brand-green hover:underline"
-                      >
-                        {s.displayName}
-                      </Link>
-                      <small className="mt-1 block font-mono text-[var(--text-muted)]">
-                        {s.studentId}
-                      </small>
-                      <span
-                        className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${
-                          s.feeStatus === "PAID"
-                            ? "bg-famex-lime/15 text-brand-green"
-                            : s.feeStatus === "OWING"
-                              ? "bg-red-500/15 text-red-500"
-                              : "bg-brand-orange/15 text-brand-orange"
-                        }`}
-                      >
-                        {s.feeStatus === "PAID"
-                          ? "Paid"
-                          : s.feeStatus === "OWING"
-                            ? `Owing ₦${Number(s.outstanding || 0).toLocaleString()}`
-                            : "Not billed"}
-                      </span>
-                    </td>
-                    <td className="p-4">{s.className}</td>
-                    <td className="p-4">
-                      {s.guardianName || "—"}
-                      <small className="mt-1 block text-[var(--text-muted)]">
-                        {s.guardianPhone || s.guardianEmail || "—"}
-                      </small>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <tr>
+                    <th className="p-4">Student</th>
+                    <th className="p-4">Class</th>
+                    <th className="p-4">Parent / Guardian</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {shown.map((s) => (
+                    <tr className="border-t border-[var(--border-subtle)]" key={s.id}>
+                      <td className="p-4">
+                        {/* The rows were static text. There was no way to open a
+                          single child from here at all. */}
+                        <Link
+                          href={`/admin/students/${s.id}`}
+                          className="font-bold text-[var(--text-primary)] hover:text-brand-green hover:underline"
+                        >
+                          {s.displayName}
+                        </Link>
+                        <small className="mt-1 block font-mono text-[var(--text-muted)]">
+                          {s.studentId}
+                        </small>
+                        <span
+                          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest ${
+                            s.feeStatus === "PAID"
+                              ? "bg-famex-lime/15 text-brand-green"
+                              : s.feeStatus === "OWING"
+                                ? "bg-red-500/15 text-red-500"
+                                : "bg-brand-orange/15 text-brand-orange"
+                          }`}
+                        >
+                          {s.feeStatus === "PAID"
+                            ? "Paid"
+                            : s.feeStatus === "OWING"
+                              ? `Owing ₦${Number(s.outstanding || 0).toLocaleString()}`
+                              : "Not billed"}
+                        </span>
+                      </td>
+                      <td className="p-4">{s.className}</td>
+                      <td className="p-4">
+                        {s.guardianName || "—"}
+                        <small className="mt-1 block text-[var(--text-muted)]">
+                          {s.guardianPhone || s.guardianEmail || "—"}
+                        </small>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!shown.length && (
               <p className="p-10 text-center text-sm text-[var(--text-muted)]">
                 No student records found.
@@ -417,7 +421,7 @@ export default function StudentsPage() {
                             {subject.name}
                             {subject.code ? ` (${subject.code})` : ""}
                           </span>
-                          <span className="ml-auto text-[10px] text-[var(--text-muted)]">
+                          <span className="ml-auto text-[11px] text-[var(--text-muted)]">
                             {compulsory ? "Compulsory" : "Elective"}
                           </span>
                         </label>

@@ -34,7 +34,7 @@ export default function HomeFaq() {
   return (
     <section className="home-below-fold mx-auto grid max-w-[1320px] gap-9 px-5 pb-16 sm:px-8 sm:pb-24 lg:grid-cols-[.78fr_1.22fr] lg:px-12">
       <div>
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-dark-soft)]">
           Need a little more information?
         </p>
         <h2
@@ -60,7 +60,7 @@ export default function HomeFaq() {
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-[var(--home-dark)] [&::-webkit-details-marker]:hidden">
               <span>
-                <span className="mr-3 text-[10px] font-bold text-[var(--home-dark-soft)]">
+                <span className="mr-3 text-[11px] font-bold text-[var(--home-dark-soft)]">
                   0{i + 1}
                 </span>
                 {item.question}
@@ -74,7 +74,7 @@ export default function HomeFaq() {
               <p className="text-xs leading-5 text-[var(--home-muted)]">{item.answer}</p>
               <a
                 href={item.href}
-                className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--home-dark)] underline decoration-[var(--home-dark)]/30 underline-offset-4"
+                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[var(--home-dark)] underline decoration-[var(--home-dark)]/30 underline-offset-4"
               >
                 {item.label} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>

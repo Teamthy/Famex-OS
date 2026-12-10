@@ -30,7 +30,7 @@
  * happens HERE and nowhere else (`lib/money.ts`), once per posting.
  */
 import type { FeePaymentMethod } from "@prisma/client";
-import { nairaToKobo, negate } from "@/lib/money";
+import { KOBO_PER_NAIRA, nairaToKobo, negate } from "@/lib/money";
 import { expenseAccountKey, type LedgerSystemKey } from "@/lib/ledger-accounts";
 import { postJournal, type LedgerClient, type PostJournalResult } from "@/lib/ledger";
 
@@ -221,13 +221,22 @@ export async function postFeeRefund(
     receiptNumber?: string | null;
     /** Whole naira, as stored on the FeeRefund document. */
     amountNaira: number;
+    /**
+     * The document's sub-naira part (FeeRefund.koboRemainder, 0–99). Only a
+     * provider reversal carries one; the journal posts the exact kobo.
+     */
+    koboRemainder?: number;
     /** The original payment's method — where the money physically leaves. */
     method: FeePaymentMethod | string | null | undefined;
     studentProfileId: string;
     actorUserId?: string | null;
   },
 ): Promise<PostJournalResult> {
-  const amount = nairaToKobo(input.amountNaira);
+  const remainder = input.koboRemainder ?? 0;
+  if (!Number.isInteger(remainder) || remainder < 0 || remainder >= KOBO_PER_NAIRA) {
+    throw new Error("A refund's kobo remainder must be a whole number from 0 to 99.");
+  }
+  const amount = nairaToKobo(input.amountNaira) + remainder;
   const memo = [input.receiptNumber, input.paymentReference].filter(Boolean).join(" · ");
 
   return postJournal(client, {

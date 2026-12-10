@@ -2,7 +2,7 @@ import { ExpenseApprovalStatus } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { approveExpense, recordExpense } from "@/lib/expenses";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { reverseJournal } from "@/lib/ledger";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/requests";
@@ -31,7 +31,7 @@ const createSchema = z.object({
 export async function GET(request: NextRequest) {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("expenses");
+  const moduleCheck = await requireModule("expenses", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const limit = Math.min(Number(request.nextUrl.searchParams.get("limit") || 100), 300);
@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("expenses");
+  const moduleCheck = await requireModule("expenses", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   let body: unknown;
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("expenses");
+  const moduleCheck = await requireModule("expenses", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const id = request.nextUrl.searchParams.get("id")?.trim();

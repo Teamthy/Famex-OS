@@ -184,17 +184,17 @@ export default function SchoolSettingsPage() {
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-[var(--famex-forest-dark)] p-3 text-xs font-semibold text-white">
                     Forest
-                    <span className="mt-1 block font-mono text-[10px] text-white/75">#123A35</span>
+                    <span className="mt-1 block font-mono text-[11px] text-white/75">#123A35</span>
                   </div>
                   <div className="rounded-xl bg-[var(--famex-lime)] p-3 text-xs font-semibold text-[var(--famex-forest-dark)]">
                     Electric lime
-                    <span className="mt-1 block font-mono text-[10px] text-[var(--famex-forest-dark)]/75">
+                    <span className="mt-1 block font-mono text-[11px] text-[var(--famex-forest-dark)]/75">
                       #B6E618
                     </span>
                   </div>
                   <div className="rounded-xl border border-[var(--famex-border)] bg-white p-3 text-xs font-semibold text-[var(--famex-ink)]">
                     Surface
-                    <span className="mt-1 block font-mono text-[10px] text-[var(--famex-text-muted)]">
+                    <span className="mt-1 block font-mono text-[11px] text-[var(--famex-text-muted)]">
                       #FFFFFF
                     </span>
                   </div>
@@ -209,7 +209,7 @@ export default function SchoolSettingsPage() {
           >
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   Terms per session
                 </dt>
                 <dd className="font-semibold text-[var(--text-primary)]">
@@ -217,7 +217,7 @@ export default function SchoolSettingsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   Week starts
                 </dt>
                 <dd className="font-semibold text-[var(--text-primary)]">
@@ -225,7 +225,7 @@ export default function SchoolSettingsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   Class positions
                 </dt>
                 <dd className="font-semibold text-[var(--text-primary)]">
@@ -233,7 +233,7 @@ export default function SchoolSettingsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   Results release
                 </dt>
                 <dd className="font-semibold text-[var(--text-primary)]">
@@ -243,7 +243,7 @@ export default function SchoolSettingsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   Invoice due
                 </dt>
                 <dd className="font-semibold text-[var(--text-primary)]">
@@ -251,7 +251,7 @@ export default function SchoolSettingsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   Currency
                 </dt>
                 <dd className="font-semibold text-[var(--text-primary)]">

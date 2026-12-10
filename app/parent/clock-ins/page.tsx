@@ -92,7 +92,7 @@ export default function ParentClockInsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)]">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <MapPin size={11} /> GPS verification
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -183,7 +183,7 @@ export default function ParentClockInsPage() {
                                 {e.eventType.replace("_", " ")}
                               </span>
                               {e.isLate && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-orange">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                                   <Clock3 size={10} /> +{e.lateMinutes}m late
                                 </span>
                               )}

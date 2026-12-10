@@ -81,6 +81,8 @@ export async function syncOfflineExams(onProgress?: (p: SyncProgress) => void): 
           durationMinutes: pkg.exam.durationMinutes,
           answers: answers.map((a) => ({ questionId: a.questionId, response: a.response })),
           finalize: attempt.submitted,
+          manifest: pkg.manifest ?? null,
+          signature: pkg.signature ?? null,
         });
         if (res?.attemptId) {
           await updateAttemptSync(attempt.attemptId, {
@@ -116,6 +118,8 @@ export async function syncOfflineExams(onProgress?: (p: SyncProgress) => void): 
             durationMinutes: pkg.exam.durationMinutes,
             answers: answers.map((a) => ({ questionId: a.questionId, response: a.response })),
             finalize: true,
+            manifest: pkg.manifest ?? null,
+            signature: pkg.signature ?? null,
           });
           if (res?.submitted || res?.ok) {
             await updateAttemptSync(attempt.attemptId, {

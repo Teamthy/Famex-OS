@@ -1,7 +1,7 @@
 import { FeeRefundStatus } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdminFinanceContext } from "@/lib/finance";
+import { FINANCE_ADMIN_ROLES, getAdminFinanceContext } from "@/lib/finance";
 import { decideRefund, requestRefund } from "@/lib/fee-adjustments";
 import { requireModule } from "@/lib/module-guard";
 import { prisma } from "@/lib/prisma";
@@ -32,7 +32,7 @@ const decideSchema = z.object({
 export async function GET() {
   const context = await getAdminFinanceContext();
   if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const moduleCheck = await requireModule("fees");
+  const moduleCheck = await requireModule("fees", FINANCE_ADMIN_ROLES);
   if (!moduleCheck.ok) return moduleCheck.response;
 
   const refunds = await prisma.feeRefund.findMany({

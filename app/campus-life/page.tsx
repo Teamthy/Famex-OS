@@ -83,7 +83,7 @@ export default function CampusLifePage() {
                     <p className="font-body text-sm text-[var(--text-secondary)] leading-relaxed mb-4">
                       {item.desc}
                     </p>
-                    <span className="font-body text-[10px] font-bold tracking-[0.15em] uppercase text-[var(--accent-primary)]">
+                    <span className="font-body text-[11px] font-bold tracking-[0.15em] uppercase text-[var(--accent-primary)]">
                       {item.stat}
                     </span>
                   </div>

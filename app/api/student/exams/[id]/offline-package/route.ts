@@ -30,6 +30,11 @@ export const dynamic = "force-dynamic";
  * network: the questions, the options, the mark values, the duration, and a
  * signed manifest identifying this exact version of the paper.
  *
+ * It is released only when the sitting may start now, or is already in
+ * progress. Before the window, after it, after a hand-in, or for a paper that is
+ * not published, the answer is the refusal and the paper's public details —
+ * never the questions.
+ *
  * It does NOT carry `correctKey`, `correctText`, or any explanation. The device
  * cannot mark, and must not be able to. Grading happens on the server from the
  * stored responses, with the same code as a live sitting — which is also why an
@@ -115,8 +120,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     latestAttempt && latestAttempt.status !== ExamAttemptStatus.IN_PROGRESS,
   );
 
-  // A student who has already sat the paper gets the package back only to READ
-  // it (review), never to start a second sitting.
+  // A student who has already sat the paper cannot start a second sitting
+  // without a retake grant.
   let canStart = exam.status === ExamStatus.PUBLISHED;
   let refusal: string | null = null;
   if (canStart) {
@@ -231,6 +236,46 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
         }
       }
     }
+  }
+
+  // ── The paper is released to a sitting, and to nothing else ────────────────
+  // `canStart` used to be advisory: it travelled in the body next to the full
+  // question set, the manifest and a valid signature, so any student in the
+  // class could read a paper days before its window (and a DRAFT, given its
+  // id) just by calling this URL. The refusal is now a refusal.
+  //
+  // The two cases that DO get the paper: a sitting that may start now (the
+  // server attempt was created or found above), or one already in progress
+  // that needs its paper back to resume. Everything else gets the paper's
+  // public details and the reason — with a non-2xx status, because clients
+  // already in the field store whatever a 200 hands them.
+  const hasOpenSitting = latestAttempt?.status === ExamAttemptStatus.IN_PROGRESS;
+  if (!canStart && !hasOpenSitting) {
+    // A paper that is not published does not exist as far as a student who has
+    // never sat it is concerned.
+    if (exam.status === ExamStatus.DRAFT && !latestAttempt) {
+      return NextResponse.json({ error: "Exam not found for your class." }, { status: 404 });
+    }
+    return NextResponse.json(
+      {
+        error: refusal ?? "This paper is not open right now.",
+        code: "PAPER_NOT_AVAILABLE",
+        canStart: false,
+        refusal,
+        availability,
+        attemptId: null,
+        exam: {
+          id: exam.id,
+          title: exam.title,
+          subjectName: exam.subjectName,
+          examType: exam.examType,
+          durationMinutes: examMinutes(exam),
+          scheduledFor: exam.scheduledFor?.toISOString() ?? null,
+          availableUntil: exam.availableUntil?.toISOString() ?? null,
+        },
+      },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   let attemptMetadata: Prisma.JsonValue | null = latestAttempt?.metadata ?? null;

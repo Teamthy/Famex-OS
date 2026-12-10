@@ -324,7 +324,7 @@ export default function TeacherGradebookPage() {
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                 <BookOpen size={11} /> Live gradebook
               </span>
               {data?.gradebook ? (
@@ -380,10 +380,11 @@ export default function TeacherGradebookPage() {
                 <>
                   <div className="grid gap-4 md:grid-cols-4">
                     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)] md:col-span-2">
-                      <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Subject · Class
                       </label>
                       <select
+                        aria-label="Subject · Class"
                         value={selectedAssignmentId}
                         onChange={(event) => void loadGradebook(event.target.value)}
                         disabled={saving}
@@ -397,7 +398,7 @@ export default function TeacherGradebookPage() {
                       </select>
                     </div>
                     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Status
                       </div>
                       <div
@@ -418,7 +419,7 @@ export default function TeacherGradebookPage() {
                       </div>
                     </div>
                     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Class Average
                       </div>
                       <div className="flex items-center gap-2 font-display text-2xl text-[var(--text-accent)]">
@@ -498,22 +499,22 @@ export default function TeacherGradebookPage() {
                       <table className="w-full text-sm">
                         <thead className="bg-brand-navy">
                           <tr>
-                            <th className="px-4 py-3 text-left font-display text-[10px] uppercase tracking-wider text-white/85">
+                            <th className="px-4 py-3 text-left font-display text-[11px] uppercase tracking-wider text-white/85">
                               Student
                             </th>
                             {SCORE_FIELDS.map((field) => (
                               <th
                                 key={field.key}
-                                className="px-4 py-3 text-center font-display text-[10px] uppercase tracking-wider text-white/85"
+                                className="px-4 py-3 text-center font-display text-[11px] uppercase tracking-wider text-white/85"
                               >
                                 {field.label}{" "}
                                 <span className="text-white/85">/{limits[field.key]}</span>
                               </th>
                             ))}
-                            <th className="px-4 py-3 text-center font-display text-[10px] uppercase tracking-wider text-white/85">
+                            <th className="px-4 py-3 text-center font-display text-[11px] uppercase tracking-wider text-white/85">
                               Total
                             </th>
-                            <th className="px-4 py-3 text-center font-display text-[10px] uppercase tracking-wider text-white/85">
+                            <th className="px-4 py-3 text-center font-display text-[11px] uppercase tracking-wider text-white/85">
                               Grade
                             </th>
                           </tr>
@@ -530,7 +531,7 @@ export default function TeacherGradebookPage() {
                                   <div className="font-bold text-[var(--text-primary)]">
                                     {row.displayName}
                                   </div>
-                                  <div className="text-[10px] text-[var(--text-muted)]">
+                                  <div className="text-[11px] text-[var(--text-muted)]">
                                     {row.studentId}
                                   </div>
                                 </td>
@@ -562,7 +563,7 @@ export default function TeacherGradebookPage() {
                                 </td>
                                 <td className="px-4 py-3 text-center">
                                   <span
-                                    className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${
                                       row.total >= 70
                                         ? "bg-famex-lime/15 text-brand-green"
                                         : row.total >= 45

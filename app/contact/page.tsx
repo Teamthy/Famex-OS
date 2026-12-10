@@ -98,7 +98,7 @@ export default function ContactPage() {
                     >
                       <i.icon className="text-brand-green" size={20} />
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-brand-green tracking-widest">
+                        <p className="text-[11px] font-bold uppercase text-brand-green tracking-widest">
                           {i.label}
                         </p>
                         <p className="text-sm text-[var(--text-primary)] font-medium">{i.val}</p>

@@ -178,10 +178,11 @@ export default function StudentAttendancePage() {
                 </div>
               </div>
               <div className="rounded-2xl bg-white/5 px-4 py-3">
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.18em] text-white/85">
                   Month
                 </label>
                 <input
+                  aria-label="Month"
                   type="month"
                   value={selectedMonth}
                   onChange={(event) => setSelectedMonth(event.target.value)}
@@ -243,7 +244,7 @@ export default function StudentAttendancePage() {
                               </h2>
                               <div className="mt-3 flex flex-wrap gap-2">
                                 <span
-                                  className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                                  className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${
                                     clock.today?.status === "IN"
                                       ? "bg-famex-lime/15 text-brand-green"
                                       : clock.today?.status === "OUT"
@@ -254,7 +255,7 @@ export default function StudentAttendancePage() {
                                   {clock.today?.status}
                                 </span>
                                 {clock.today?.isLate && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                                     <Clock size={12} /> Late +{clock.today.lateMinutes}m
                                   </span>
                                 )}
@@ -292,7 +293,7 @@ export default function StudentAttendancePage() {
                                   alt="Today's student attendance QR code"
                                   className="mx-auto h-32 w-32 rounded-xl bg-white p-2"
                                 />
-                                <p className="mt-2 max-w-36 text-[10px] text-[var(--text-muted)]">
+                                <p className="mt-2 max-w-36 text-[11px] text-[var(--text-muted)]">
                                   Show this date-bound QR to the school attendance scanner. It
                                   refreshes each school day.
                                 </p>
@@ -376,21 +377,21 @@ export default function StudentAttendancePage() {
                           <div className="font-display text-xl text-brand-green">
                             {data.summary.present}
                           </div>
-                          <div className="text-[9px] text-[var(--text-muted)]">Present</div>
+                          <div className="text-[11px] text-[var(--text-muted)]">Present</div>
                         </div>
                         <div className="rounded-xl bg-red-500/10 p-4 text-center">
                           <X size={18} className="mx-auto mb-1 text-red-500" />
                           <div className="font-display text-xl text-red-500">
                             {data.summary.absent}
                           </div>
-                          <div className="text-[9px] text-[var(--text-muted)]">Absent</div>
+                          <div className="text-[11px] text-[var(--text-muted)]">Absent</div>
                         </div>
                         <div className="rounded-xl bg-brand-orange/10 p-4 text-center">
                           <Clock size={18} className="mx-auto mb-1 text-brand-orange" />
                           <div className="font-display text-xl text-brand-orange">
                             {data.summary.late}
                           </div>
-                          <div className="text-[9px] text-[var(--text-muted)]">Late</div>
+                          <div className="text-[11px] text-[var(--text-muted)]">Late</div>
                         </div>
                       </div>
                     </div>
@@ -413,7 +414,7 @@ export default function StudentAttendancePage() {
                                 key={day.date}
                                 className="rounded-xl bg-[var(--surface-disabled)] px-4 py-3"
                               >
-                                <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                                <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                                   {new Date(`${day.date}T12:00:00.000Z`).toLocaleDateString()} ·{" "}
                                   {day.status}
                                 </div>

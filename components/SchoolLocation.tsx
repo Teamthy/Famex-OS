@@ -17,7 +17,7 @@ export function SchoolLocation() {
   if (!address) {
     return (
       <div className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] p-6 shadow-[var(--card-shadow)]">
-        <div className="text-[10px] uppercase tracking-widest text-brand-green font-bold mb-1">
+        <div className="text-[11px] uppercase tracking-widest text-brand-green font-bold mb-1">
           Visit Us
         </div>
         <p className="text-[var(--text-primary)] leading-relaxed">
@@ -50,7 +50,7 @@ export function SchoolLocation() {
             <MapPin size={22} />
           </div>
           <div className="flex-1">
-            <div className="text-[10px] uppercase tracking-widest text-brand-green font-bold mb-1">
+            <div className="text-[11px] uppercase tracking-widest text-brand-green font-bold mb-1">
               Our Campus Address
             </div>
             <div className="text-[var(--text-primary)] font-medium leading-relaxed">{address}</div>

@@ -30,6 +30,13 @@ export const STAFF_ROLES = [
   UserRole.NURSE,
 ] as const;
 
+/** The refusal every staff-provisioning route gives for a role above the caller. */
+export const ROLE_GRANT_REFUSED = {
+  error:
+    "You cannot create or assign that role. Ask a more senior administrator to set up this account.",
+  code: "ROLE_NOT_GRANTABLE",
+} as const;
+
 export const hashValue = (value: string) => createHash("sha256").update(value).digest("hex");
 export const oneTimeSecret = () => randomBytes(18).toString("base64url");
 export const studentNumber = () =>

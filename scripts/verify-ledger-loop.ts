@@ -66,7 +66,10 @@ const STUDENT_ID = "ledgerverify_student";
 let failures = 0;
 
 function check(name: string, actual: unknown, expected: unknown) {
-  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  // Ledger sums come back from Postgres as bigint (BIGINT kobo columns).
+  const plain = (v: unknown) =>
+    JSON.stringify(v, (_key, value) => (typeof value === "bigint" ? Number(value) : value));
+  const ok = plain(actual) === plain(expected);
   if (!ok) failures += 1;
   console.log(
     `${ok ? "  PASS" : "  FAIL"}  ${name}` + (ok ? "" : `  (got ${actual}, want ${expected})`),
@@ -83,8 +86,14 @@ async function cleanup() {
   // `LedgerLine_balanced` trigger sees the journal already gone and lets the
   // tear-down through. Deleting the lines alone would be refused — correctly —
   // because that is emptying a journal that still exists.
-  await prisma.ledgerJournal.deleteMany({ where: { schoolId: SCHOOL } });
-  await prisma.ledgerLine.deleteMany({ where: { schoolId: SCHOOL } });
+  // The ledger is append-only (delete-blocking trigger) and lines Restrict
+  // their journal, so a scratch tear-down uses the supervised-repair switch,
+  // lines first, in one transaction: the deferred balance check sees both gone.
+  await prisma.$transaction([
+    prisma.$executeRaw`SET LOCAL app.allow_ledger_delete = 'on'`,
+    prisma.ledgerLine.deleteMany({ where: { schoolId: SCHOOL } }),
+    prisma.ledgerJournal.deleteMany({ where: { schoolId: SCHOOL } }),
+  ]);
   await prisma.ledgerAccount.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.feeDiscount.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.feeRefund.deleteMany({ where: { schoolId: SCHOOL } });
@@ -274,7 +283,7 @@ async function main() {
     "every line is an integer number of kobo",
     (
       await prisma.ledgerLine.findMany({ where: { schoolId: SCHOOL }, select: { amount: true } })
-    ).every((line) => Number.isSafeInteger(line.amount)),
+    ).every((line) => Number.isSafeInteger(Number(line.amount)) && typeof line.amount === "bigint"),
   );
 
   // ── 5. Idempotency (Rule 4) ─────────────────────────────────────────────

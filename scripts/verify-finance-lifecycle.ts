@@ -70,11 +70,14 @@ const ADMIN = { userId: ADMIN_ID, role: "ADMIN" } as const;
 let failures = 0;
 
 function check(name: string, actual: unknown, expected: unknown) {
-  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  // Ledger sums come back from Postgres as bigint (BIGINT kobo columns).
+  const plain = (v: unknown) =>
+    JSON.stringify(v, (_key, value) => (typeof value === "bigint" ? Number(value) : value));
+  const ok = plain(actual) === plain(expected);
   if (!ok) failures += 1;
   console.log(
     `${ok ? "  PASS" : "  FAIL"}  ${name}` +
-      (ok ? "" : `  (got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)})`),
+      (ok ? "" : `  (got ${plain(actual)}, want ${plain(expected)})`),
   );
 }
 
@@ -87,8 +90,14 @@ async function cleanup() {
   // Journals FIRST: deleting a journal cascades to its lines, so the deferred
   // `LedgerLine_balanced` trigger sees the journal already gone and lets the
   // tear-down through.
-  await prisma.ledgerJournal.deleteMany({ where: { schoolId: SCHOOL } });
-  await prisma.ledgerLine.deleteMany({ where: { schoolId: SCHOOL } });
+  // The ledger is append-only (delete-blocking trigger) and lines Restrict
+  // their journal, so a scratch tear-down uses the supervised-repair switch,
+  // lines first, in one transaction: the deferred balance check sees both gone.
+  await prisma.$transaction([
+    prisma.$executeRaw`SET LOCAL app.allow_ledger_delete = 'on'`,
+    prisma.ledgerLine.deleteMany({ where: { schoolId: SCHOOL } }),
+    prisma.ledgerJournal.deleteMany({ where: { schoolId: SCHOOL } }),
+  ]);
   await prisma.ledgerAccount.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.gatewaySettlement.deleteMany({ where: { schoolId: SCHOOL } });
   await prisma.feeRefund.deleteMany({ where: { schoolId: SCHOOL } });

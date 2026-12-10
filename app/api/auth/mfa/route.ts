@@ -3,7 +3,8 @@ import { z } from "zod";
 import { confirmMfaEnrolment, disableMfa, startMfaEnrolment } from "@/lib/mfa";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { MFA_REQUIRED_ROLES, roleIn } from "@/lib/roles";
+import { MFA_EXPECTED_ROLES, MFA_REQUIRED_ROLES, roleIn } from "@/lib/roles";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -11,7 +12,7 @@ export const runtime = "nodejs";
  * Self-service MFA management (B). Any signed-in user may enrol; leadership
  * and finance roles are expected to (lib/roles.ts MFA_EXPECTED_ROLES).
  *
- *   GET                     → { enabled, enrolledAt, recoveryCodesRemaining }
+ *   GET                     → { enabled, enrolledAt, recoveryCodesRemaining, recommended }
  *   POST {action:"START"}  → { secret, otpauthUrl } (pending until confirmed)
  *   POST {action:"CONFIRM", code} → { recoveryCodes } (shown ONCE)
  *   POST {action:"DISABLE", code} → { enabled:false } (needs a live code)
@@ -40,6 +41,10 @@ export async function GET() {
     enabled: user.mfaEnabled,
     enrolledAt: user.mfaEnrolledAt?.toISOString() ?? null,
     recoveryCodesRemaining,
+    // Leadership and finance accounts are EXPECTED to enrol but are not forced
+    // to (forcing it would lock out staff who have not set it up yet). The
+    // settings page shows this as a prompt.
+    recommended: !user.mfaEnabled && roleIn(session.role, MFA_EXPECTED_ROLES),
   });
 }
 
@@ -54,6 +59,26 @@ export async function POST(request: NextRequest) {
         { error: "MFA cannot be disabled for a Super Admin account." },
         { status: 403 },
       );
+    }
+
+    // CONFIRM and DISABLE both test a six-digit code. Without a limit a live
+    // session (or a stolen one) could simply try all million. Same budget and
+    // key as the sign-in second step, so the two cannot be played off each other.
+    if (body.action === "CONFIRM" || body.action === "DISABLE") {
+      const limit = await enforceRateLimit("login", `mfa:${session.id}`);
+      if (!limit.success) {
+        return NextResponse.json(
+          {
+            error: limit.configurationError
+              ? "Two-factor settings are temporarily unavailable."
+              : "Too many code attempts. Please try again later.",
+          },
+          {
+            status: limit.configurationError ? 503 : 429,
+            headers: { "Retry-After": String(limit.retryAfterSeconds) },
+          },
+        );
+      }
     }
 
     if (body.action === "START") {

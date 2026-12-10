@@ -91,6 +91,34 @@ export function koboToNaira(kobo: Kobo): number {
   return kobo / KOBO_PER_NAIRA;
 }
 
+/**
+ * ── The database boundary for BIGINT kobo ──────────────────────────────────
+ * `LedgerLine.amount` and the `GatewaySettlement` kobo columns are BIGINT
+ * (migration 20261210091000): INT4 capped a single ledger leg at ₦21.4m.
+ * Prisma hands a BIGINT column back as a JS `bigint`, and `JSON.stringify`
+ * THROWS on a bigint — so a raw row must never reach an API response.
+ *
+ * This is the only place the two representations meet. The rest of the app
+ * keeps using `Kobo = number`: a safe integer holds ±9,007,199,254,740,991
+ * kobo (about ₦90 trillion), far past any school's books, and `koboFromDb`
+ * refuses — rather than silently rounding — the day a value does not fit.
+ * WRITES need no helper: Prisma accepts a safe-integer `number` for a BIGINT
+ * column, and every amount is integer-asserted before it is posted.
+ */
+export function koboFromDb(
+  value: bigint | number | null | undefined,
+  label = "kobo amount",
+): Kobo {
+  if (value === null || value === undefined) return 0;
+  if (typeof value === "bigint") {
+    if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {
+      throw new Error(`${label} is outside the safe integer range and cannot be read exactly.`);
+    }
+    return Number(value);
+  }
+  return assertIntegerAmount(value, label, "kobo");
+}
+
 /** True when a kobo amount is a whole number of naira (safe to store in a naira column). */
 export function isWholeNaira(kobo: Kobo): boolean {
   return assertIntegerAmount(kobo, "kobo amount", "kobo") % KOBO_PER_NAIRA === 0;

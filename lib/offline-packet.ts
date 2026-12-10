@@ -19,6 +19,7 @@
  * Pure functions only: no database, no session. The route does the I/O.
  */
 import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { deriveKey, KEY_PURPOSE } from "@/lib/derived-keys";
 
 /** What the device stores alongside the questions. */
 export type OfflinePacketManifest = {
@@ -126,17 +127,69 @@ function signingPayload(
   return fields.join(".");
 }
 
+/**
+ * Signature generations.
+ *
+ *   v2 — `v2.<hmac>`, keyed with a key derived from AUTH_SECRET for packet
+ *        signing only (lib/derived-keys.ts). Everything issued now.
+ *   v1 — a bare HMAC keyed with AUTH_SECRET itself. Papers already on devices
+ *        and snapshots already stored on attempts carry these, so they must
+ *        keep verifying; nothing new is signed this way.
+ */
+const SIGNATURE_V2_PREFIX = "v2.";
+
+function hmac(key: string | Buffer, payload: string): string {
+  return createHmac("sha256", key).update(payload).digest("base64url");
+}
+
+function sameSignature(given: string, expected: string): boolean {
+  const left = Buffer.from(given);
+  const right = Buffer.from(expected);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
 export function signPacket(manifest: Omit<OfflinePacketManifest, "packetId">): {
   packetId: string;
   signature: string;
 } {
-  const signature = createHmac("sha256", secret())
-    .update(signingPayload(manifest))
-    .digest("base64url");
+  // secret() first: it carries the offline-specific failure message.
+  secret();
+  const signature =
+    SIGNATURE_V2_PREFIX + hmac(deriveKey(KEY_PURPOSE.offlinePacket), signingPayload(manifest));
   return {
     packetId: `${manifest.examId.slice(-6)}-${manifest.fingerprint.slice(0, 10)}`,
     signature,
   };
+}
+
+/**
+ * How a signature relates to a manifest:
+ *
+ *   BOUND   — authentic, and it covers `downloadedAt`. The download time is
+ *             therefore the SERVER's, and can be used as timing evidence.
+ *   UNBOUND — authentic v1 signature from before `downloadedAt` was signed.
+ *             The paper is genuine; its download time is the device's word.
+ *   null    — not a signature this server issued for this manifest.
+ *
+ * Throws when the server has no usable signing secret.
+ */
+export function packetSignatureKind(
+  manifest: Omit<OfflinePacketManifest, "packetId">,
+  signature: string,
+): "BOUND" | "UNBOUND" | null {
+  if (signature.startsWith(SIGNATURE_V2_PREFIX)) {
+    secret();
+    const expected =
+      SIGNATURE_V2_PREFIX + hmac(deriveKey(KEY_PURPOSE.offlinePacket), signingPayload(manifest));
+    return sameSignature(signature, expected) ? "BOUND" : null;
+  }
+  const legacyKey = secret();
+  if (sameSignature(signature, hmac(legacyKey, signingPayload(manifest)))) return "BOUND";
+  // Accept already-downloaded v1 papers through the offline window. Their
+  // signature predates downloadedAt binding; all newly issued packets use
+  // the current payload. Device timestamps remain advisory, not proof.
+  if (sameSignature(signature, hmac(legacyKey, signingPayload(manifest, false)))) return "UNBOUND";
+  return null;
 }
 
 export type PacketVerification =
@@ -345,27 +398,7 @@ export function verifyPacket(params: {
 
   let signatureMatches = false;
   try {
-    const given = Buffer.from(params.signature);
-    const currentPayload = signingPayload(params.manifest);
-    const currentSignature = createHmac("sha256", secret())
-      .update(currentPayload)
-      .digest("base64url");
-    const currentExpected = Buffer.from(currentSignature);
-    signatureMatches =
-      given.length === currentExpected.length && timingSafeEqual(given, currentExpected);
-
-    if (!signatureMatches) {
-      // Accept already-downloaded v1 papers through the offline window. Their
-      // signature predates downloadedAt binding; all newly issued packets use
-      // the current payload. Device timestamps remain advisory, not proof.
-      const legacyPayload = signingPayload(params.manifest, false);
-      const legacySignature = createHmac("sha256", secret())
-        .update(legacyPayload)
-        .digest("base64url");
-      const legacyExpected = Buffer.from(legacySignature);
-      signatureMatches =
-        given.length === legacyExpected.length && timingSafeEqual(given, legacyExpected);
-    }
+    signatureMatches = packetSignatureKind(params.manifest, params.signature) !== null;
   } catch {
     return {
       ok: false,
@@ -575,6 +608,71 @@ export function offlineTimingProblem(params: {
   }
 
   return null;
+}
+
+/**
+ * How long after a paper's time is up an offline sitting may still arrive and
+ * be marked automatically. Offline exists for bad connectivity, so the paper
+ * cannot be due the instant the clock stops; but every extra minute is a
+ * minute the paper sat on a device with no invigilation the server can see.
+ * Past this, the sitting is kept and a teacher decides.
+ */
+export const DEFAULT_OFFLINE_SYNC_ALLOWANCE_MINUTES = 30;
+
+export function offlineSyncAllowanceMinutes(
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const parsed = Number.parseInt(env.OFFLINE_SYNC_ALLOWANCE_MINUTES ?? "", 10);
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 24 * 60
+    ? parsed
+    : DEFAULT_OFFLINE_SYNC_ALLOWANCE_MINUTES;
+}
+
+/**
+ * Lateness by the SERVER's clocks.
+ *
+ * `classifyOfflineTiming` compares two times the device reports, and a device
+ * reports whatever it likes: download the paper, study it overnight, then hand
+ * in a sitting that "started" forty minutes ago. The only clocks a student
+ * cannot wind are ours — when the server handed the paper out (the attempt's
+ * own `startedAt`, or the `downloadedAt` inside a signature that binds it) and
+ * when the server received the hand-in.
+ *
+ * A sitting is late when the hand-in arrives more than duration + allowance
+ * after that trusted start, or past the attempt's server deadline + allowance,
+ * or when there is no trusted start to measure from at all.
+ */
+export function classifyServerTiming(params: {
+  /** Server-recorded download/start, or null when none can be trusted. */
+  trustedStartMs: number | null;
+  /** The attempt's server deadline, when the row already existed. */
+  deadlineMs?: number | null;
+  receivedMs: number;
+  durationMinutes: number;
+  allowanceMinutes: number;
+}): {
+  late: boolean;
+  reason: "NO_TRUSTED_START" | "OVER_DURATION" | "PAST_DEADLINE" | null;
+  elapsedMinutes: number | null;
+} {
+  if (params.trustedStartMs === null || !Number.isFinite(params.trustedStartMs)) {
+    return { late: true, reason: "NO_TRUSTED_START", elapsedMinutes: null };
+  }
+  const elapsedMs = Math.max(0, params.receivedMs - params.trustedStartMs);
+  const elapsedMinutes = Math.round(elapsedMs / 60_000);
+  const allowanceMs = params.allowanceMinutes * 60_000;
+  if (elapsedMs > params.durationMinutes * 60_000 + allowanceMs) {
+    return { late: true, reason: "OVER_DURATION", elapsedMinutes };
+  }
+  if (
+    params.deadlineMs !== null &&
+    params.deadlineMs !== undefined &&
+    Number.isFinite(params.deadlineMs) &&
+    params.receivedMs > params.deadlineMs + allowanceMs
+  ) {
+    return { late: true, reason: "PAST_DEADLINE", elapsedMinutes };
+  }
+  return { late: false, reason: null, elapsedMinutes };
 }
 
 /** Human explanation for a late offline sitting, shown to the student. */

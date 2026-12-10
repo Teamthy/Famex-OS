@@ -10,7 +10,8 @@ const schema = z.object({
   newPassword: z.string().min(12).max(128).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/),
 });
 export async function POST(request: NextRequest) {
-  const session = await getSession();
+  // The one write a session on a temporary password is allowed to make.
+  const session = await getSession({ allowPendingPasswordChange: true });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // Throttle password changes per account+IP (the limiter kind already

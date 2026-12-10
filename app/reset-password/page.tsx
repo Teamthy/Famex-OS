@@ -121,7 +121,7 @@ export default function ResetPassword() {
         <div className="mt-6">
           <label
             htmlFor={token ? "new-password" : "reset-email"}
-            className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--input-label)]"
+            className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--input-label)]"
           >
             {token ? "New password" : "School email"}
           </label>
@@ -147,7 +147,7 @@ export default function ResetPassword() {
               disabled={busy}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@ykaycollege.com"
+              placeholder="you@example.com"
               className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] p-3 text-sm text-[var(--input-text)] placeholder:text-[var(--input-placeholder)] focus:border-[var(--input-border-focus)] focus:outline-none disabled:opacity-60"
             />
           )}

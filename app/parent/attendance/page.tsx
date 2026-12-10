@@ -128,10 +128,11 @@ export default function ParentAttendancePage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-white/5 px-4 py-3">
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.18em] text-white/85">
                   Month
                 </label>
                 <input
+                  aria-label="Month"
                   type="month"
                   value={selectedMonth}
                   onChange={(event) => setSelectedMonth(event.target.value)}
@@ -190,7 +191,7 @@ export default function ParentAttendancePage() {
                           <div className="font-display text-base tracking-[2px] text-[var(--text-primary)]">
                             {child.displayName}
                           </div>
-                          <div className="text-[10px] text-[var(--text-muted)]">
+                          <div className="text-[11px] text-[var(--text-muted)]">
                             {child.className} · ID: {child.studentId}
                           </div>
                         </button>
@@ -228,19 +229,19 @@ export default function ParentAttendancePage() {
                             <div className="font-display text-xl text-brand-green">
                               {data.summary.present}
                             </div>
-                            <div className="text-[9px] text-[var(--text-muted)]">Present</div>
+                            <div className="text-[11px] text-[var(--text-muted)]">Present</div>
                           </div>
                           <div className="rounded-xl bg-red-500/10 p-4 text-center">
                             <div className="font-display text-xl text-red-500">
                               {data.summary.absent}
                             </div>
-                            <div className="text-[9px] text-[var(--text-muted)]">Absent</div>
+                            <div className="text-[11px] text-[var(--text-muted)]">Absent</div>
                           </div>
                           <div className="rounded-xl bg-brand-orange/10 p-4 text-center">
                             <div className="font-display text-xl text-brand-orange">
                               {data.summary.late}
                             </div>
-                            <div className="text-[9px] text-[var(--text-muted)]">Late</div>
+                            <div className="text-[11px] text-[var(--text-muted)]">Late</div>
                           </div>
                         </div>
                       </div>
@@ -260,10 +261,10 @@ export default function ParentAttendancePage() {
                                 className="rounded-xl border border-white/10 bg-white/5 px-4 py-3"
                               >
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                                  <span className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                                     {alert.channel}
                                   </span>
-                                  <span className="text-[10px] text-white/85">
+                                  <span className="text-[11px] text-white/85">
                                     {new Date(alert.createdAt).toLocaleDateString()}
                                   </span>
                                 </div>

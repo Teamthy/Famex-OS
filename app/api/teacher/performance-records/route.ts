@@ -3,13 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveCurrentLabels } from "@/lib/academic-session";
 import {
-  GRADEBOOK_TEACHER_ROLES,
   SCORE_LIMITS,
   computeEntryTotals,
   getGradebookTeacherContext,
 } from "@/lib/gradebook";
 import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -139,8 +137,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const user = await requireRole(GRADEBOOK_TEACHER_ROLES);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // The same context as GET: the caller's own active teacher profile. The role
+  // alone is not enough — every teacher holds it.
+  const context = await getGradebookTeacherContext();
+  if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { user, teacherProfile } = context;
 
   let input: z.infer<typeof saveSchema>;
   try {
@@ -149,11 +150,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid scores." }, { status: 400 });
   }
 
+  // Scoped to the caller's OWN gradebooks, exactly like GET above and like
+  // /api/teacher/gradebook. This lookup used to stop at { id, schoolId } — it
+  // selected teacherProfileId and never compared it — so any teacher could
+  // rewrite any colleague's marks by sending that gradebook's id. There is
+  // deliberately no admin bypass here: leadership changes marks through the
+  // audited result-correction flow, not by editing a teacher's sheet.
   const gradebook = await prisma.subjectGradebook.findFirst({
-    where: { id: input.gradebookId, schoolId: user.schoolId },
+    where: {
+      id: input.gradebookId,
+      schoolId: user.schoolId,
+      teacherProfileId: teacherProfile.id,
+    },
     select: { id: true, status: true, teacherProfileId: true },
   });
-  if (!gradebook) return NextResponse.json({ error: "Gradebook not found." }, { status: 404 });
+  // 404, not 403: a gradebook that is not yours is indistinguishable from one
+  // that does not exist.
+  if (!gradebook || gradebook.teacherProfileId !== teacherProfile.id) {
+    return NextResponse.json({ error: "Gradebook not found." }, { status: 404 });
+  }
 
   if (gradebook.status !== GradebookStatus.OPEN) {
     return NextResponse.json(

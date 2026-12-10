@@ -150,7 +150,7 @@ export default function AdminNotificationsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <BellRing size={11} /> Delivery Center
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -215,7 +215,7 @@ export default function AdminNotificationsPage() {
                       >
                         <card.icon size={18} className={`mb-3 ${card.tone}`} />
                         <div className={`font-display text-3xl ${card.tone}`}>{card.value}</div>
-                        <div className="mt-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <div className="mt-1 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                           {card.label}
                         </div>
                       </div>
@@ -296,18 +296,18 @@ export default function AdminNotificationsPage() {
                                   {job.subject}
                                 </span>
                                 <span
-                                  className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${statusChip(job.status)}`}
+                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest ${statusChip(job.status)}`}
                                 >
                                   {job.status}
                                 </span>
-                                <span className="rounded-full bg-[var(--surface-disabled)] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                                <span className="rounded-full bg-[var(--surface-disabled)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                                   {kindLabel(job.kind)}
                                 </span>
                               </div>
                               <p className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">
                                 {job.body}
                               </p>
-                              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 <span>
                                   To:{" "}
                                   {job.recipientName ||
@@ -337,7 +337,7 @@ export default function AdminNotificationsPage() {
                               <button
                                 onClick={() => void act(job, "RETRY")}
                                 disabled={busy}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-brand-green transition-all hover:bg-famex-lime hover:text-brand-navy disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime/10 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-green transition-all hover:bg-famex-lime hover:text-brand-navy disabled:opacity-50"
                               >
                                 <RefreshCcw size={12} /> Retry
                               </button>
@@ -346,7 +346,7 @@ export default function AdminNotificationsPage() {
                               <button
                                 onClick={() => void act(job, "CANCEL")}
                                 disabled={busy}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] transition-all hover:bg-red-500 hover:text-white disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-disabled)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)] transition-all hover:bg-red-500 hover:text-white disabled:opacity-50"
                               >
                                 <XCircle size={12} /> Cancel
                               </button>

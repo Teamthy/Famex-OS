@@ -321,7 +321,7 @@ export default function ClassAttendancePage() {
         <section className="bg-brand-navy px-6 pb-10 pt-24">
           <div className="mx-auto max-w-7xl">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                 <Calendar size={11} /> Teacher attendance workflow
               </span>
               {register?.selectedClass ? (
@@ -345,10 +345,11 @@ export default function ClassAttendancePage() {
             <div className="flex-1 min-w-0 space-y-6">
               <div className="grid gap-4 lg:grid-cols-[1fr_auto_auto]">
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Assigned class
                   </label>
                   <select
+                    aria-label="Assigned class"
                     value={selectedClassId}
                     onChange={(event) => setSelectedClassId(event.target.value)}
                     className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--input-text)] outline-none focus:border-[var(--input-border-focus)]"
@@ -367,10 +368,11 @@ export default function ClassAttendancePage() {
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Session date
                   </label>
                   <input
+                    aria-label="Session date"
                     type="date"
                     value={selectedDate}
                     onChange={(event) => setSelectedDate(event.target.value)}
@@ -380,7 +382,7 @@ export default function ClassAttendancePage() {
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--card-shadow)]">
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                  <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Register state
                   </div>
                   <div
@@ -479,7 +481,7 @@ export default function ClassAttendancePage() {
                           <card.icon size={18} />
                         </div>
                         <div className={`font-display text-3xl ${card.color}`}>{card.value}</div>
-                        <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           {card.label}
                         </div>
                       </div>
@@ -539,6 +541,7 @@ export default function ClassAttendancePage() {
 
                           {(row.status === "ABSENT" || row.status === "LATE") && !isLocked ? (
                             <input
+                              aria-label={`Note for ${row.displayName}`}
                               value={row.note}
                               onChange={(event) =>
                                 updateNote(row.studentProfileId, event.target.value)
@@ -579,10 +582,11 @@ export default function ClassAttendancePage() {
                     </div>
 
                     <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-disabled)] px-6 py-4">
-                      <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                      <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                         Register note
                       </label>
                       <textarea
+                        aria-label="Register note"
                         value={notes}
                         onChange={(event) => setNotes(event.target.value)}
                         placeholder="Optional note for this attendance session"
@@ -673,6 +677,7 @@ export default function ClassAttendancePage() {
                                 request for admin approval.
                               </p>
                               <textarea
+                                aria-label="Explain what needs to be corrected and why."
                                 value={correctionReason}
                                 onChange={(event) => setCorrectionReason(event.target.value)}
                                 placeholder="Explain what needs to be corrected and why."

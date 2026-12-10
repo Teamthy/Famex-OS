@@ -84,21 +84,21 @@ export default function AdminQuestionsPage() {
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <FileQuestion className="mb-2 text-[var(--text-accent)]" size={18} />
               <div className="font-display text-2xl">{questions.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Questions
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <BookOpen className="mb-2 text-[var(--text-accent-warm)]" size={18} />
               <div className="font-display text-2xl">{subjects.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Subjects
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <Layers className="mb-2 text-blue-500" size={18} />
               <div className="font-display text-2xl">{types.length - 1}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Question types
               </div>
             </div>
@@ -115,6 +115,7 @@ export default function AdminQuestionsPage() {
               />
             </label>
             <select
+              aria-label="Filter by subject"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               className="rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-2.5 text-sm"
@@ -127,6 +128,7 @@ export default function AdminQuestionsPage() {
               ))}
             </select>
             <select
+              aria-label="Filter by question type"
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-2.5 text-sm"
@@ -148,33 +150,35 @@ export default function AdminQuestionsPage() {
                 <LoaderCircle className="animate-spin" size={18} /> Loading questions…
               </div>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                  <tr>
-                    <th className="p-4">Question</th>
-                    <th className="p-4">Type</th>
-                    <th className="p-4">Subject · Class</th>
-                    <th className="p-4">Exam</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((q) => (
-                    <tr key={q.id} className="border-t border-[var(--border-subtle)] align-top">
-                      <td className="p-4 max-w-md">{q.questionText}</td>
-                      <td className="p-4">
-                        <span className="rounded-full bg-famex-lime/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-green">
-                          {TYPE_LABEL[q.type] || q.type}
-                        </span>
-                      </td>
-                      <td className="p-4 text-xs text-[var(--text-muted)]">
-                        {q.subject}
-                        {q.className ? ` · ${q.className}` : ""}
-                      </td>
-                      <td className="p-4 text-xs text-[var(--text-muted)]">{q.examTitle}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <tr>
+                      <th className="p-4">Question</th>
+                      <th className="p-4">Type</th>
+                      <th className="p-4">Subject · Class</th>
+                      <th className="p-4">Exam</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {filtered.map((q) => (
+                      <tr key={q.id} className="border-t border-[var(--border-subtle)] align-top">
+                        <td className="p-4 max-w-md">{q.questionText}</td>
+                        <td className="p-4">
+                          <span className="rounded-full bg-famex-lime/10 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-green">
+                            {TYPE_LABEL[q.type] || q.type}
+                          </span>
+                        </td>
+                        <td className="p-4 text-xs text-[var(--text-muted)]">
+                          {q.subject}
+                          {q.className ? ` · ${q.className}` : ""}
+                        </td>
+                        <td className="p-4 text-xs text-[var(--text-muted)]">{q.examTitle}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {!loading && !filtered.length && (
               <p className="p-10 text-center text-sm text-[var(--text-muted)]">

@@ -239,7 +239,7 @@ export default function ResultSettingsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
                   <thead>
-                    <tr className="text-left text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                    <tr className="text-left text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                       <th className="pb-2">Grade</th>
                       <th className="pb-2">From</th>
                       <th className="pb-2">To</th>

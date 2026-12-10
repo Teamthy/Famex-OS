@@ -77,9 +77,9 @@
   --color-famex-border: #e5eae5;
   --color-famex-ink: #172d29;
   --color-famex-text-secondary: #52645f;
-  --color-famex-text-muted: #71817a;
-  --color-famex-success: #218344;
-  --color-famex-warning: #a56b00;
+  --color-famex-text-muted: #586a63; /* 5.7:1 on white, 5.4:1 on the page bg (was #71817a, 3.8:1) */
+  --color-famex-success: #1a7a3c;
+  --color-famex-warning: #8f5d00;
   --color-famex-danger: #b42318;
   --color-famex-info: #28645b;
 
@@ -97,7 +97,9 @@
   --color-brand-green-light: #28645b;
 
   --color-brand-orange: #ff6e00;
-  --color-brand-orange-dark: #e65f00;
+  /* Hover fill for orange buttons. Lighter, not darker: the label on an orange
+     fill is deep forest ink, which drops to 4.3:1 on a darkened orange. */
+  --color-brand-orange-dark: #ff8526;
   --color-brand-orange-light: #ff9133;
 
   --color-brand-navy: #123a35;
@@ -119,10 +121,16 @@
   --color-ink-900: #0c1824;
 
   /* Semantic status colors (utility-friendly) */
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-  --color-info: #3b82f6;
+  /* Each passes 4.5:1 both as text on white and as a fill under white text
+     (were #22c55e 2.3:1, #f59e0b 2.2:1, #ef4444 3.8:1, #3b82f6 3.7:1). */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: #dc2626;
+  --color-info: #2563eb;
+
+  /* Solid red fills carry white labels throughout the app; Tailwind's stock
+     red-500 gives white only 3.6:1. Same hue, one step deeper: 4.8:1. */
+  --color-red-500: #dc2626;
 
   /* Border radius scale */
   --radius-card: 1rem;
@@ -140,43 +148,221 @@
   --color-green-900: #184b18;
 }
 
-/* Keep legacy color utility names semantically safe as older screens migrate. */
-.text-brand-green,
-.hover\:text-brand-green:hover {
-  color: var(--famex-primary);
+/* ============================================================
+   INK ON SURFACES — WCAG AA text colours (unlayered on purpose)
+   ------------------------------------------------------------
+   Colour utilities such as text-brand-orange or text-red-500 resolve to the
+   brand/palette FILL colour, which is far too light to read as text on the
+   light workspace (orange 2.8:1, red 3.6:1, blue 3.7:1 on white). Instead of
+   touching ~1,500 call sites, each family reads an "ink" variable:
+
+     --ink-*   on a light surface: a deep shade of the same hue, >= 4.5:1 on
+               white, on the page background and on its own 10–20% tint.
+               on a dark surface:  a light shade, >= 4.5:1 on forest/navy.
+
+   The variables — and the semantic text tokens — flip inside a dark panel and
+   flip back on a light card nested inside one, so text follows the surface it
+   actually sits on. These rules are unlayered so they beat Tailwind utilities.
+   ============================================================ */
+:root {
+  --ink-brand: #1d4a45;
+  --ink-orange: #a33b00;
+  --ink-red: #b42318;
+  --ink-green: #166534;
+  --ink-blue: #1d4ed8;
+  --ink-amber: #92400e;
+  --ink-purple: #7e22ce;
+  --ink-pink: #be185d;
+  --ink-gray: #4b5563;
 }
 
-/* Legacy navy panels need the light lime accent, not forest text on forest. */
-:is(
-    [class~="bg-brand-navy"],
-    [class~="bg-brand-navy-dark"],
-    [class~="bg-brand-navy-light"],
-    [class~="from-brand-navy"],
-    [class~="from-brand-navy-dark"],
-    [class~="to-brand-navy"],
-    [class~="to-brand-navy-dark"]
-  )
-  :is(.text-brand-green, .hover\:text-brand-green:hover),
+/* Dark surfaces: forest/navy panels, the footer, the cookie bar. */
 :is(
   [class~="bg-brand-navy"],
   [class~="bg-brand-navy-dark"],
   [class~="bg-brand-navy-light"],
+  [class~="bg-brand-navy/95"],
   [class~="from-brand-navy"],
   [class~="from-brand-navy-dark"],
   [class~="to-brand-navy"],
-  [class~="to-brand-navy-dark"]
-).text-brand-green {
-  color: var(--famex-lime-soft);
+  [class~="to-brand-navy-dark"],
+  [class~="bg-famex-primary"],
+  [class~="bg-famex-forest-dark"],
+  [class~="bg-[var(--famex-primary)]"],
+  [class~="bg-[var(--famex-forest-dark)]"],
+  [class~="bg-[var(--color-brand-navy)]"],
+  [class~="bg-[var(--home-dark)]"],
+  [class~="bg-[var(--home-dark-soft)]"],
+  [class~="bg-[var(--footer-bg)]"],
+  [class~="bg-[#0F1F2E]"],
+  [class~="bg-black"],
+  [class~="bg-black/90"],
+  [class~="bg-black/95"],
+  [class~="bg-brand-green"],
+  .surface-dark
+) {
+  --ink-brand: #c8ee53;
+  --ink-orange: #ffa25c;
+  --ink-red: #fca5a5;
+  --ink-green: #86efac;
+  --ink-blue: #93c5fd;
+  --ink-amber: #fcd34d;
+  --ink-purple: #d8b4fe;
+  --ink-pink: #f9a8d4;
+  --ink-gray: #cbd5e1;
+  --text-primary: #f1f5f9;
+  --text-secondary: #d5dfdb;
+  --text-muted: #b4c2bc;
+  --text-disabled: #b4c2bc;
+  --text-link: #c8ee53;
+  --text-link-hover: #e2f7a1;
+  --text-accent: #c8ee53;
+  --text-accent-warm: #ffa25c;
+  --status-success-text: #86efac;
+  --status-warning-text: #fcd34d;
+  --status-error-text: #fca5a5;
+  --status-info-text: #93c5fd;
 }
 
-[data-theme="dark"] .text-brand-green,
-[data-theme="dark"] .hover\:text-brand-green:hover {
-  color: var(--famex-lime);
+/* Light surfaces nested inside a dark panel: back to light-surface ink. */
+[data-theme="light"]
+  :is(
+    [class~="bg-white"],
+    [class~="bg-[var(--surface-card)]"],
+    [class~="bg-[var(--surface-disabled)]"],
+    [class~="bg-[var(--surface-card-hover)]"],
+    [class~="bg-[var(--bg-primary)]"],
+    [class~="bg-[var(--bg-secondary)]"],
+    [class~="bg-[var(--input-bg)]"],
+    [class~="bg-[var(--home-paper)]"],
+    [class~="bg-[var(--section-bg-alt)]"],
+    [class~="bg-[var(--card-bg)]"],
+    [class~="bg-[var(--card-bg-subtle)]"],
+    [class~="bg-[var(--bg-elevated)]"],
+    [class~="bg-[var(--bg-tertiary)]"],
+    [class~="bg-[var(--surface-input)]"],
+    [class~="bg-white/95"],
+    [class~="bg-white/90"],
+    [class~="bg-white/80"],
+    [class~="bg-gray-50"],
+    [class~="bg-slate-50"],
+    [class~="bg-famex-lime"],
+    [class~="bg-famex-lime-soft"],
+    [class~="bg-famex-lime-pale"],
+    [class~="bg-brand-orange"],
+    .surface-light
+  ) {
+  --ink-brand: #1d4a45;
+  --ink-orange: #a33b00;
+  --ink-red: #b42318;
+  --ink-green: #166534;
+  --ink-blue: #1d4ed8;
+  --ink-amber: #92400e;
+  --ink-purple: #7e22ce;
+  --ink-pink: #be185d;
+  --ink-gray: #4b5563;
+  --text-primary: #172d29;
+  --text-secondary: #52645f;
+  --text-muted: #586a63;
+  --text-disabled: #62726b;
+  --text-link: #1d4a45;
+  --text-link-hover: #123a35;
+  --text-accent: #1d4a45;
+  --text-accent-warm: #a33b00;
+  --status-success-text: #166534;
+  --status-warning-text: #92400e;
+  --status-error-text: #b91c1c;
+  --status-info-text: #1e40af;
 }
 
+.text-brand-green,
+.hover\:text-brand-green:hover,
+.group:hover .group-hover\:text-brand-green,
+[class~="text-[var(--color-brand-green)]"],
+[class~="text-[var(--accent-primary)]"],
+[class~="text-[var(--famex-lime)]"],
+[class~="text-[var(--home-lime)]"],
+.text-famex-lime {
+  /* The lime accent is a fill colour (1.5:1 as text on white). As text it is
+     forest on light surfaces and lime only where the surface is dark. */
+  color: var(--ink-brand);
+}
+
+.text-brand-orange,
+.text-brand-orange-light,
+.text-brand-orange\/80,
+.text-brand-orange\/90,
+.hover\:text-brand-orange:hover,
+.text-orange-500,
+.text-orange-600 {
+  color: var(--ink-orange);
+}
+
+.text-red-400,
+.text-red-500,
+.text-red-600,
+.text-rose-600,
+.hover\:text-red-500:hover,
+.hover\:text-red-600:hover {
+  color: var(--ink-red);
+}
+
+.text-green-500,
+.text-green-600,
+.text-emerald-500,
+.text-emerald-600 {
+  color: var(--ink-green);
+}
+
+.text-blue-400,
+.text-blue-500,
+.text-blue-400\/80 {
+  color: var(--ink-blue);
+}
+
+.text-amber-500,
+.text-amber-600,
+.text-yellow-400,
+.text-yellow-500,
+.text-yellow-600 {
+  color: var(--ink-amber);
+}
+
+.text-purple-500 {
+  color: var(--ink-purple);
+}
+
+.text-pink-500 {
+  color: var(--ink-pink);
+}
+
+.text-gray-400,
+.text-gray-500,
+.text-slate-400,
+.text-slate-500,
+.text-neutral-500 {
+  color: var(--ink-gray);
+}
+
+/* Brand fills carry their own label colour, whatever text utility sits beside
+   them: deep forest on lime (10:1) and on orange (5.3:1). White on either
+   fails (1.5:1 and 2.8:1). */
 .bg-famex-lime,
-.hover\:bg-famex-lime:hover {
+.hover\:bg-famex-lime:hover,
+.bg-famex-lime-soft,
+[class~="bg-[var(--accent-primary)]"],
+[class~="bg-[var(--famex-lime)]"],
+[class~="bg-[var(--famex-lime-soft)]"],
+[class~="bg-[var(--home-lime)]"],
+[class~="bg-[var(--btn-primary-bg)]"] {
   color: var(--famex-forest-dark);
+}
+
+.bg-brand-orange,
+.bg-brand-orange-dark,
+.hover\:bg-brand-orange:hover,
+.hover\:bg-brand-orange-dark:hover {
+  color: #092c28;
 }
 
 /* ============================================================
@@ -386,12 +572,12 @@
   /* Text */
   --text-primary: #172d29;
   --text-secondary: #52645f;
-  --text-muted: #71817a;
+  --text-muted: #586a63; /* 5.7:1 on white, 5.4:1 on --bg-primary, 5.1:1 on --surface-disabled */
   --text-inverse: #ffffff;
-  --text-disabled: #9aa7a2;
+  --text-disabled: #62726b; /* 5.1:1 on white (was #9aa7a2, 2.5:1) */
   --text-link: #1d4a45;
   --text-accent: #1d4a45;
-  --text-accent-warm: #c2410c;
+  --text-accent-warm: #a33b00;
   --text-link-hover: #123a35;
 
   /* Accents */
@@ -432,8 +618,8 @@
   /* Footer stays dark by design in light mode */
   --footer-bg: #123a35;
   --footer-text-heading: #ffffff;
-  --footer-text-body: #9aa7a2;
-  --footer-text-link: #9aa7a2;
+  --footer-text-body: #b4c2bc; /* 6.8:1 on the forest footer */
+  --footer-text-link: #b4c2bc;
   --footer-text-hover: #b6e618;
   --footer-border: rgba(255, 255, 255, 0.08);
 
@@ -454,13 +640,16 @@
   /* Inputs */
   --input-bg: #ffffff;
   --input-bg-disabled: #eff3ef;
-  --input-border: rgba(29, 74, 69, 0.2);
-  --input-border-focus: #b6e618;
+  /* WCAG 1.4.11: a field's boundary needs 3:1 against what surrounds it.
+     #76877f is 3.8:1 on white and 3.4:1 on --surface-disabled
+     (was a 20% forest tint, 1.4:1). */
+  --input-border: #76877f;
+  --input-border-focus: #1d4a45; /* 9.9:1 on white (was lime, 1.5:1) */
   --input-border-error: #dc2626;
   --input-text: #123a35;
-  --input-placeholder: #9aa7a2;
+  --input-placeholder: #62726b; /* 5.1:1 on white (was #9aa7a2, 2.5:1) */
   --input-label: #123a35;
-  --input-hint: #71817a;
+  --input-hint: #586a63;
   --input-error: #dc2626;
 
   /* Loading */
@@ -492,19 +681,19 @@
   /* Status — dark text on tint so it reads on light surfaces */
   --status-success-bg: rgba(34, 197, 94, 0.14);
   --status-success-text: #166534;
-  --status-success-border: #22c55e;
+  --status-success-border: #15803d;
 
   --status-warning-bg: rgba(245, 158, 11, 0.14);
   --status-warning-text: #92400e;
-  --status-warning-border: #f59e0b;
+  --status-warning-border: #b45309;
 
   --status-error-bg: rgba(239, 68, 68, 0.12);
   --status-error-text: #b91c1c;
-  --status-error-border: #ef4444;
+  --status-error-border: #dc2626;
 
   --status-info-bg: rgba(59, 130, 246, 0.12);
   --status-info-text: #1e40af;
-  --status-info-border: #3b82f6;
+  --status-info-border: #2563eb;
 
   /* Shadows — hairline navy instead of heavy black */
   --shadow-sm: 0 1px 2px rgba(29, 74, 69, 0.08);
@@ -612,7 +801,68 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  border-color: var(--border-subtle);
+}
+
+/* Default COLOURS live in the base layer so that Tailwind utilities can
+   override them. They used to be unlayered, and unlayered CSS beats every
+   layered utility: `<h3 class="text-white">` in the footer rendered in dark
+   ink on the dark footer (1.2:1), `<p class="text-white/85">` in grey on
+   forest, and no `border-*` colour utility in the app ever applied — every
+   input, card and alert border was this one faint line (1.25:1). */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border-subtle);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--text-primary);
+  }
+
+  p {
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+  }
+
+  /* Placeholders are text: 5.1:1 instead of the 50%-opacity default (2.9:1). */
+  ::placeholder {
+    color: var(--input-placeholder);
+    opacity: 1;
+  }
+
+  /* Text fields get a perceivable boundary by default (3.8:1 on white). */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  select,
+  textarea {
+    border-color: var(--input-border);
+  }
+}
+
+/* Fields that were written with a decorative divider token for their border
+   (invisible until now, see above) get the field boundary instead. Error and
+   focus colours are untouched. */
+:is(input, select, textarea):is(
+    [class~="border-[var(--border-subtle)]"],
+    [class~="border-[var(--border-default)]"],
+    [class~="border-[var(--card-border)]"],
+    [class~="border-gray-200"],
+    [class~="border-gray-100"],
+    [class~="border-slate-200"]
+  ):not(:focus) {
+  border-color: var(--input-border);
 }
 
 html {
@@ -650,25 +900,18 @@ h4,
 h5,
 h6 {
   font-family: var(--font-display), system-ui, sans-serif;
-  color: var(--text-primary);
   line-height: 1.1;
   letter-spacing: 0.02em;
   font-weight: 400;
 }
 
 p {
-  color: var(--text-secondary);
   line-height: 1.7;
 }
 
 a {
-  color: var(--text-link);
   text-decoration: none;
   transition: color 0.2s ease;
-}
-
-a:hover {
-  color: var(--text-link-hover);
 }
 
 button {
@@ -962,10 +1205,13 @@ svg {
     color: var(--input-placeholder);
   }
 
+  /* Visible focus: a 2px forest outline (6.9:1 on white) plus a forest border.
+     This used to remove the outline and switch to a lime border (1.5:1). */
   .form-input:focus {
-    outline: none;
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
     border-color: var(--input-border-focus);
-    box-shadow: 0 0 0 3px rgba(78, 197, 77, 0.15);
+    box-shadow: 0 0 0 4px rgba(40, 100, 91, 0.18);
   }
 
   .form-input:disabled {
@@ -1280,17 +1526,9 @@ a {
   color: var(--btn-ghost-text);
 }
 
-/* Mint/orange fills fail WCAG with white type — force navy ink. */
-.bg-brand-green.text-white,
-a.bg-brand-green,
-button.bg-brand-green {
-  color: #123a35;
-}
-.bg-brand-orange.text-white,
-a.bg-brand-orange,
-button.bg-brand-orange {
-  color: #123a35;
-}
+/* Label colours for brand fills live in "INK ON SURFACES" near the top.
+   (bg-brand-green is the deep forest #1d4a45, so white on it is 9.9:1; the
+   old rule here forced navy ink onto it at 1.2:1.) */
 
 /* Solid buttons: navy ink on brand fills (green/orange fail WCAG with white). */
 .btn-primary,

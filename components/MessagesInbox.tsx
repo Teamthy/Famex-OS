@@ -214,7 +214,7 @@ export default function MessagesInbox({
             NEW CONVERSATION
           </h3>
           <label className="mt-4 block">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
               About which student
             </span>
             <select
@@ -231,7 +231,7 @@ export default function MessagesInbox({
             </select>
           </label>
           <label className="mt-3 block">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
               Subject
             </span>
             <input
@@ -242,7 +242,7 @@ export default function MessagesInbox({
             />
           </label>
           <label className="mt-3 block">
-            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
               Message
             </span>
             <textarea
@@ -310,7 +310,7 @@ export default function MessagesInbox({
                       : "bg-[var(--card-bg-subtle)] border border-[var(--border-subtle)]"
                   }`}
                 >
-                  <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                  <div className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                     <UserIcon size={10} />
                     {message.mine ? "You" : message.senderName}
                     {message.senderRole ? (
@@ -328,6 +328,7 @@ export default function MessagesInbox({
 
           <div className="mt-5 flex gap-2">
             <input
+              aria-label="Write a reply"
               value={reply}
               onChange={(e) => setReply(e.target.value)}
               onKeyDown={(e) => {
@@ -366,17 +367,17 @@ export default function MessagesInbox({
                 <div className="flex flex-wrap items-center gap-2">
                   <b className="text-[var(--text-primary)]">{thread.subject}</b>
                   {thread.unread > 0 ? (
-                    <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-brand-navy">
+                    <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-navy">
                       {thread.unread} new
                     </span>
                   ) : null}
                   {thread.status !== "OPEN" ? (
-                    <span className="rounded-full bg-[var(--surface-disabled)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <span className="rounded-full bg-[var(--surface-disabled)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {thread.status}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-0.5 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <p className="mt-0.5 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   {thread.student.displayName}
                   {thread.student.className ? ` · ${thread.student.className}` : ""}
                 </p>
@@ -386,7 +387,7 @@ export default function MessagesInbox({
                   </p>
                 ) : null}
               </div>
-              <span className="shrink-0 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <span className="shrink-0 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 {whenLabel(thread.lastMessageAt)}
               </span>
             </button>

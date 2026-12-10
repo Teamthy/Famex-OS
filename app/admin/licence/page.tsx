@@ -162,7 +162,7 @@ export default function LicencePage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <KeyRound size={11} /> Licence & Usage
             </div>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -196,7 +196,7 @@ export default function LicencePage() {
                   <Card title="Licence" icon={<KeyRound size={16} />}>
                     <dl className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           Product
                         </dt>
                         <dd className="text-sm font-semibold text-[var(--text-primary)]">
@@ -204,7 +204,7 @@ export default function LicencePage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           Model
                         </dt>
                         <dd className="text-sm font-semibold text-[var(--text-primary)]">
@@ -212,7 +212,7 @@ export default function LicencePage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           School
                         </dt>
                         <dd className="text-sm font-semibold text-[var(--text-primary)]">
@@ -220,7 +220,7 @@ export default function LicencePage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <dt className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           Status
                         </dt>
                         <dd className="text-sm font-semibold text-[var(--text-primary)]">
@@ -255,7 +255,7 @@ export default function LicencePage() {
                               disabled={switching === m.key}
                               aria-pressed={m.enabled}
                               onClick={() => void toggleModule(m.key, !m.enabled)}
-                              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider disabled:opacity-50 ${
+                              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider disabled:opacity-50 ${
                                 m.enabled
                                   ? "border-brand-green/40 text-brand-green"
                                   : "border-[var(--border-subtle)] text-[var(--text-muted)]"
@@ -313,7 +313,7 @@ export default function LicencePage() {
                           key={meter.label}
                           className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-disabled)] p-4"
                         >
-                          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                             {meter.icon} {meter.label}
                           </div>
                           <div className="mt-2 text-sm font-semibold text-[var(--text-muted)]">

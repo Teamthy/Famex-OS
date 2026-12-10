@@ -151,7 +151,7 @@ export default function StaffQrScanner({
         <h2 className="font-display text-xl tracking-widest">CAMERA SCAN</h2>
         {fence?.enabled && (
           <span
-            className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${
+            className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest ${
               !gps.reading
                 ? "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
                 : inRange

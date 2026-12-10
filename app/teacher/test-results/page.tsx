@@ -68,7 +68,7 @@ export default function TestResultsPage() {
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <Award className="mb-2 text-[var(--text-accent)]" size={18} />
               <div className="font-display text-2xl">{released.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Released
               </div>
             </div>
@@ -77,14 +77,14 @@ export default function TestResultsPage() {
               <div className="font-display text-2xl">
                 {exams.reduce((s, e) => s + e.submittedCount, 0)}
               </div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Total submissions
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <LoaderCircle className="mb-2 text-blue-500" size={18} />
               <div className="font-display text-2xl">{exams.length}</div>
-              <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                 Exams
               </div>
             </div>
@@ -96,8 +96,9 @@ export default function TestResultsPage() {
                 <LoaderCircle className="animate-spin" size={18} /> Loading results…
               </div>
             ) : (
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--surface-disabled)] text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <thead className="bg-[var(--surface-disabled)] text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                   <tr>
                     <th className="p-4">Exam</th>
                     <th className="p-4">Subject · Class</th>
@@ -124,6 +125,7 @@ export default function TestResultsPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
             {!loading && !exams.length && (
               <p className="p-10 text-center text-sm text-[var(--text-muted)]">No exams yet.</p>

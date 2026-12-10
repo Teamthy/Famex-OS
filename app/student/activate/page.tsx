@@ -94,7 +94,7 @@ export default function StudentActivatePage() {
 
         <label
           htmlFor="student-password"
-          className="mt-6 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--input-label)]"
+          className="mt-6 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--input-label)]"
         >
           Student password
           <input
@@ -112,7 +112,7 @@ export default function StudentActivatePage() {
         </label>
         <label
           htmlFor="student-password-confirm"
-          className="mt-4 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--input-label)]"
+          className="mt-4 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--input-label)]"
         >
           Confirm password
           <input

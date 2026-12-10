@@ -7,6 +7,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { deriveKey, KEY_PURPOSE } from "@/lib/derived-keys";
 
 /**
  * TOTP multi-factor authentication (B, FIS production core).
@@ -103,23 +104,40 @@ function safeEqualString(a: string, b: string): boolean {
 }
 
 /**
- * Verify a 6-digit code allowing ±window steps of clock drift (default 1 =
- * roughly ±30s, the usual authenticator tolerance).
+ * Which time-step a 6-digit code belongs to, allowing ±window steps of clock
+ * drift (default 1 = roughly ±30s, the usual authenticator tolerance). Null
+ * when the code matches none of them.
+ *
+ * The step is returned, not just "valid", so the caller can refuse a code
+ * that has already been accepted once (see consumeTotpStep).
  */
+export function matchTotpStep(
+  secretBase32: string,
+  code: string,
+  opts: { atMs?: number; window?: number } = {},
+): number | null {
+  const normalized = code.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(normalized)) return null;
+  const atMs = opts.atMs ?? Date.now();
+  const window = opts.window ?? 1;
+  const counter = Math.floor(atMs / 1000 / TOTP_STEP_SECONDS);
+  let matched: number | null = null;
+  for (let step = -window; step <= window; step += 1) {
+    // No early exit: every candidate is compared so timing does not say which.
+    if (safeEqualString(hotp(secretBase32, counter + step), normalized) && matched === null) {
+      matched = counter + step;
+    }
+  }
+  return matched;
+}
+
+/** Verify a 6-digit code allowing ±window steps of clock drift. */
 export function verifyTotp(
   secretBase32: string,
   code: string,
   opts: { atMs?: number; window?: number } = {},
 ): boolean {
-  const normalized = code.replace(/\s/g, "");
-  if (!/^\d{6}$/.test(normalized)) return false;
-  const atMs = opts.atMs ?? Date.now();
-  const window = opts.window ?? 1;
-  const counter = Math.floor(atMs / 1000 / TOTP_STEP_SECONDS);
-  for (let step = -window; step <= window; step += 1) {
-    if (safeEqualString(hotp(secretBase32, counter + step), normalized)) return true;
-  }
-  return false;
+  return matchTotpStep(secretBase32, code, opts) !== null;
 }
 
 export function otpauthUrl(input: { issuer: string; account: string; secret: string }): string {
@@ -136,7 +154,21 @@ export function otpauthUrl(input: { issuer: string; account: string; secret: str
 
 // ── Secret encryption at rest ───────────────────────────────────────────────
 
-function encryptionKey(): Buffer {
+/**
+ * Two key generations, told apart by the payload's version tag:
+ *
+ *   v1 — SHA-256 of MFA_ENCRYPTION_KEY, or of AUTH_SECRET when that is unset.
+ *        Everything enrolled before purpose-derived keys looks like this, and
+ *        it must keep decrypting or every enrolled member of staff is locked
+ *        out.
+ *   v2 — HKDF(AUTH_SECRET, "mfa-secret-encryption"). Used for new secrets when
+ *        no dedicated MFA_ENCRYPTION_KEY is set, so the session-signing key is
+ *        no longer also the key that opens every second factor.
+ *
+ * A deployment with its own MFA_ENCRYPTION_KEY already has a separate key and
+ * stays on v1.
+ */
+function legacyEncryptionKey(): Buffer {
   const material = process.env.MFA_ENCRYPTION_KEY || process.env.AUTH_SECRET;
   if (!material || material.length < 32) {
     throw new Error("MFA_ENCRYPTION_KEY or AUTH_SECRET (32+ characters) is required for MFA.");
@@ -144,20 +176,27 @@ function encryptionKey(): Buffer {
   return createHash("sha256").update(material).digest();
 }
 
+function hasDedicatedMfaKey(): boolean {
+  return Boolean(process.env.MFA_ENCRYPTION_KEY && process.env.MFA_ENCRYPTION_KEY.length >= 32);
+}
+
 export function encryptSecret(plain: string): string {
+  const dedicated = hasDedicatedMfaKey();
+  const key = dedicated ? legacyEncryptionKey() : deriveKey(KEY_PURPOSE.mfaSecret);
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
   const data = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
-  return `v1:${iv.toString("base64")}:${tag.toString("base64")}:${data.toString("base64")}`;
+  return `${dedicated ? "v1" : "v2"}:${iv.toString("base64")}:${tag.toString("base64")}:${data.toString("base64")}`;
 }
 
 export function decryptSecret(payload: string): string {
   const [version, ivB64, tagB64, dataB64] = payload.split(":");
-  if (version !== "v1" || !ivB64 || !tagB64 || !dataB64) {
+  if ((version !== "v1" && version !== "v2") || !ivB64 || !tagB64 || !dataB64) {
     throw new Error("Unrecognised MFA secret format.");
   }
-  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivB64, "base64"));
+  const key = version === "v2" ? deriveKey(KEY_PURPOSE.mfaSecret) : legacyEncryptionKey();
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(ivB64, "base64"));
   decipher.setAuthTag(Buffer.from(tagB64, "base64"));
   return Buffer.concat([
     decipher.update(Buffer.from(dataB64, "base64")),
@@ -210,6 +249,41 @@ async function auditMfa(schoolId: string, userId: string, action: string) {
 }
 
 /**
+ * Spend one TOTP time-step for one user. False if it was already spent.
+ *
+ * A code stays mathematically valid for up to ninety seconds, so without this
+ * anyone who watched it typed (or captured the request) could use it again
+ * inside that window. The guard is one row per (user, step) under the
+ * IdempotencyRecord unique key, so two simultaneous submissions of the same
+ * code cannot both win — the database picks one.
+ */
+const TOTP_REPLAY_SCOPE = "MFA_TOTP_STEP";
+
+async function consumeTotpStep(user: MfaUserRow, step: number): Promise<boolean> {
+  try {
+    await prisma.idempotencyRecord.create({
+      data: {
+        schoolId: user.schoolId,
+        scope: TOTP_REPLAY_SCOPE,
+        key: `${user.id}:${step}`,
+        requestHash: "totp",
+        status: "COMPLETED",
+      },
+    });
+    return true;
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      (error as { code?: unknown }).code === "P2002"
+    ) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/**
  * Begin enrolment: store a fresh (still disabled) secret and hand back the
  * otpauth URI for the authenticator app. Calling this again before
  * confirming simply replaces the pending secret — nothing is live until
@@ -245,7 +319,8 @@ export async function confirmMfaEnrolment(input: {
     throw new Error("Start enrolment first so we can give you a setup key.");
   }
   const secret = decryptSecret(user.mfaSecretEncrypted);
-  if (!verifyTotp(secret, input.code)) {
+  const step = matchTotpStep(secret, input.code);
+  if (step === null || !(await consumeTotpStep(user, step))) {
     throw new Error("That code did not match. Check the time on your phone and try the next code.");
   }
   const recoveryCodes = generateRecoveryCodes(10);
@@ -281,7 +356,13 @@ export async function verifySecondFactor(input: {
   if (!user.mfaEnabled || !user.mfaSecretEncrypted) return { ok: false };
 
   const secret = decryptSecret(user.mfaSecretEncrypted);
-  if (verifyTotp(secret, input.code)) return { ok: true, method: "TOTP" };
+  const step = matchTotpStep(secret, input.code);
+  if (step !== null) {
+    // A correct code that was already used once is refused, not passed on to
+    // the recovery-code check (it is six digits; it cannot be one).
+    if (!(await consumeTotpStep(user, step))) return { ok: false };
+    return { ok: true, method: "TOTP" };
+  }
 
   const candidate = await prisma.mfaRecoveryCode.findFirst({
     where: { userId: user.id, codeHash: hashRecoveryCode(input.code), usedAt: null },

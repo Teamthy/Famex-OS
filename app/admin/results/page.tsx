@@ -230,7 +230,7 @@ export default function AdminResultsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14 no-print">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <CheckCircle2 size={11} /> Term Result Cycle
             </span>
             <h1 className="font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -262,7 +262,7 @@ export default function AdminResultsPage() {
               ) : null}
               {failures.length ? (
                 <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700">
-                  <p className="mb-2 font-bold uppercase tracking-widest text-[10px]">
+                  <p className="mb-2 font-bold uppercase tracking-widest text-[11px]">
                     {failures.length} class(es) could not be compiled
                   </p>
                   <ul className="space-y-1">
@@ -287,7 +287,7 @@ export default function AdminResultsPage() {
               {!loading && data && totals ? (
                 <>
                   <div className="flex flex-wrap items-end gap-4">
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       Term
                       <select
                         value={termIndex}
@@ -326,7 +326,7 @@ export default function AdminResultsPage() {
                           })
                         }
                         disabled={busy !== null}
-                        className="inline-flex items-center gap-2 rounded-full bg-famex-lime px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-brand-navy shadow-lg hover:bg-famex-lime-soft disabled:opacity-40"
+                        className="inline-flex items-center gap-2 rounded-full bg-famex-lime px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-brand-navy shadow-lg hover:bg-famex-lime-soft disabled:opacity-40"
                       >
                         {busy === "compile-all" ? (
                           <LoaderCircle className="animate-spin" size={13} />
@@ -371,17 +371,17 @@ export default function AdminResultsPage() {
                               <span className="font-display text-lg text-[var(--text-primary)]">
                                 {row.class.displayName}
                               </span>
-                              <span className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <span className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 {row.studentCount} student(s)
                               </span>
                             </button>
                             <span
-                              className={`rounded-full px-3 py-1 text-[9px] font-bold uppercase tracking-widest ${STATUS_STYLES[row.status]}`}
+                              className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${STATUS_STYLES[row.status]}`}
                             >
                               {STATUS_LABELS[row.status]}
                             </span>
                             {row.resultCount ? (
-                              <span className="text-[10px] text-[var(--text-muted)]">
+                              <span className="text-[11px] text-[var(--text-muted)]">
                                 {row.resultCount} compiled
                                 {row.missing > 0 ? ` · ${row.missing} skipped` : ""}
                               </span>
@@ -398,7 +398,7 @@ export default function AdminResultsPage() {
                                   })
                                 }
                                 disabled={busy !== null}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-[var(--text-secondary)] hover:border-brand-green hover:text-brand-green disabled:opacity-40"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)] hover:border-brand-green hover:text-brand-green disabled:opacity-40"
                               >
                                 {busy === classIdKey ? (
                                   <LoaderCircle className="animate-spin" size={11} />
@@ -418,7 +418,7 @@ export default function AdminResultsPage() {
                                     })
                                   }
                                   disabled={busy !== null}
-                                  className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-brand-navy hover:bg-famex-lime-soft disabled:opacity-40"
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-famex-lime px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-brand-navy hover:bg-famex-lime-soft disabled:opacity-40"
                                 >
                                   {busy === `release-${row.class.id}` ? (
                                     <LoaderCircle className="animate-spin" size={11} />
@@ -444,7 +444,7 @@ export default function AdminResultsPage() {
                                     });
                                   }}
                                   disabled={busy !== null}
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-amber-600 hover:bg-amber-500/10 disabled:opacity-40"
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-amber-600 hover:bg-amber-500/10 disabled:opacity-40"
                                 >
                                   {busy === `unrelease-${row.class.id}` ? (
                                     <LoaderCircle className="animate-spin" size={11} />
@@ -459,7 +459,7 @@ export default function AdminResultsPage() {
 
                           {open ? (
                             <div className="px-5 py-4">
-                              <div className="mb-3 flex flex-wrap gap-4 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                              <div className="mb-3 flex flex-wrap gap-4 text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                 <span>Compiled: {formatDate(row.compiledAt)}</span>
                                 <span>Released: {formatDate(row.releasedAt)}</span>
                                 {row.status === "RELEASED" ? (
@@ -473,7 +473,7 @@ export default function AdminResultsPage() {
                                 <div className="overflow-x-auto">
                                   <table className="w-full text-xs">
                                     <thead>
-                                      <tr className="border-b border-[var(--border-subtle)] text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
+                                      <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                                         <th className="px-2 py-2 text-left">Pos</th>
                                         <th className="px-2 py-2 text-left">Student</th>
                                         <th className="px-2 py-2 text-center">Subjects</th>
@@ -498,7 +498,7 @@ export default function AdminResultsPage() {
                                             <div className="font-bold text-[var(--text-primary)]">
                                               {student.student.displayName}
                                             </div>
-                                            <div className="text-[9px] text-[var(--text-muted)]">
+                                            <div className="text-[11px] text-[var(--text-muted)]">
                                               {student.student.studentId}
                                             </div>
                                           </td>
@@ -518,7 +518,7 @@ export default function AdminResultsPage() {
                                           <td className="px-2 py-2 text-center text-[var(--text-muted)]">
                                             {student.attendancePresent}/{student.attendanceTotal}
                                           </td>
-                                          <td className="px-2 py-2 text-[9px] text-[var(--text-muted)]">
+                                          <td className="px-2 py-2 text-[11px] text-[var(--text-muted)]">
                                             {student.classTeacherRemark ? (
                                               student.classTeacherRemark.length > 40 ? (
                                                 `${student.classTeacherRemark.slice(0, 39)}…`
@@ -556,7 +556,7 @@ export default function AdminResultsPage() {
                   </div>
 
                   <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       The academic year
                     </p>
                     <p className="mt-2 text-xs text-[var(--text-secondary)]">

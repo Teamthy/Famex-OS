@@ -638,6 +638,7 @@ export default function UploadQuestionsPage() {
               Select Exam
             </h2>
             <select
+              aria-label="Exam"
               value={selectedExamId}
               onChange={(e) => setSelectedExamId(e.target.value)}
               className="w-full max-w-lg rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] p-3 text-sm"
@@ -712,7 +713,7 @@ export default function UploadQuestionsPage() {
               {file && (
                 <button
                   onClick={resetAll}
-                  className="flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-red-500 hover:bg-red-500/20"
+                  className="flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-red-500 hover:bg-red-500/20"
                 >
                   <X size={12} /> Clear
                 </button>
@@ -752,6 +753,7 @@ export default function UploadQuestionsPage() {
               }`}
             >
               <input
+                aria-label="Question file"
                 ref={fileInputRef}
                 type="file"
                 // Always allow every supported type: the format is detected
@@ -796,13 +798,13 @@ export default function UploadQuestionsPage() {
                   <div className="text-2xl font-bold text-[var(--text-accent)]">
                     {parseResult.stats.valid}
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Valid
                   </div>
                 </div>
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 text-center">
                   <div className="text-2xl font-bold text-blue-500">{parseResult.stats.mcq}</div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     MCQ
                   </div>
                 </div>
@@ -810,7 +812,7 @@ export default function UploadQuestionsPage() {
                   <div className="text-2xl font-bold text-purple-500">
                     {parseResult.stats.trueFalse}
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     True/False
                   </div>
                 </div>
@@ -818,19 +820,19 @@ export default function UploadQuestionsPage() {
                   <div className="text-2xl font-bold text-orange-500">
                     {parseResult.stats.fillBlank}
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Fill Blank
                   </div>
                 </div>
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 text-center">
                   <div className="text-2xl font-bold text-pink-500">{parseResult.stats.essay}</div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Essay
                   </div>
                 </div>
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 text-center">
                   <div className="text-2xl font-bold text-red-500">{parseResult.errors.length}</div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Errors
                   </div>
                 </div>
@@ -894,15 +896,15 @@ export default function UploadQuestionsPage() {
                               Q{idx + 1}
                             </span>
                             <span
-                              className={`rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${TYPE_COLORS[q.type]}`}
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${TYPE_COLORS[q.type]}`}
                             >
                               {q.type.replace("_", "/")}
                             </span>
-                            <span className="ml-auto text-[10px] font-bold text-brand-green">
+                            <span className="ml-auto text-[11px] font-bold text-brand-green">
                               {q.marks} mark{q.marks > 1 ? "s" : ""}
                             </span>
                             {q.topic && (
-                              <span className="text-[10px] text-[var(--text-muted)]">
+                              <span className="text-[11px] text-[var(--text-muted)]">
                                 {q.topic}
                               </span>
                             )}

@@ -82,7 +82,7 @@ export default function ParentPublicationsPage() {
                     className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 shadow-[var(--card-shadow)]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="rounded-full bg-famex-lime/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                      <span className="rounded-full bg-famex-lime/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                         {publication.category}
                       </span>
                       <time className="text-xs text-[var(--text-muted)]">

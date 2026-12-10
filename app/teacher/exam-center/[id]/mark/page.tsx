@@ -245,6 +245,7 @@ export default function TeacherMarkingPage() {
             </div>
             <div className="ml-auto flex items-center gap-2">
               <select
+                aria-label="Show answers"
                 className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-bold uppercase tracking-widest"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value as "pending" | "all")}
@@ -355,6 +356,7 @@ export default function TeacherMarkingPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <input
+                          aria-label="Marks awarded"
                           type="number"
                           min={0}
                           max={it.marks}
@@ -367,13 +369,13 @@ export default function TeacherMarkingPage() {
                       <div className="flex gap-1">
                         <button
                           onClick={() => quickAward(it, 0)}
-                          className="rounded-md bg-red-50 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-red-500 hover:bg-red-100"
+                          className="rounded-md bg-red-50 px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-red-500 hover:bg-red-100"
                         >
                           0
                         </button>
                         <button
                           onClick={() => quickAward(it, it.marks)}
-                          className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-600 hover:bg-emerald-100"
+                          className="rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-600 hover:bg-emerald-100"
                         >
                           Full
                         </button>

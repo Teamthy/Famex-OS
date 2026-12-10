@@ -50,27 +50,20 @@ describe("single writer", () => {
   });
 });
 
-describe("local-disk modules are a hosting constraint, not an implementation detail", () => {
-  const diskUsers = ["lib/library.ts", "lib/inventory.ts", "lib/clinic.ts"];
-
-  for (const file of diskUsers) {
-    it(`${file} persists through module-store`, () => {
-      // When this stops being true, move it out of the "Vercel cannot host
-      // this" list in docs/HOSTING-DECISION-2K-USERS.md §3.1 at the same time.
-      expect(read(file)).toMatch(/module-store/);
+describe("clinic, library and inventory persist in Postgres, not on local disk", () => {
+  // B-13: these modules used to write JSON under process.cwd()/data, which is
+  // wiped on every redeploy and read-only on Vercel. They are Prisma models
+  // now; this guards against a regression to disk storage.
+  for (const file of ["lib/library.ts", "lib/inventory.ts", "lib/clinic.ts"]) {
+    it(`${file} persists through Prisma`, () => {
+      const src = read(file);
+      expect(src).toMatch(/from "@\/lib\/prisma"/);
+      expect(src).not.toMatch(/module-store|writeFile|FAMEX_DATA_DIR/);
     });
   }
 
-  it("module-store writes under process.cwd(), which is read-only on Vercel", () => {
-    const store = read("lib/module-store.ts");
-    expect(store).toMatch(/process\.cwd\(\)/);
-    expect(store).toMatch(/FAMEX_DATA_DIR/);
-  });
-
-  it("the hosting doc still explains why that matters", () => {
-    const doc = read("docs/HOSTING-DECISION-2K-USERS.md");
-    expect(doc).toMatch(/module-store/);
-    expect(doc).toMatch(/ephemeral/i);
+  it("the old file store is gone", () => {
+    expect(() => read("lib/module-store.ts")).toThrow();
   });
 });
 

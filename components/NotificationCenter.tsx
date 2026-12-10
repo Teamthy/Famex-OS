@@ -43,7 +43,7 @@ export default function NotificationCenter({
       <div className="flex items-center justify-between mb-6">
         <h3 className="font-display text-lg tracking-[2px] text-[var(--text-primary)]">{title}</h3>
         {unreadCount > 0 && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-famex-lime/10 text-brand-green text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-famex-lime/10 text-brand-green text-[11px] font-bold">
             {unreadCount} unread
           </span>
         )}
@@ -82,9 +82,9 @@ export default function NotificationCenter({
                     {n.message}
                   </p>
                   <div className="flex items-center justify-between mt-2">
-                    <span className="font-body text-[10px] text-[var(--text-muted)]">{n.time}</span>
+                    <span className="font-body text-[11px] text-[var(--text-muted)]">{n.time}</span>
                     {n.action && (
-                      <span className="font-body text-[10px] font-bold text-brand-green uppercase tracking-wide">
+                      <span className="font-body text-[11px] font-bold text-brand-green uppercase tracking-wide">
                         {n.action}
                       </span>
                     )}

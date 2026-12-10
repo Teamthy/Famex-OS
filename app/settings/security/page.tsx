@@ -19,6 +19,8 @@ type MfaStatus = {
   enabled: boolean;
   enrolledAt: string | null;
   recoveryCodesRemaining: number;
+  /** True for leadership/finance accounts that have not enrolled yet. */
+  recommended?: boolean;
 };
 
 export default function SecuritySettingsPage() {
@@ -137,6 +139,14 @@ export default function SecuritySettingsPage() {
             className="mt-5 flex gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-500"
           >
             <AlertCircle size={17} /> {error}
+          </p>
+        )}
+
+        {!loading && status?.recommended && (
+          <p className="mt-5 flex gap-2 rounded-xl bg-brand-orange/10 p-3 text-sm text-[var(--text-primary)]">
+            <AlertCircle size={17} className="shrink-0 text-brand-orange" /> Two-factor
+            authentication is recommended for your role. Your account can approve money or manage
+            other accounts — please turn it on below.
           </p>
         )}
 

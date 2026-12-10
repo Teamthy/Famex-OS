@@ -128,7 +128,7 @@ export default function ClassReportCardsPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pb-10 pt-24">
           <div className="mx-auto max-w-7xl">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
               <School size={11} /> Form Teacher · {data?.className ?? "Class"}
             </span>
             <h1 className="mb-2 font-display text-4xl tracking-widest text-white md:text-5xl">
@@ -211,12 +211,12 @@ export default function ClassReportCardsPage() {
                                     {report.studentName}
                                   </span>
                                   <span
-                                    className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${released ? "bg-famex-lime/20 text-brand-green" : "bg-[var(--border-subtle)] text-[var(--text-muted)]"}`}
+                                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest ${released ? "bg-famex-lime/20 text-brand-green" : "bg-[var(--border-subtle)] text-[var(--text-muted)]"}`}
                                   >
                                     {released ? "Released" : "Draft"}
                                   </span>
                                   {report.classTeacherRemark.trim() ? (
-                                    <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-blue-700">
+                                    <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-blue-700">
                                       Remark saved
                                     </span>
                                   ) : null}
@@ -311,6 +311,7 @@ export default function ClassReportCardsPage() {
               </button>
             </div>
             <textarea
+              aria-label="Write a specific, constructive class teacher remark."
               value={remark}
               onChange={(event) => setRemark(event.target.value)}
               rows={5}

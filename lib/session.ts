@@ -137,11 +137,42 @@ export async function getRawSession() {
   return null;
 }
 
-async function verifyCurrentSession(user: SessionUser): Promise<SessionUser | null> {
+/**
+ * Per-call switches for the identity check.
+ *
+ * `allowPendingPasswordChange` is for the handful of routes a user on a
+ * temporary password must still reach: changing the password, signing out, and
+ * the session probe the change-password screen reads. Everything else gets the
+ * default — refuse.
+ */
+export type SessionOptions = { allowPendingPasswordChange?: boolean };
+
+type IdentityCheck =
+  { ok: true; user: SessionUser } | { ok: false; reason: Exclude<SessionDenial, "NO_SESSION" | "BAD_SIGNATURE_OR_EXPIRED" | "WRONG_ROLE" | "IDENTITY_UNVERIFIABLE"> };
+
+/**
+ * The one place a verified token is checked against the account as it stands
+ * NOW. `getSession`/`requireRole` and `checkRole` both go through it, so the
+ * enforcement and the diagnostic cannot drift.
+ *
+ * The role and the password-change flag are read from the database, not from
+ * the token. The token lives 30 days; a demoted or offboarded member of staff
+ * must lose their old powers on the next request, not next month, and a
+ * temporary password must be changed whichever transport (cookie or
+ * `Authorization: Bearer`) carries the session.
+ *
+ * Throws IdentityCheckUnavailableError when the database cannot answer.
+ */
+async function evaluateIdentity(
+  user: SessionUser,
+  options: SessionOptions = {},
+): Promise<IdentityCheck> {
   let dbUser: {
+    role: UserRole;
     tokenVersion: number;
     isActive: boolean;
     isSuspended: boolean;
+    mustChangePassword: boolean;
     mfaEnabled: boolean;
     mfaSecretEncrypted: string | null;
   } | null;
@@ -149,9 +180,11 @@ async function verifyCurrentSession(user: SessionUser): Promise<SessionUser | nu
     dbUser = await prisma.user.findUnique({
       where: { id: user.id },
       select: {
+        role: true,
         tokenVersion: true,
         isActive: true,
         isSuspended: true,
+        mustChangePassword: true,
         mfaEnabled: true,
         mfaSecretEncrypted: true,
       },
@@ -163,15 +196,31 @@ async function verifyCurrentSession(user: SessionUser): Promise<SessionUser | nu
     });
     throw new IdentityCheckUnavailableError();
   }
-  if (!dbUser) return null;
-  if (!dbUser.isActive || dbUser.isSuspended) return null;
-  if (dbUser.tokenVersion > (user.tokenVersion ?? 0)) return null;
+  if (!dbUser) return { ok: false, reason: "USER_NOT_FOUND" };
+  if (dbUser.isSuspended) return { ok: false, reason: "USER_SUSPENDED" };
+  if (!dbUser.isActive) return { ok: false, reason: "USER_INACTIVE" };
+  if (dbUser.tokenVersion > (user.tokenVersion ?? 0)) return { ok: false, reason: "SESSION_REVOKED" };
+  // The database is the authority on the role. `role` is a required column;
+  // the token's copy is only a fallback for a row that somehow lacks one.
+  const role = dbUser.role ?? user.role;
   // Defence in depth: a legacy/stale token cannot keep using a Super Admin
   // workspace after MFA is removed or misconfigured in the database.
-  if (roleIn(user.role, MFA_REQUIRED_ROLES) && (!dbUser.mfaEnabled || !dbUser.mfaSecretEncrypted)) {
-    return null;
+  if (roleIn(role, MFA_REQUIRED_ROLES) && (!dbUser.mfaEnabled || !dbUser.mfaSecretEncrypted)) {
+    return { ok: false, reason: "MFA_NOT_ENROLLED" };
   }
-  return user;
+  const mustChangePassword = dbUser.mustChangePassword === true;
+  if (mustChangePassword && !options.allowPendingPasswordChange) {
+    return { ok: false, reason: "PASSWORD_CHANGE_REQUIRED" };
+  }
+  return { ok: true, user: { ...user, role, mustChangePassword } };
+}
+
+async function verifyCurrentSession(
+  user: SessionUser,
+  options: SessionOptions = {},
+): Promise<SessionUser | null> {
+  const check = await evaluateIdentity(user, options);
+  return check.ok ? check.user : null;
 }
 
 /**
@@ -179,10 +228,10 @@ async function verifyCurrentSession(user: SessionUser): Promise<SessionUser | nu
  * Raw JWT reads are intentionally kept behind getRawSession() for diagnostics
  * only, so revoked/suspended accounts are not honoured until JWT expiry.
  */
-export async function getSession() {
+export async function getSession(options: SessionOptions = {}) {
   const session = await getRawSession();
   if (!session) return null;
-  return verifyCurrentSession(session);
+  return verifyCurrentSession(session, options);
 }
 
 export function sessionCookie(token: string) {
@@ -226,6 +275,11 @@ export type SessionDenial =
   | "USER_INACTIVE"
   | "USER_SUSPENDED"
   | "SESSION_REVOKED"
+  // A role that must hold a second factor has none enrolled in the database.
+  | "MFA_NOT_ENROLLED"
+  // The account is still on a temporary password (read from the database, so
+  // it applies to cookie and bearer sessions alike).
+  | "PASSWORD_CHANGE_REQUIRED"
   // Not a refusal on the merits: the database could not be reached to confirm
   // identity state. Callers must answer 503, not 401 — see isUnavailable().
   | "IDENTITY_UNVERIFIABLE";
@@ -252,33 +306,28 @@ export async function checkRole(allowed: UserRole[]): Promise<SessionCheck> {
   // past its token expiry (or an invalid/revoked signature).
   if (!user) return { ok: false, reason: "BAD_SIGNATURE_OR_EXPIRED" };
 
-  if (!roleMatches(user.role, allowed)) return { ok: false, reason: "WRONG_ROLE", role: user.role };
-
+  // Same account-state check as getSession/requireRole (suspension,
+  // revocation, MFA state, pending password change) — and the role that is
+  // matched is the database's, not the token's.
+  let check: IdentityCheck;
   try {
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: { tokenVersion: true, isActive: true, isSuspended: true },
-    });
-    if (!dbUser) return { ok: false, reason: "USER_NOT_FOUND", role: user.role };
-    if (dbUser.isSuspended) return { ok: false, reason: "USER_SUSPENDED", role: user.role };
-    if (!dbUser.isActive) return { ok: false, reason: "USER_INACTIVE", role: user.role };
-    if (dbUser.tokenVersion > (user.tokenVersion ?? 0)) {
-      return { ok: false, reason: "SESSION_REVOKED", role: user.role };
-    }
+    check = await evaluateIdentity(user);
   } catch (error) {
     // Matches requireRole: fail CLOSED. This lookup is the ONLY thing that
     // sees suspensions and revocations, so allowing the request through on a
     // database error left a suspended user authorised for the remaining
     // lifetime of their session token. Reported as its own reason so the
     // caller can answer 503 rather than 401.
-    logger.error("Identity state lookup failed — denying request", {
-      userId: user.id,
-      error: String(error),
-    });
+    if (!(error instanceof IdentityCheckUnavailableError)) throw error;
     return { ok: false, reason: "IDENTITY_UNVERIFIABLE", role: user.role };
   }
+  if (!check.ok) return { ok: false, reason: check.reason, role: user.role };
 
-  return { ok: true, user };
+  if (!roleMatches(check.user.role, allowed)) {
+    return { ok: false, reason: "WRONG_ROLE", role: check.user.role };
+  }
+
+  return { ok: true, user: check.user };
 }
 
 /**
@@ -309,6 +358,10 @@ export function explainDenial(reason: SessionDenial): string {
       return "Your account is suspended.";
     case "SESSION_REVOKED":
       return "Your session was ended elsewhere — after a password change, role change, or sign-out-everywhere. Sign in again.";
+    case "MFA_NOT_ENROLLED":
+      return "This account must have two-factor authentication set up before it can be used.";
+    case "PASSWORD_CHANGE_REQUIRED":
+      return "Set a new password before continuing.";
     case "IDENTITY_UNVERIFIABLE":
       return "We could not confirm your account status just now. This is a temporary problem on our side — please try again in a moment.";
   }

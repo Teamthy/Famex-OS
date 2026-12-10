@@ -279,7 +279,7 @@ export default function ExamCenterPage() {
       <main className="min-h-screen bg-[var(--bg-primary)] theme-transition">
         <section className="bg-brand-navy px-6 pt-28 pb-14">
           <div className="mx-auto max-w-7xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/40 bg-famex-lime/20 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand-green">
               <ClipboardList size={11} /> Assessments
             </span>
             <h1 className="mt-3 font-display text-4xl tracking-widest text-white md:text-6xl">
@@ -396,7 +396,7 @@ export default function ExamCenterPage() {
 
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <label>
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Subject · class
                           </span>
                           <select
@@ -413,7 +413,7 @@ export default function ExamCenterPage() {
                         </label>
 
                         <label>
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Type
                           </span>
                           <select
@@ -430,7 +430,7 @@ export default function ExamCenterPage() {
                         </label>
 
                         <label className="sm:col-span-2">
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Title
                           </span>
                           <input
@@ -444,7 +444,7 @@ export default function ExamCenterPage() {
                         {/* The sitting window. Students see this as
                             "Not yet open" / "Ready to take" / "Missed". */}
                         <label>
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Opens
                           </span>
                           <input
@@ -455,7 +455,7 @@ export default function ExamCenterPage() {
                           />
                         </label>
                         <label>
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Closes
                           </span>
                           <input
@@ -467,7 +467,7 @@ export default function ExamCenterPage() {
                         </label>
 
                         <label>
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Objective minutes
                           </span>
                           <input
@@ -482,7 +482,7 @@ export default function ExamCenterPage() {
                           />
                         </label>
                         <label>
-                          <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                             Theory minutes (0 if none)
                           </span>
                           <input
@@ -499,7 +499,7 @@ export default function ExamCenterPage() {
                       </div>
 
                       <label className="mt-3 block">
-                        <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                        <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                           Paste questions (optional — blank line between each)
                         </span>
                         <span className="mb-2 block text-xs text-[var(--text-muted)]">
@@ -556,19 +556,19 @@ export default function ExamCenterPage() {
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <b className="text-[var(--text-primary)]">{exam.title}</b>
-                              <span className="rounded-full bg-[var(--surface-disabled)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                              <span className="rounded-full bg-[var(--surface-disabled)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                                 {exam.examType}
                               </span>
                               {exam.readiness === "NO_QUESTIONS" ? (
-                                <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-red-500">
+                                <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-red-500">
                                   No questions
                                 </span>
                               ) : exam.readiness === "UNPUBLISHED" ? (
-                                <span className="rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                                <span className="rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
                                   Draft
                                 </span>
                               ) : (
-                                <span className="rounded-full bg-famex-lime/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                                <span className="rounded-full bg-famex-lime/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-brand-green">
                                   {exam.statusLabel}
                                 </span>
                               )}
@@ -708,7 +708,7 @@ export default function ExamCenterPage() {
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">{student.displayName}</span>
-                        <span className="block text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                        <span className="block text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                           {student.studentId}
                         </span>
                       </span>
@@ -716,7 +716,7 @@ export default function ExamCenterPage() {
                           granting an unused one again is a no-op. */}
                       {student.hasRetake ? (
                         <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest ${
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${
                             student.retakeUsed
                               ? "bg-[var(--surface-disabled)] text-[var(--text-muted)]"
                               : "bg-brand-orange/15 text-brand-orange"

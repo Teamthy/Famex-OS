@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "fs/promises";
 import path from "path";
+import { getSchoolBrandTokens } from "@/lib/brand";
 
 /**
  * Branded Open Graph share-card factory (1200×630).
@@ -50,11 +51,28 @@ async function loadFonts() {
   ];
 }
 
+/**
+ * Footer line for share cards: this deployment's own host (plus an optional
+ * path), from the brand tokens. It used to be a literal domain belonging to a
+ * different school. Falls back to the school name when no public site URL is
+ * configured, so a card never advertises "localhost".
+ */
+export function siteFooter(path = ""): string {
+  const { siteUrl, schoolName } = getSchoolBrandTokens();
+  try {
+    const { host, hostname } = new URL(siteUrl);
+    if (hostname === "localhost" || hostname === "127.0.0.1") return schoolName;
+    return `${host.replace(/^www\./, "")}${path}`;
+  } catch {
+    return schoolName;
+  }
+}
+
 export async function brandCard({
   eyebrow,
   title,
   subtitle,
-  footer = "ykaycollege.edu.ng",
+  footer = siteFooter(),
 }: {
   eyebrow: string;
   title: string;

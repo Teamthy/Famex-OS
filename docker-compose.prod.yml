@@ -80,9 +80,21 @@ services:
         condition: service_healthy
     environment:
       JOBS_SECRET: ${JOBS_SECRET:?set JOBS_SECRET}
+    # The route accepts ONLY `Authorization: Bearer ${JOBS_SECRET|CRON_SECRET}`.
+    # This sidecar used to send `x-jobs-secret`, so every tick answered 401 and
+    # `|| true` hid it: notifications queued for ever behind a healthy-looking
+    # container. Same form as deploy/oci/docker-compose.yml now, and a failed
+    # tick is LOUD — `docker compose logs cron | grep FAILED`.
     command: >
       sh -c 'while true; do
-        curl -fsS -X POST http://app:3000/api/jobs/dispatch-notifications -H "x-jobs-secret: $$JOBS_SECRET" || true;
+        code=$$(curl -sS -o /tmp/dispatch.out -w "%{http_code}" --max-time 55 -X POST
+          http://app:3000/api/jobs/dispatch-notifications
+          -H "Authorization: Bearer $$JOBS_SECRET");
+        if [ "$$code" = "200" ]; then
+          echo "[cron] $$(date -u +%FT%TZ) dispatch ok";
+        else
+          echo "[cron] $$(date -u +%FT%TZ) dispatch FAILED (HTTP $$code): $$(head -c 200 /tmp/dispatch.out 2>/dev/null)" >&2;
+        fi;
         sleep 60;
       done'
 

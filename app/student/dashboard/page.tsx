@@ -183,11 +183,11 @@ export default function StudentDashboardPage() {
                     className="p-3 rounded-xl bg-white/5 border border-white/10 text-center min-w-[80px]"
                   >
                     <div className={`font-display text-sm ${stat.color} mb-0.5`}>{stat.value}</div>
-                    <div className="text-[9px] text-white/85 uppercase tracking-widest">
+                    <div className="text-[11px] text-white/85 uppercase tracking-widest">
                       {stat.label}
                     </div>
                     {"detail" in stat ? (
-                      <div className="mt-1 text-[8px] text-white/65">{stat.detail}</div>
+                      <div className="mt-1 text-[11px] text-white/65">{stat.detail}</div>
                     ) : null}
                   </div>
                 ))}
@@ -255,7 +255,7 @@ export default function StudentDashboardPage() {
                             <Award size={26} />
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-brand-green">
+                            <div className="text-[11px] font-bold uppercase tracking-widest text-brand-green">
                               Latest Report Card — {data.latestReport.termLabel}{" "}
                               {data.latestReport.sessionLabel}
                             </div>
@@ -362,7 +362,7 @@ export default function StudentDashboardPage() {
                                 })}
                               </span>
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest ${
                                   entry.status === "PRESENT"
                                     ? "bg-famex-lime/10 text-brand-green"
                                     : entry.status === "LATE"
@@ -406,7 +406,7 @@ export default function StudentDashboardPage() {
                                 <div className="text-sm text-[var(--text-primary)]">
                                   {actionLabel(entry.action)}
                                 </div>
-                                <div className="text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                                <div className="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
                                   {timeAgo(entry.at)}
                                 </div>
                               </div>

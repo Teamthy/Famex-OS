@@ -32,7 +32,7 @@ export default function HomeHeader({ schoolName }: { schoolName: string }) {
             priority
             className="h-9 w-9 rounded-full bg-white object-contain p-0.5 sm:h-10 sm:w-10"
           />
-          <span className="hidden max-w-[160px] truncate text-[10px] font-bold uppercase tracking-[.12em] text-[var(--home-dark)] sm:inline lg:max-w-[210px]">
+          <span className="hidden max-w-[160px] truncate text-[11px] font-bold uppercase tracking-[.12em] text-[var(--home-dark)] sm:inline lg:max-w-[210px]">
             {schoolName}
           </span>
         </a>
